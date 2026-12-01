@@ -1,0 +1,4373 @@
+WIKI.gen={
+	"bees" : 
+	{
+		"anger_seconds" : 25,
+		"hive_max" : 5,
+		"sting_die_after" : 60
+	},
+	"commands" : 
+	{
+		"bees_hive" : 
+		{
+			"desc" : "Show the hive nearest to you (within 8 nodes)",
+			"mod" : "bees",
+			"params" : "",
+			"privs" : null
+		},
+		"bees_in" : 
+		{
+			"desc" : "Make the nearest bee (within 12 nodes) go into the nearest hive",
+			"mod" : "bees",
+			"params" : "",
+			"privs" : null
+		},
+		"bees_out" : 
+		{
+			"desc" : "Let one bee out of the nearest hive",
+			"mod" : "bees",
+			"params" : "",
+			"privs" : null
+		},
+		"bees_why" : 
+		{
+			"desc" : "Explain the nearest bee (within 12 nodes): hive, homing state, entrance, anger",
+			"mod" : "bees",
+			"params" : "",
+			"privs" : null
+		},
+		"cr" : 
+		{
+			"desc" : "Open the Conflict Resolution settings",
+			"mod" : "conflictresolution",
+			"params" : "",
+			"privs" : null
+		},
+		"deop" : 
+		{
+			"desc" : "Remove operator status (server, kick, ban, password, rollback)",
+			"mod" : "luanti_fixes",
+			"params" : "<player name>",
+			"privs" : 
+			[
+				"privs"
+			]
+		},
+		"dungeon" : 
+		{
+			"desc" : "Dungeoneer: build, list, leave or remove dungeons",
+			"mod" : "dungeoneer",
+			"params" : "spawn <castle|catacombs|forge|sunken|overgrown|storm|mine|sand|ice> <tier 1-6> | list | leave | reset <id> | setting <name> <value> | settings",
+			"privs" : null
+		},
+		"effects" : 
+		{
+			"desc" : "Open the Effects switches",
+			"mod" : "effects",
+			"params" : "",
+			"privs" : null
+		},
+		"hq" : 
+		{
+			"desc" : "Open HQ, or run / manage your shortcuts",
+			"mod" : "hq",
+			"params" : "[add <name> <command> | remove <name> | list | <name>]",
+			"privs" : null
+		},
+		"idblacklist" : 
+		{
+			"desc" : "Hide (or show again) what you are looking at",
+			"mod" : "identifiable",
+			"params" : "",
+			"privs" : null
+		},
+		"idconfig" : 
+		{
+			"desc" : "Identifiable settings",
+			"mod" : "identifiable",
+			"params" : "",
+			"privs" : null
+		},
+		"idhide" : 
+		{
+			"desc" : "Hide or show the Identifiable panel",
+			"mod" : "identifiable",
+			"params" : "",
+			"privs" : null
+		},
+		"idtags" : 
+		{
+			"desc" : "Colours of the name tags over mobs and pets",
+			"mod" : "identifiable",
+			"params" : "",
+			"privs" : null
+		},
+		"legendary" : 
+		{
+			"desc" : "Make a legendary item (creative or server privilege)",
+			"mod" : "legendary",
+			"params" : "[god] | give <item> [god] | list",
+			"privs" : null
+		},
+		"mobcrate" : 
+		{
+			"desc" : "Open the Mob Crate settings",
+			"mod" : "mobcrate",
+			"params" : "",
+			"privs" : null
+		},
+		"nosleep" : 
+		{
+			"desc" : "Open the No Sleep settings",
+			"mod" : "nosleep",
+			"params" : "",
+			"privs" : null
+		},
+		"op" : 
+		{
+			"desc" : "Make a player an operator (server, kick, ban, password, rollback)",
+			"mod" : "luanti_fixes",
+			"params" : "<player name>",
+			"privs" : 
+			[
+				"privs"
+			]
+		},
+		"peaceandquiet" : 
+		{
+			"desc" : "Open the Peace and Quiet settings",
+			"mod" : "peaceandquiet",
+			"params" : "",
+			"privs" : null
+		},
+		"pop" : 
+		{
+			"desc" : "Open the Populations settings screen",
+			"mod" : "populations",
+			"params" : "",
+			"privs" : null
+		},
+		"pvp" : 
+		{
+			"desc" : "Show or change the PvP and pet protection settings",
+			"mod" : "conflictresolution",
+			"params" : "[on|off | pets on|off | ownpets on|off]",
+			"privs" : null
+		},
+		"skindependence" : 
+		{
+			"desc" : "Open the skin and cape screen",
+			"mod" : "skindependence",
+			"params" : "",
+			"privs" : null
+		},
+		"tameful" : 
+		{
+			"desc" : "Show your pets",
+			"mod" : "tameful",
+			"params" : "",
+			"privs" : null
+		},
+		"uikit" : 
+		{
+			"desc" : "Open the UI settings (background, panels, text color and size)",
+			"mod" : "uikit",
+			"params" : "",
+			"privs" : null
+		},
+		"wm" : 
+		{
+			"desc" : "Open the music player",
+			"mod" : "wavematrix",
+			"params" : "",
+			"privs" : null
+		}
+	},
+	"conflictresolution" : 
+	{
+		"settings" : 
+		{
+			"protect_own" : true,
+			"protect_pets" : true,
+			"pvp" : false
+		}
+	},
+	"dungeon_types" : 
+	{
+		"castle" : 
+		{
+			"gods" : 
+			[
+				"ares",
+				"athena",
+				"tyr",
+				"odin"
+			],
+			"name" : "Castle"
+		},
+		"catacombs" : 
+		{
+			"gods" : 
+			[
+				"hades",
+				"hel",
+				"loki"
+			],
+			"name" : "Catacombs"
+		},
+		"forge" : 
+		{
+			"gods" : 
+			[
+				"hephaestus",
+				"apollo",
+				"hades"
+			],
+			"name" : "Forge"
+		},
+		"ice" : 
+		{
+			"gods" : 
+			[
+				"skadi",
+				"odin",
+				"thor"
+			],
+			"name" : "Ice Fortress"
+		},
+		"mine" : 
+		{
+			"gods" : 
+			[
+				"hephaestus",
+				"hades",
+				"demeter"
+			],
+			"name" : "Abandoned Mine"
+		},
+		"overgrown" : 
+		{
+			"gods" : 
+			[
+				"demeter",
+				"artemis",
+				"dionysus",
+				"freya"
+			],
+			"name" : "Overgrown Ruin"
+		},
+		"sand" : 
+		{
+			"gods" : 
+			[
+				"apollo",
+				"hermes",
+				"tyr",
+				"hel"
+			],
+			"name" : "Sand Tomb"
+		},
+		"storm" : 
+		{
+			"gods" : 
+			[
+				"zeus",
+				"thor",
+				"hermes",
+				"apollo"
+			],
+			"name" : "Storm Citadel"
+		},
+		"sunken" : 
+		{
+			"gods" : 
+			[
+				"poseidon",
+				"skadi",
+				"hermes"
+			],
+			"name" : "Sunken Temple"
+		}
+	},
+	"effects" : 
+	{
+		"list" : 
+		[
+			{
+				"id" : "splash",
+				"label" : "Water splashes",
+				"tooltip" : "Players, mobs and items that fall or jump into water make a splash: droplets, a ripple and a sound."
+			},
+			{
+				"id" : "waterfall",
+				"label" : "Waterfall spray",
+				"tooltip" : "Falling water makes spray where it lands in water, stronger for a taller fall."
+			}
+		]
+	},
+	"hq" : 
+	{
+		"shortcuts" : 
+		[
+			{
+				"command" : "wm",
+				"id" : "wavematrix",
+				"name" : "Wave Matrix",
+				"short" : "WM"
+			},
+			{
+				"command" : "skindependence",
+				"id" : "skindependence",
+				"name" : "Skins",
+				"short" : "SK"
+			},
+			{
+				"command" : "pop",
+				"id" : "populations",
+				"name" : "Populations",
+				"short" : "PO"
+			},
+			{
+				"command" : "peaceandquiet",
+				"id" : "peaceandquiet",
+				"name" : "Peace and Quiet",
+				"short" : "PQ"
+			},
+			{
+				"command" : "nosleep",
+				"id" : "nosleep",
+				"name" : "No Sleep",
+				"short" : "NS"
+			},
+			{
+				"command" : "mobcrate",
+				"id" : "mobcrate",
+				"name" : "Mob Crate",
+				"short" : "MC"
+			},
+			{
+				"command" : "idconfig",
+				"id" : "identifiable",
+				"name" : "Identifiable",
+				"short" : "ID"
+			},
+			{
+				"command" : "tameful",
+				"id" : "tameful",
+				"name" : "Tameful",
+				"short" : "TM"
+			},
+			{
+				"command" : "effects",
+				"id" : "effects",
+				"name" : "Effects",
+				"short" : "FX"
+			},
+			{
+				"id" : "dungeoneer",
+				"name" : "Dungeoneer",
+				"short" : "DG"
+			},
+			{
+				"command" : "cr",
+				"id" : "conflictresolution",
+				"name" : "Conflict Resolution",
+				"short" : "CR"
+			},
+			{
+				"command" : "uikit",
+				"id" : "uikit",
+				"name" : "UI settings",
+				"short" : "UI"
+			}
+		]
+	},
+	"identifiable" : 
+	{
+		"settings" : 
+		{
+			"align" : "center",
+			"background_style" : "dark",
+			"enabled" : true,
+			"hidden" : null,
+			"hud_color" : "white",
+			"hud_x" : 0.20000000000000001,
+			"hud_y" : 0.01,
+			"light_mode" : "off",
+			"range" : 5,
+			"show_armor" : true,
+			"show_block_details" : true,
+			"show_breaking" : true,
+			"show_harvest" : true,
+			"show_health" : true,
+			"show_icon" : true,
+			"show_id" : true,
+			"show_items" : true,
+			"show_mod_name" : true,
+			"show_player_health" : false,
+			"show_spawnable" : false,
+			"show_spawner" : true,
+			"show_villager" : true,
+			"text_align" : "left",
+			"text_size" : "normal"
+		}
+	},
+	"items" : 
+	{
+		"bees:bee" : 
+		{
+			"desc" : "Bee",
+			"groups" : 
+			{
+				"spawn_egg" : 1
+			},
+			"mod" : "bees",
+			"texture" : "(spawn_egg.png^[multiply:#f2b822)^(spawn_egg_overlay.png^[multiply:#2b2b2b)",
+			"type" : "craft"
+		},
+		"dungeoneer:bars" : 
+		{
+			"desc" : "Dungeon Bars",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "xpanes_top_iron.png",
+			"type" : "node"
+		},
+		"dungeoneer:blue_ice" : 
+		{
+			"desc" : "Dungeon Blue Ice",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "mcl_core_ice_blue.png",
+			"type" : "node"
+		},
+		"dungeoneer:bones" : 
+		{
+			"desc" : "Dungeon Bones",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "mcl_core_bone_block_top.png",
+			"type" : "node"
+		},
+		"dungeoneer:bookshelf" : 
+		{
+			"desc" : "Dungeon Bookshelf",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "mcl_books_bookshelf_top.png",
+			"type" : "node"
+		},
+		"dungeoneer:brick" : 
+		{
+			"desc" : "Dungeon Bricks",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_brick.png",
+			"type" : "node"
+		},
+		"dungeoneer:brick_catacombs" : 
+		{
+			"desc" : "Dungeon Bricks",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_brick_catacombs.png",
+			"type" : "node"
+		},
+		"dungeoneer:brick_forge" : 
+		{
+			"desc" : "Dungeon Bricks",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_brick_forge.png",
+			"type" : "node"
+		},
+		"dungeoneer:brick_ice" : 
+		{
+			"desc" : "Dungeon Bricks",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_brick_ice.png",
+			"type" : "node"
+		},
+		"dungeoneer:brick_mine" : 
+		{
+			"desc" : "Dungeon Bricks",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_brick_mine.png",
+			"type" : "node"
+		},
+		"dungeoneer:brick_overgrown" : 
+		{
+			"desc" : "Dungeon Bricks",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_brick_overgrown.png",
+			"type" : "node"
+		},
+		"dungeoneer:brick_sand" : 
+		{
+			"desc" : "Dungeon Bricks",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_brick_sand.png",
+			"type" : "node"
+		},
+		"dungeoneer:brick_storm" : 
+		{
+			"desc" : "Dungeon Bricks",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_brick_storm.png",
+			"type" : "node"
+		},
+		"dungeoneer:brick_sunken" : 
+		{
+			"desc" : "Dungeon Bricks",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_brick_sunken.png",
+			"type" : "node"
+		},
+		"dungeoneer:bunk" : 
+		{
+			"desc" : "Dungeon Bunk",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "default_wood.png",
+			"type" : "node"
+		},
+		"dungeoneer:carved" : 
+		{
+			"desc" : "Dungeon Carved Sandstone",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "mcl_core_sandstone_carved.png",
+			"type" : "node"
+		},
+		"dungeoneer:chest" : 
+		{
+			"desc" : "Dungeon Chest",
+			"groups" : 
+			{
+				"axey" : 1,
+				"axey_dig" : 13,
+				"creative_breakable" : 1,
+				"deco_block" : 1,
+				"handy" : 1,
+				"handy_dig" : 17,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_chest_top.png",
+			"type" : "node"
+		},
+		"dungeoneer:floor" : 
+		{
+			"desc" : "Dungeon Floor",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_floor.png",
+			"type" : "node"
+		},
+		"dungeoneer:floor_catacombs" : 
+		{
+			"desc" : "Dungeon Floor",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_floor_catacombs.png",
+			"type" : "node"
+		},
+		"dungeoneer:floor_forge" : 
+		{
+			"desc" : "Dungeon Floor",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_floor_forge.png",
+			"type" : "node"
+		},
+		"dungeoneer:floor_ice" : 
+		{
+			"desc" : "Dungeon Floor",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_floor_ice.png",
+			"type" : "node"
+		},
+		"dungeoneer:floor_mine" : 
+		{
+			"desc" : "Dungeon Floor",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_floor_mine.png",
+			"type" : "node"
+		},
+		"dungeoneer:floor_overgrown" : 
+		{
+			"desc" : "Dungeon Floor",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_floor_overgrown.png",
+			"type" : "node"
+		},
+		"dungeoneer:floor_sand" : 
+		{
+			"desc" : "Dungeon Floor",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_floor_sand.png",
+			"type" : "node"
+		},
+		"dungeoneer:floor_storm" : 
+		{
+			"desc" : "Dungeon Floor",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_floor_storm.png",
+			"type" : "node"
+		},
+		"dungeoneer:floor_sunken" : 
+		{
+			"desc" : "Dungeon Floor",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_floor_sunken.png",
+			"type" : "node"
+		},
+		"dungeoneer:frame" : 
+		{
+			"desc" : "Dungeon Portal Frame",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"material_stone" : 1,
+				"opaque" : 1,
+				"pickaxey" : 5,
+				"pickaxey_dig_default" : 22,
+				"pickaxey_dig_diamond" : 22,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_frame.png",
+			"type" : "node"
+		},
+		"dungeoneer:ice" : 
+		{
+			"desc" : "Dungeon Ice\nSlippery",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"slippery" : 3,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "mcl_core_ice_packed.png",
+			"type" : "node"
+		},
+		"dungeoneer:key_1" : 
+		{
+			"desc" : "Dungeon Key (Tier I)",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_1.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_2" : 
+		{
+			"desc" : "Dungeon Key (Tier II)",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_2.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_3" : 
+		{
+			"desc" : "Dungeon Key (Tier III)",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_3.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_4" : 
+		{
+			"desc" : "Dungeon Key (Tier IV)",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_4.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_5" : 
+		{
+			"desc" : "Dungeon Key (Tier V)",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_5.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_6" : 
+		{
+			"desc" : "Dungeon Key (Tier VI)",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_6.png",
+			"type" : "craft"
+		},
+		"dungeoneer:lantern" : 
+		{
+			"desc" : "Dungeon Lantern\nLuminance: 14",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_lantern.png",
+			"type" : "node"
+		},
+		"dungeoneer:lantern_catacombs" : 
+		{
+			"desc" : "Dungeon Lantern\nLuminance: 14",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_lantern_catacombs.png",
+			"type" : "node"
+		},
+		"dungeoneer:lantern_forge" : 
+		{
+			"desc" : "Dungeon Lantern\nLuminance: 14",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_lantern_forge.png",
+			"type" : "node"
+		},
+		"dungeoneer:lantern_ice" : 
+		{
+			"desc" : "Dungeon Lantern\nLuminance: 14",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_lantern_ice.png",
+			"type" : "node"
+		},
+		"dungeoneer:lantern_mine" : 
+		{
+			"desc" : "Dungeon Lantern\nLuminance: 14",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_lantern_mine.png",
+			"type" : "node"
+		},
+		"dungeoneer:lantern_overgrown" : 
+		{
+			"desc" : "Dungeon Lantern\nLuminance: 14",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_lantern_overgrown.png",
+			"type" : "node"
+		},
+		"dungeoneer:lantern_sand" : 
+		{
+			"desc" : "Dungeon Lantern\nLuminance: 14",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_lantern_sand.png",
+			"type" : "node"
+		},
+		"dungeoneer:lantern_storm" : 
+		{
+			"desc" : "Dungeon Lantern\nLuminance: 14",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_lantern_storm.png",
+			"type" : "node"
+		},
+		"dungeoneer:lantern_sunken" : 
+		{
+			"desc" : "Dungeon Lantern\nLuminance: 14",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_lantern_sunken.png",
+			"type" : "node"
+		},
+		"dungeoneer:moss" : 
+		{
+			"desc" : "Mossy Dungeon Stone",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "mcl_core_stonebrick_mossy.png",
+			"type" : "node"
+		},
+		"dungeoneer:ore_coal" : 
+		{
+			"desc" : "Dungeon Ore",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "mcl_deepslate_coal_ore.png",
+			"type" : "node"
+		},
+		"dungeoneer:ore_diamond" : 
+		{
+			"desc" : "Dungeon Ore",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "mcl_deepslate_diamond_ore.png",
+			"type" : "node"
+		},
+		"dungeoneer:ore_gold" : 
+		{
+			"desc" : "Dungeon Ore",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "mcl_deepslate_gold_ore.png",
+			"type" : "node"
+		},
+		"dungeoneer:ore_iron" : 
+		{
+			"desc" : "Dungeon Ore",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "mcl_deepslate_iron_ore.png",
+			"type" : "node"
+		},
+		"dungeoneer:overgrowth" : 
+		{
+			"desc" : "Dungeon Overgrowth",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "default_jungleleaves.png",
+			"type" : "node"
+		},
+		"dungeoneer:plank" : 
+		{
+			"desc" : "Dungeon Plank",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "default_wood.png",
+			"type" : "node"
+		},
+		"dungeoneer:portal_x" : 
+		{
+			"desc" : "Dungeon Portal\nLuminance: 11",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_portal.png",
+			"type" : "node"
+		},
+		"dungeoneer:portal_z" : 
+		{
+			"desc" : "Dungeon Portal\nLuminance: 11",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_portal.png",
+			"type" : "node"
+		},
+		"dungeoneer:prismarine" : 
+		{
+			"desc" : "Dungeon Prismarine",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_prismarine.png",
+			"type" : "node"
+		},
+		"dungeoneer:rail" : 
+		{
+			"desc" : "Dungeon Rail",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "default_rail.png",
+			"type" : "node"
+		},
+		"dungeoneer:root" : 
+		{
+			"desc" : "Dungeon Root",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "default_jungletree_top.png",
+			"type" : "node"
+		},
+		"dungeoneer:sand" : 
+		{
+			"desc" : "Dungeon Sand",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "mcl_core_sandstone_normal.png",
+			"type" : "node"
+		},
+		"dungeoneer:sarcophagus" : 
+		{
+			"desc" : "Dungeon Sarcophagus",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "mcl_core_bone_block_top.png",
+			"type" : "node"
+		},
+		"dungeoneer:seaweed" : 
+		{
+			"desc" : "Dungeon Seaweed",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_seaweed.png",
+			"type" : "node"
+		},
+		"dungeoneer:side_chest" : 
+		{
+			"desc" : "Dungeon Side Chest",
+			"groups" : 
+			{
+				"axey" : 1,
+				"axey_dig" : 13,
+				"creative_breakable" : 1,
+				"deco_block" : 1,
+				"handy" : 1,
+				"handy_dig" : 17,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_chest_top.png",
+			"type" : "node"
+		},
+		"dungeoneer:snow" : 
+		{
+			"desc" : "Dungeon Snow",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "default_snow.png",
+			"type" : "node"
+		},
+		"dungeoneer:spikes" : 
+		{
+			"desc" : "Dungeon Spikes\nContact damage: 3 per second",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "pointed_dripstone_tip.png",
+			"type" : "node"
+		},
+		"dungeoneer:timber" : 
+		{
+			"desc" : "Dungeon Timber",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "default_tree_top.png",
+			"type" : "node"
+		},
+		"dungeoneer:vines" : 
+		{
+			"desc" : "Dungeon Vines\nClimbable",
+			"groups" : 
+			{
+				"building_block" : 1,
+				"creative_breakable" : 1,
+				"features_cannot_replace" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "dungeoneer",
+			"texture" : "mcl_core_vine.png",
+			"type" : "node"
+		},
+		"medieval_weapons:mw_battle_axe_copper" : 
+		{
+			"desc" : "Copper Battle Axe\nSlower than a sword but hits harder, and cuts wood.\nDurability: 95.5 uses\nMining speed: Slow\nDamage: 7\nFull punch interval: 1s",
+			"groups" : 
+			{
+				"axe" : 1,
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 3,
+				"enchantability" : 13,
+				"offhand_item" : 1,
+				"tool" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_battle_axe_copper.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 7
+				},
+				"interval" : 1,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_battle_axe_diamond" : 
+		{
+			"desc" : "Diamond Battle Axe\nSlower than a sword but hits harder, and cuts wood.\nDurability: 781 uses\nMining speed: Very fast\nDamage: 9\nFull punch interval: 1s",
+			"groups" : 
+			{
+				"axe" : 1,
+				"dig_speed_class" : 5,
+				"enchantability" : 10,
+				"offhand_item" : 1,
+				"tool" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_battle_axe_diamond.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 9
+				},
+				"interval" : 1,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_battle_axe_gold" : 
+		{
+			"desc" : "Golden Battle Axe\nSlower than a sword but hits harder, and cuts wood.\nDurability: 16.5 uses\nMining speed: Extremely fast\nDamage: 6\nFull punch interval: 1s",
+			"groups" : 
+			{
+				"axe" : 1,
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 6,
+				"enchantability" : 22,
+				"offhand_item" : 1,
+				"tool" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_battle_axe_gold.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 6
+				},
+				"interval" : 1,
+				"max_level" : 2
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_battle_axe_iron" : 
+		{
+			"desc" : "Iron Battle Axe\nSlower than a sword but hits harder, and cuts wood.\nDurability: 125.5 uses\nMining speed: Fast\nDamage: 8\nFull punch interval: 1s",
+			"groups" : 
+			{
+				"axe" : 1,
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 4,
+				"enchantability" : 14,
+				"offhand_item" : 1,
+				"tool" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_battle_axe_iron.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 8
+				},
+				"interval" : 1,
+				"max_level" : 4
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_battle_axe_netherite" : 
+		{
+			"desc" : "Netherite Battle Axe\nSlower than a sword but hits harder, and cuts wood.\nDurability: 1015.5 uses\nMining speed: Extremely fast\nDamage: 11\nFull punch interval: 1s",
+			"groups" : 
+			{
+				"axe" : 1,
+				"dig_speed_class" : 6,
+				"enchantability" : 10,
+				"fire_immune" : 1,
+				"offhand_item" : 1,
+				"tool" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_battle_axe_netherite.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 11
+				},
+				"interval" : 1,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_battle_axe_stone" : 
+		{
+			"desc" : "Stone Battle Axe\nSlower than a sword but hits harder, and cuts wood.\nDurability: 66 uses\nMining speed: Slow\nDamage: 7\nFull punch interval: 1s",
+			"groups" : 
+			{
+				"axe" : 1,
+				"dig_speed_class" : 3,
+				"enchantability" : 5,
+				"offhand_item" : 1,
+				"tool" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_battle_axe_stone.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 7
+				},
+				"interval" : 1,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_dagger_copper" : 
+		{
+			"desc" : "Copper Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 95.5 uses\nDamage: 2\nFull punch interval: 0.3s\nMining speed: Slow",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 3,
+				"enchantability" : 13,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 3,
+			"texture" : "medieval_dagger_copper.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 2
+				},
+				"interval" : 0.29999999999999999,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_dagger_diamond" : 
+		{
+			"desc" : "Diamond Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 781 uses\nDamage: 4\nFull punch interval: 0.3s\nMining speed: Very fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 5,
+				"enchantability" : 10,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 3,
+			"texture" : "medieval_dagger_diamond.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 4
+				},
+				"interval" : 0.29999999999999999,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_dagger_gold" : 
+		{
+			"desc" : "Golden Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 16.5 uses\nDamage: 1\nFull punch interval: 0.3s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 6,
+				"enchantability" : 22,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 3,
+			"texture" : "medieval_dagger_gold.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 1
+				},
+				"interval" : 0.29999999999999999,
+				"max_level" : 2
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_dagger_iron" : 
+		{
+			"desc" : "Iron Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 125.5 uses\nDamage: 3\nFull punch interval: 0.3s\nMining speed: Fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 4,
+				"enchantability" : 14,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 3,
+			"texture" : "medieval_dagger_iron.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 3
+				},
+				"interval" : 0.29999999999999999,
+				"max_level" : 4
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_dagger_netherite" : 
+		{
+			"desc" : "Netherite Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 1015.5 uses\nDamage: 6\nFull punch interval: 0.3s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"enchantability" : 10,
+				"fire_immune" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 3,
+			"texture" : "medieval_dagger_netherite.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 6
+				},
+				"interval" : 0.29999999999999999,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_dagger_stone" : 
+		{
+			"desc" : "Stone Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 66 uses\nDamage: 2\nFull punch interval: 0.3s\nMining speed: Slow",
+			"groups" : 
+			{
+				"dig_speed_class" : 3,
+				"enchantability" : 5,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 3,
+			"texture" : "medieval_dagger_stone.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 2
+				},
+				"interval" : 0.29999999999999999,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_great_sword_copper" : 
+		{
+			"desc" : "Copper Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 95.5 uses\nDamage: 7\nFull punch interval: 1.1s\nMining speed: Slow",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 3,
+				"enchantability" : 13,
+				"mw_sweep" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 4.7999999999999998,
+			"texture" : "medieval_great_sword_copper.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 7
+				},
+				"interval" : 1.1000000000000001,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_great_sword_diamond" : 
+		{
+			"desc" : "Diamond Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 781 uses\nDamage: 9\nFull punch interval: 1.1s\nMining speed: Very fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 5,
+				"enchantability" : 10,
+				"mw_sweep" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 4.7999999999999998,
+			"texture" : "medieval_great_sword_diamond.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 9
+				},
+				"interval" : 1.1000000000000001,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_great_sword_gold" : 
+		{
+			"desc" : "Golden Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 16.5 uses\nDamage: 6\nFull punch interval: 1.1s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 6,
+				"enchantability" : 22,
+				"mw_sweep" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 4.7999999999999998,
+			"texture" : "medieval_great_sword_gold.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 6
+				},
+				"interval" : 1.1000000000000001,
+				"max_level" : 2
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_great_sword_iron" : 
+		{
+			"desc" : "Iron Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 125.5 uses\nDamage: 8\nFull punch interval: 1.1s\nMining speed: Fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 4,
+				"enchantability" : 14,
+				"mw_sweep" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 4.7999999999999998,
+			"texture" : "medieval_great_sword_iron.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 8
+				},
+				"interval" : 1.1000000000000001,
+				"max_level" : 4
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_great_sword_netherite" : 
+		{
+			"desc" : "Netherite Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 1015.5 uses\nDamage: 11\nFull punch interval: 1.1s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"enchantability" : 10,
+				"fire_immune" : 1,
+				"mw_sweep" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 4.7999999999999998,
+			"texture" : "medieval_great_sword_netherite.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 11
+				},
+				"interval" : 1.1000000000000001,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_great_sword_stone" : 
+		{
+			"desc" : "Stone Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 66 uses\nDamage: 7\nFull punch interval: 1.1s\nMining speed: Slow",
+			"groups" : 
+			{
+				"dig_speed_class" : 3,
+				"enchantability" : 5,
+				"mw_sweep" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 4.7999999999999998,
+			"texture" : "medieval_great_sword_stone.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 7
+				},
+				"interval" : 1.1000000000000001,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_halberd_copper" : 
+		{
+			"desc" : "Copper Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 95.5 uses\nDamage: 9\nFull punch interval: 1.6s\nMining speed: Slow",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 3,
+				"enchantability" : 13,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 5,
+			"texture" : "medieval_halberd_copper.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 9
+				},
+				"interval" : 1.6000000000000001,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_halberd_diamond" : 
+		{
+			"desc" : "Diamond Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 781 uses\nDamage: 11\nFull punch interval: 1.6s\nMining speed: Very fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 5,
+				"enchantability" : 10,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 5,
+			"texture" : "medieval_halberd_diamond.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 11
+				},
+				"interval" : 1.6000000000000001,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_halberd_gold" : 
+		{
+			"desc" : "Golden Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 16.5 uses\nDamage: 8\nFull punch interval: 1.6s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 6,
+				"enchantability" : 22,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 5,
+			"texture" : "medieval_halberd_gold.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 8
+				},
+				"interval" : 1.6000000000000001,
+				"max_level" : 2
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_halberd_iron" : 
+		{
+			"desc" : "Iron Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 125.5 uses\nDamage: 10\nFull punch interval: 1.6s\nMining speed: Fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 4,
+				"enchantability" : 14,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 5,
+			"texture" : "medieval_halberd_iron.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 10
+				},
+				"interval" : 1.6000000000000001,
+				"max_level" : 4
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_halberd_netherite" : 
+		{
+			"desc" : "Netherite Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 1015.5 uses\nDamage: 13\nFull punch interval: 1.6s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"enchantability" : 10,
+				"fire_immune" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 5,
+			"texture" : "medieval_halberd_netherite.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 13
+				},
+				"interval" : 1.6000000000000001,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_halberd_stone" : 
+		{
+			"desc" : "Stone Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 66 uses\nDamage: 9\nFull punch interval: 1.6s\nMining speed: Slow",
+			"groups" : 
+			{
+				"dig_speed_class" : 3,
+				"enchantability" : 5,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 5,
+			"texture" : "medieval_halberd_stone.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 9
+				},
+				"interval" : 1.6000000000000001,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_mace_copper" : 
+		{
+			"desc" : "Copper Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 95.5 uses\nDamage: 6\nFull punch interval: 1.2s\nMining speed: Slow",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 3,
+				"enchantability" : 13,
+				"mw_mace" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_mace_copper.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 6
+				},
+				"interval" : 1.2,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_mace_diamond" : 
+		{
+			"desc" : "Diamond Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 781 uses\nDamage: 8\nFull punch interval: 1.2s\nMining speed: Very fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 5,
+				"enchantability" : 10,
+				"mw_mace" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_mace_diamond.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 8
+				},
+				"interval" : 1.2,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_mace_gold" : 
+		{
+			"desc" : "Golden Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 16.5 uses\nDamage: 5\nFull punch interval: 1.2s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 6,
+				"enchantability" : 22,
+				"mw_mace" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_mace_gold.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 5
+				},
+				"interval" : 1.2,
+				"max_level" : 2
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_mace_iron" : 
+		{
+			"desc" : "Iron Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 125.5 uses\nDamage: 7\nFull punch interval: 1.2s\nMining speed: Fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 4,
+				"enchantability" : 14,
+				"mw_mace" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_mace_iron.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 7
+				},
+				"interval" : 1.2,
+				"max_level" : 4
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_mace_netherite" : 
+		{
+			"desc" : "Netherite Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 1015.5 uses\nDamage: 10\nFull punch interval: 1.2s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"enchantability" : 10,
+				"fire_immune" : 1,
+				"mw_mace" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_mace_netherite.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 10
+				},
+				"interval" : 1.2,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_mace_stone" : 
+		{
+			"desc" : "Stone Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 66 uses\nDamage: 6\nFull punch interval: 1.2s\nMining speed: Slow",
+			"groups" : 
+			{
+				"dig_speed_class" : 3,
+				"enchantability" : 5,
+				"mw_mace" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_mace_stone.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 6
+				},
+				"interval" : 1.2,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_pike_copper" : 
+		{
+			"desc" : "Copper Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 95.5 uses\nDamage: 3\nFull punch interval: 1s\nMining speed: Slow",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 3,
+				"enchantability" : 13,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 6.5,
+			"texture" : "medieval_pike_copper.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 3
+				},
+				"interval" : 1,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_pike_diamond" : 
+		{
+			"desc" : "Diamond Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 781 uses\nDamage: 5\nFull punch interval: 1s\nMining speed: Very fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 5,
+				"enchantability" : 10,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 6.5,
+			"texture" : "medieval_pike_diamond.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 5
+				},
+				"interval" : 1,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_pike_gold" : 
+		{
+			"desc" : "Golden Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 16.5 uses\nDamage: 2\nFull punch interval: 1s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 6,
+				"enchantability" : 22,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 6.5,
+			"texture" : "medieval_pike_gold.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 2
+				},
+				"interval" : 1,
+				"max_level" : 2
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_pike_iron" : 
+		{
+			"desc" : "Iron Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 125.5 uses\nDamage: 4\nFull punch interval: 1s\nMining speed: Fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 4,
+				"enchantability" : 14,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 6.5,
+			"texture" : "medieval_pike_iron.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 4
+				},
+				"interval" : 1,
+				"max_level" : 4
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_pike_netherite" : 
+		{
+			"desc" : "Netherite Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 1015.5 uses\nDamage: 7\nFull punch interval: 1s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"enchantability" : 10,
+				"fire_immune" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 6.5,
+			"texture" : "medieval_pike_netherite.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 7
+				},
+				"interval" : 1,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_pike_stone" : 
+		{
+			"desc" : "Stone Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 66 uses\nDamage: 3\nFull punch interval: 1s\nMining speed: Slow",
+			"groups" : 
+			{
+				"dig_speed_class" : 3,
+				"enchantability" : 5,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 6.5,
+			"texture" : "medieval_pike_stone.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 3
+				},
+				"interval" : 1,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_rapier_copper" : 
+		{
+			"desc" : "Copper Rapier\nLighter and faster than a saber.\nDurability: 95.5 uses\nDamage: 3\nFull punch interval: 0.4s\nMining speed: Slow",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 3,
+				"enchantability" : 13,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_rapier_copper.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 3
+				},
+				"interval" : 0.40000000000000002,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_rapier_diamond" : 
+		{
+			"desc" : "Diamond Rapier\nLighter and faster than a saber.\nDurability: 781 uses\nDamage: 5\nFull punch interval: 0.4s\nMining speed: Very fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 5,
+				"enchantability" : 10,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_rapier_diamond.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 5
+				},
+				"interval" : 0.40000000000000002,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_rapier_gold" : 
+		{
+			"desc" : "Golden Rapier\nLighter and faster than a saber.\nDurability: 16.5 uses\nDamage: 2\nFull punch interval: 0.4s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 6,
+				"enchantability" : 22,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_rapier_gold.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 2
+				},
+				"interval" : 0.40000000000000002,
+				"max_level" : 2
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_rapier_iron" : 
+		{
+			"desc" : "Iron Rapier\nLighter and faster than a saber.\nDurability: 125.5 uses\nDamage: 4\nFull punch interval: 0.4s\nMining speed: Fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 4,
+				"enchantability" : 14,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_rapier_iron.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 4
+				},
+				"interval" : 0.40000000000000002,
+				"max_level" : 4
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_rapier_netherite" : 
+		{
+			"desc" : "Netherite Rapier\nLighter and faster than a saber.\nDurability: 1015.5 uses\nDamage: 7\nFull punch interval: 0.4s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"enchantability" : 10,
+				"fire_immune" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_rapier_netherite.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 7
+				},
+				"interval" : 0.40000000000000002,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_rapier_stone" : 
+		{
+			"desc" : "Stone Rapier\nLighter and faster than a saber.\nDurability: 66 uses\nDamage: 3\nFull punch interval: 0.4s\nMining speed: Slow",
+			"groups" : 
+			{
+				"dig_speed_class" : 3,
+				"enchantability" : 5,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_rapier_stone.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 3
+				},
+				"interval" : 0.40000000000000002,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_saber_copper" : 
+		{
+			"desc" : "Copper Saber\nLighter and faster than a sword.\nDurability: 95.5 uses\nDamage: 4\nFull punch interval: 0.5s\nMining speed: Slow",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 3,
+				"enchantability" : 13,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_saber_copper.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 4
+				},
+				"interval" : 0.5,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_saber_diamond" : 
+		{
+			"desc" : "Diamond Saber\nLighter and faster than a sword.\nDurability: 781 uses\nDamage: 6\nFull punch interval: 0.5s\nMining speed: Very fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 5,
+				"enchantability" : 10,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_saber_diamond.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 6
+				},
+				"interval" : 0.5,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_saber_gold" : 
+		{
+			"desc" : "Golden Saber\nLighter and faster than a sword.\nDurability: 16.5 uses\nDamage: 3\nFull punch interval: 0.5s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 6,
+				"enchantability" : 22,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_saber_gold.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 3
+				},
+				"interval" : 0.5,
+				"max_level" : 2
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_saber_iron" : 
+		{
+			"desc" : "Iron Saber\nLighter and faster than a sword.\nDurability: 125.5 uses\nDamage: 5\nFull punch interval: 0.5s\nMining speed: Fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 4,
+				"enchantability" : 14,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_saber_iron.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 5
+				},
+				"interval" : 0.5,
+				"max_level" : 4
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_saber_netherite" : 
+		{
+			"desc" : "Netherite Saber\nLighter and faster than a sword.\nDurability: 1015.5 uses\nDamage: 8\nFull punch interval: 0.5s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"enchantability" : 10,
+				"fire_immune" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_saber_netherite.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 8
+				},
+				"interval" : 0.5,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_saber_stone" : 
+		{
+			"desc" : "Stone Saber\nLighter and faster than a sword.\nDurability: 66 uses\nDamage: 4\nFull punch interval: 0.5s\nMining speed: Slow",
+			"groups" : 
+			{
+				"dig_speed_class" : 3,
+				"enchantability" : 5,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"texture" : "medieval_saber_stone.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 4
+				},
+				"interval" : 0.5,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_spear_copper" : 
+		{
+			"desc" : "Copper Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 95.5 uses\nDamage: 4\nFull punch interval: 0.8s\nMining speed: Slow",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 3,
+				"enchantability" : 13,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 5,
+			"texture" : "medieval_spear_copper.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 4
+				},
+				"interval" : 0.80000000000000004,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_spear_diamond" : 
+		{
+			"desc" : "Diamond Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 781 uses\nDamage: 6\nFull punch interval: 0.8s\nMining speed: Very fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 5,
+				"enchantability" : 10,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 5,
+			"texture" : "medieval_spear_diamond.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 6
+				},
+				"interval" : 0.80000000000000004,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_spear_gold" : 
+		{
+			"desc" : "Golden Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 16.5 uses\nDamage: 3\nFull punch interval: 0.8s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 6,
+				"enchantability" : 22,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 5,
+			"texture" : "medieval_spear_gold.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 3
+				},
+				"interval" : 0.80000000000000004,
+				"max_level" : 2
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_spear_iron" : 
+		{
+			"desc" : "Iron Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 125.5 uses\nDamage: 5\nFull punch interval: 0.8s\nMining speed: Fast",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"dig_speed_class" : 4,
+				"enchantability" : 14,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 5,
+			"texture" : "medieval_spear_iron.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 5
+				},
+				"interval" : 0.80000000000000004,
+				"max_level" : 4
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_spear_netherite" : 
+		{
+			"desc" : "Netherite Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 1015.5 uses\nDamage: 8\nFull punch interval: 0.8s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"enchantability" : 10,
+				"fire_immune" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 5,
+			"texture" : "medieval_spear_netherite.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 8
+				},
+				"interval" : 0.80000000000000004,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"medieval_weapons:mw_spear_stone" : 
+		{
+			"desc" : "Stone Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 66 uses\nDamage: 4\nFull punch interval: 0.8s\nMining speed: Slow",
+			"groups" : 
+			{
+				"dig_speed_class" : 3,
+				"enchantability" : 5,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "medieval_weapons",
+			"range" : 5,
+			"texture" : "medieval_spear_stone.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 4
+				},
+				"interval" : 0.80000000000000004,
+				"max_level" : 3
+			},
+			"type" : "tool"
+		},
+		"mobcrate:crate_empty" : 
+		{
+			"desc" : "Mob Crate",
+			"groups" : null,
+			"mod" : "mobcrate",
+			"texture" : "crate_empty.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 0
+				},
+				"interval" : 1
+			},
+			"type" : "craft"
+		},
+		"mobcrate:crate_full" : 
+		{
+			"desc" : "Full Mob Crate",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "mobcrate",
+			"texture" : "crate_full.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 0
+				},
+				"interval" : 1
+			},
+			"type" : "craft"
+		},
+		"tameful:lead" : 
+		{
+			"desc" : "Lead",
+			"groups" : 
+			{
+				"tool" : 1
+			},
+			"mod" : "tameful",
+			"texture" : "tameful_lead.png",
+			"type" : "craft"
+		}
+	},
+	"legendary" : 
+	{
+		"bolt" : 
+		{
+			"base" : 4,
+			"per_level" : 2,
+			"radius" : 3
+		},
+		"chance" : 15,
+		"cooldown_factor" : 3,
+		"dur_base" : 10,
+		"dur_per_level" : 5,
+		"effect_names" : 
+		{
+			"conduit_power" : "Conduit Power",
+			"dolphin_grace" : "Dolphin's Grace",
+			"fire_resistance" : "Fire Resistance",
+			"health_boost" : "Health Boost",
+			"night_vision" : "Night Vision",
+			"slow_falling" : "Slow Falling",
+			"water_breathing" : "Water Breathing"
+		},
+		"lightning_chance" : 20,
+		"order" : 
+		[
+			"apollo",
+			"ares",
+			"artemis",
+			"athena",
+			"demeter",
+			"dionysus",
+			"freya",
+			"hades",
+			"hel",
+			"hephaestus",
+			"hermes",
+			"loki",
+			"odin",
+			"poseidon",
+			"skadi",
+			"thor",
+			"tyr",
+			"zeus"
+		],
+		"themes" : 
+		{
+			"apollo" : 
+			{
+				"armor" : 
+				[
+					[
+						"hurt",
+						"regeneration"
+					],
+					[
+						"ench",
+						"fire_protection"
+					]
+				],
+				"desc" : "sun, healing, archery",
+				"melee" : 
+				[
+					[
+						"ench",
+						"smite"
+					],
+					[
+						"ench",
+						"fire_aspect"
+					]
+				],
+				"name" : "Apollo",
+				"ranged" : 
+				[
+					[
+						"ench",
+						"flame"
+					],
+					[
+						"ench",
+						"power"
+					],
+					[
+						"ench",
+						"multishot"
+					]
+				],
+				"tool" : 
+				[
+					[
+						"on",
+						"night_vision"
+					],
+					[
+						"ench",
+						"efficiency"
+					]
+				]
+			},
+			"ares" : 
+			{
+				"armor" : 
+				[
+					[
+						"ench",
+						"thorns"
+					],
+					[
+						"ench",
+						"protection"
+					],
+					[
+						"hurt",
+						"strength"
+					]
+				],
+				"desc" : "war",
+				"melee" : 
+				[
+					[
+						"ench",
+						"sharpness"
+					],
+					[
+						"ench",
+						"knockback"
+					],
+					[
+						"hit",
+						"weakness"
+					]
+				],
+				"name" : "Ares",
+				"ranged" : 
+				[
+					[
+						"ench",
+						"power"
+					],
+					[
+						"ench",
+						"punch"
+					],
+					[
+						"hit",
+						"weakness"
+					]
+				],
+				"shield" : 
+				[
+					[
+						"hurt",
+						"strength"
+					],
+					[
+						"hurt",
+						"resistance"
+					]
+				],
+				"tool" : 
+				[
+					[
+						"ench",
+						"efficiency"
+					]
+				]
+			},
+			"artemis" : 
+			{
+				"armor" : 
+				[
+					[
+						"on",
+						"night_vision"
+					],
+					[
+						"on",
+						"swiftness"
+					]
+				],
+				"desc" : "the hunt",
+				"name" : "Artemis",
+				"ranged" : 
+				[
+					[
+						"ench",
+						"power"
+					],
+					[
+						"ench",
+						"punch"
+					],
+					[
+						"ench",
+						"flame"
+					],
+					[
+						"hit",
+						"slowness"
+					],
+					[
+						"on",
+						"night_vision"
+					],
+					[
+						"ench",
+						"piercing"
+					]
+				]
+			},
+			"athena" : 
+			{
+				"armor" : 
+				[
+					[
+						"ench",
+						"protection"
+					],
+					[
+						"ench",
+						"projectile_protection"
+					],
+					[
+						"hurt",
+						"resistance"
+					],
+					[
+						"hurt",
+						"absorption"
+					]
+				],
+				"desc" : "wisdom and defense",
+				"melee" : 
+				[
+					[
+						"ench",
+						"smite"
+					],
+					[
+						"hit",
+						"weakness"
+					]
+				],
+				"name" : "Athena",
+				"ranged" : 
+				[
+					[
+						"ench",
+						"power"
+					],
+					[
+						"hit",
+						"slowness"
+					]
+				],
+				"shield" : 
+				[
+					[
+						"hurt",
+						"resistance"
+					],
+					[
+						"hurt",
+						"absorption"
+					]
+				],
+				"tool" : 
+				[
+					[
+						"ench",
+						"efficiency"
+					],
+					[
+						"ench",
+						"silk_touch"
+					]
+				]
+			},
+			"demeter" : 
+			{
+				"armor" : 
+				[
+					[
+						"hurt",
+						"regeneration"
+					],
+					[
+						"ench",
+						"protection"
+					]
+				],
+				"desc" : "the harvest",
+				"melee" : 
+				[
+					[
+						"ench",
+						"sharpness"
+					],
+					[
+						"hit",
+						"poison"
+					]
+				],
+				"name" : "Demeter",
+				"shield" : 
+				[
+					[
+						"hurt",
+						"regeneration"
+					]
+				],
+				"tool" : 
+				[
+					[
+						"ench",
+						"fortune"
+					],
+					[
+						"ench",
+						"efficiency"
+					],
+					[
+						"on",
+						"haste"
+					]
+				]
+			},
+			"dionysus" : 
+			{
+				"armor" : 
+				[
+					[
+						"on",
+						"leaping"
+					],
+					[
+						"hurt",
+						"absorption"
+					],
+					[
+						"ench",
+						"feather_falling"
+					]
+				],
+				"desc" : "wine and revelry",
+				"melee" : 
+				[
+					[
+						"hit",
+						"weakness"
+					],
+					[
+						"hit",
+						"slowness"
+					],
+					[
+						"ench",
+						"knockback"
+					]
+				],
+				"name" : "Dionysus",
+				"ranged" : 
+				[
+					[
+						"hit",
+						"slowness"
+					],
+					[
+						"ench",
+						"punch"
+					]
+				],
+				"tool" : 
+				[
+					[
+						"on",
+						"luck"
+					],
+					[
+						"ench",
+						"fortune"
+					]
+				]
+			},
+			"freya" : 
+			{
+				"armor" : 
+				[
+					[
+						"hurt",
+						"regeneration"
+					],
+					[
+						"hurt",
+						"absorption"
+					],
+					[
+						"hurt",
+						"health_boost"
+					],
+					[
+						"ench",
+						"protection"
+					]
+				],
+				"desc" : "love and seidr",
+				"name" : "Freya",
+				"shield" : 
+				[
+					[
+						"hurt",
+						"regeneration"
+					],
+					[
+						"hurt",
+						"absorption"
+					]
+				]
+			},
+			"hades" : 
+			{
+				"armor" : 
+				[
+					[
+						"hurt",
+						"invisibility"
+					],
+					[
+						"ench",
+						"soul_speed"
+					],
+					[
+						"ench",
+						"projectile_protection"
+					]
+				],
+				"desc" : "the underworld",
+				"melee" : 
+				[
+					[
+						"ench",
+						"bane_of_arthropods"
+					],
+					[
+						"ench",
+						"smite"
+					],
+					[
+						"hit",
+						"withering"
+					]
+				],
+				"name" : "Hades",
+				"ranged" : 
+				[
+					[
+						"hit",
+						"withering"
+					],
+					[
+						"ench",
+						"power"
+					]
+				],
+				"shield" : 
+				[
+					[
+						"hurt",
+						"invisibility"
+					],
+					[
+						"hurt",
+						"resistance"
+					]
+				],
+				"tool" : 
+				[
+					[
+						"ench",
+						"silk_touch"
+					],
+					[
+						"on",
+						"night_vision"
+					]
+				]
+			},
+			"hel" : 
+			{
+				"armor" : 
+				[
+					[
+						"hurt",
+						"resistance"
+					],
+					[
+						"ench",
+						"protection"
+					]
+				],
+				"desc" : "the realm of the dead",
+				"melee" : 
+				[
+					[
+						"ench",
+						"smite"
+					],
+					[
+						"hit",
+						"withering"
+					],
+					[
+						"ench",
+						"bane_of_arthropods"
+					]
+				],
+				"name" : "Hel",
+				"shield" : 
+				[
+					[
+						"hurt",
+						"resistance"
+					]
+				]
+			},
+			"hephaestus" : 
+			{
+				"armor" : 
+				[
+					[
+						"ench",
+						"fire_protection"
+					],
+					[
+						"hurt",
+						"fire_resistance"
+					]
+				],
+				"desc" : "forge and fire",
+				"melee" : 
+				[
+					[
+						"ench",
+						"fire_aspect"
+					],
+					[
+						"ench",
+						"sharpness"
+					]
+				],
+				"name" : "Hephaestus",
+				"ranged" : 
+				[
+					[
+						"ench",
+						"flame"
+					],
+					[
+						"ench",
+						"power"
+					]
+				],
+				"shield" : 
+				[
+					[
+						"hurt",
+						"fire_resistance"
+					]
+				],
+				"tool" : 
+				[
+					[
+						"ench",
+						"efficiency"
+					],
+					[
+						"ench",
+						"silk_touch"
+					],
+					[
+						"on",
+						"haste"
+					]
+				]
+			},
+			"hermes" : 
+			{
+				"armor" : 
+				[
+					[
+						"ench",
+						"feather_falling"
+					],
+					[
+						"on",
+						"swiftness"
+					],
+					[
+						"on",
+						"leaping"
+					],
+					[
+						"on",
+						"slow_falling"
+					]
+				],
+				"desc" : "speed",
+				"melee" : 
+				[
+					[
+						"on",
+						"swiftness"
+					],
+					[
+						"ench",
+						"knockback"
+					]
+				],
+				"name" : "Hermes",
+				"ranged" : 
+				[
+					[
+						"ench",
+						"quick_charge"
+					],
+					[
+						"on",
+						"swiftness"
+					]
+				],
+				"tool" : 
+				[
+					[
+						"ench",
+						"efficiency"
+					],
+					[
+						"on",
+						"swiftness"
+					]
+				]
+			},
+			"loki" : 
+			{
+				"armor" : 
+				[
+					[
+						"hurt",
+						"invisibility"
+					]
+				],
+				"desc" : "the trickster",
+				"melee" : 
+				[
+					[
+						"hit",
+						"slowness"
+					],
+					[
+						"hit",
+						"weakness"
+					],
+					[
+						"hit",
+						"blindness"
+					]
+				],
+				"name" : "Loki",
+				"ranged" : 
+				[
+					[
+						"hit",
+						"blindness"
+					],
+					[
+						"hit",
+						"slowness"
+					]
+				],
+				"shield" : 
+				[
+					[
+						"hurt",
+						"invisibility"
+					]
+				]
+			},
+			"odin" : 
+			{
+				"armor" : 
+				[
+					[
+						"on",
+						"night_vision"
+					],
+					[
+						"hurt",
+						"resistance"
+					]
+				],
+				"desc" : "wisdom and war",
+				"melee" : 
+				[
+					[
+						"ench",
+						"sharpness"
+					],
+					[
+						"hit",
+						"blindness"
+					]
+				],
+				"name" : "Odin",
+				"ranged" : 
+				[
+					[
+						"ench",
+						"power"
+					],
+					[
+						"hit",
+						"blindness"
+					]
+				],
+				"tool" : 
+				[
+					[
+						"on",
+						"night_vision"
+					],
+					[
+						"ench",
+						"fortune"
+					]
+				]
+			},
+			"poseidon" : 
+			{
+				"armor" : 
+				[
+					[
+						"ench",
+						"respiration"
+					],
+					[
+						"ench",
+						"depth_strider"
+					],
+					[
+						"on",
+						"water_breathing"
+					],
+					[
+						"on",
+						"dolphin_grace"
+					],
+					[
+						"on",
+						"conduit_power"
+					]
+				],
+				"desc" : "the sea",
+				"melee" : 
+				[
+					[
+						"ench",
+						"impaling"
+					],
+					[
+						"ench",
+						"riptide"
+					],
+					[
+						"ench",
+						"loyalty"
+					],
+					[
+						"hit",
+						"slowness"
+					]
+				],
+				"name" : "Poseidon",
+				"ranged" : 
+				[
+					[
+						"ench",
+						"power"
+					],
+					[
+						"on",
+						"water_breathing"
+					]
+				],
+				"tool" : 
+				[
+					[
+						"ench",
+						"efficiency"
+					],
+					[
+						"on",
+						"conduit_power"
+					],
+					[
+						"on",
+						"water_breathing"
+					]
+				]
+			},
+			"skadi" : 
+			{
+				"armor" : 
+				[
+					[
+						"ench",
+						"frost_walker"
+					],
+					[
+						"ench",
+						"depth_strider"
+					],
+					[
+						"hurt",
+						"resistance"
+					]
+				],
+				"desc" : "winter and the hunt",
+				"melee" : 
+				[
+					[
+						"hit",
+						"slowness"
+					],
+					[
+						"hit",
+						"fatigue"
+					]
+				],
+				"name" : "Skadi",
+				"ranged" : 
+				[
+					[
+						"ench",
+						"power"
+					],
+					[
+						"hit",
+						"slowness"
+					],
+					[
+						"ench",
+						"punch"
+					]
+				]
+			},
+			"thor" : 
+			{
+				"armor" : 
+				[
+					[
+						"ench",
+						"blast_protection"
+					],
+					[
+						"ench",
+						"thorns"
+					]
+				],
+				"desc" : "thunder",
+				"melee" : 
+				[
+					[
+						"hit",
+						"lightning"
+					],
+					[
+						"ench",
+						"density"
+					],
+					[
+						"ench",
+						"wind_burst"
+					],
+					[
+						"ench",
+						"knockback"
+					]
+				],
+				"name" : "Thor",
+				"tool" : 
+				[
+					[
+						"ench",
+						"efficiency"
+					]
+				]
+			},
+			"tyr" : 
+			{
+				"armor" : 
+				[
+					[
+						"ench",
+						"protection"
+					],
+					[
+						"hurt",
+						"resistance"
+					]
+				],
+				"desc" : "justice and single combat",
+				"melee" : 
+				[
+					[
+						"ench",
+						"sharpness"
+					],
+					[
+						"ench",
+						"breach"
+					],
+					[
+						"ench",
+						"knockback"
+					]
+				],
+				"name" : "Tyr",
+				"shield" : 
+				[
+					[
+						"hurt",
+						"resistance"
+					]
+				]
+			},
+			"zeus" : 
+			{
+				"armor" : 
+				[
+					[
+						"ench",
+						"blast_protection"
+					],
+					[
+						"ench",
+						"projectile_protection"
+					]
+				],
+				"desc" : "the sky and lightning",
+				"melee" : 
+				[
+					[
+						"hit",
+						"lightning"
+					],
+					[
+						"ench",
+						"sharpness"
+					],
+					[
+						"ench",
+						"channeling"
+					],
+					[
+						"ench",
+						"riptide"
+					]
+				],
+				"name" : "Zeus",
+				"ranged" : 
+				[
+					[
+						"hit",
+						"lightning"
+					],
+					[
+						"ench",
+						"power"
+					]
+				]
+			}
+		}
+	},
+	"loot" : 
+	{
+		"boss_legend" : 10,
+		"drop" : 5,
+		"ingot" : 5,
+		"mob_legend" : 2,
+		"mob_property" : 15,
+		"side_legend" : 3,
+		"side_property" : 25
+	},
+	"medieval" : 
+	{
+		"mace" : 
+		{
+			"push" : 6,
+			"radius" : 3.5,
+			"target_push" : 9
+		},
+		"sweep" : 
+		{
+			"factor" : 0.5,
+			"radius" : 2.5
+		}
+	},
+	"mobcrate" : 
+	{
+		"settings" : 
+		{
+			"allow_bosses" : false,
+			"allow_other_players_pets" : false,
+			"blacklist" : ""
+		}
+	},
+	"multiversatile" : 
+	{
+		"dimensions" : 
+		[
+			{
+				"build_height" : 128,
+				"name" : "Nether",
+				"slots" : 0
+			},
+			{
+				"build_height" : 320,
+				"name" : "End",
+				"slots" : 0
+			},
+			{
+				"build_height" : 79,
+				"name" : "Dungeon",
+				"slots" : 10
+			},
+			{
+				"build_height" : 320,
+				"name" : "Overworld",
+				"slots" : 0
+			}
+		],
+		"margin" : 64
+	},
+	"nosleep" : 
+	{
+		"settings" : 
+		{
+			"allow_sleeping" : false
+		}
+	},
+	"peaceandquiet" : 
+	{
+		"settings" : 
+		{
+			"hide_advancements" : true
+		}
+	},
+	"populations" : 
+	{
+		"armor_choices" : 
+		[
+			"none",
+			"leather",
+			"chain",
+			"copper",
+			"iron",
+			"gold",
+			"diamond",
+			"netherite"
+		],
+		"combat" : 
+		{
+			"adult_hp" : 40,
+			"call_range" : 32,
+			"child_hp" : 20,
+			"help_per_hit" : 0.10000000000000001,
+			"max_help" : 0.59999999999999998,
+			"memory" : 10,
+			"range" : 32
+		},
+		"settings" : 
+		{
+			"stronger_golems" : true,
+			"villager_armor" : "leather",
+			"villager_sword" : "stone",
+			"villagers_can_aid_others" : true,
+			"villagers_defend_themselves" : true
+		},
+		"sword_choices" : 
+		[
+			"wood",
+			"stone",
+			"copper",
+			"iron",
+			"gold",
+			"diamond",
+			"netherite"
+		]
+	},
+	"spawnmanager" : 
+	{
+		"settings" : 
+		{
+			"creature_cap" : 12,
+			"creature_min" : 14,
+			"rare_cap" : 1,
+			"rare_min" : 3
+		}
+	},
+	"tameful" : 
+	{
+		"animals" : 
+		{
+			"bees:bee" : 
+			{
+				"foods" : 
+				[
+					"any flower",
+					"Sugar"
+				],
+				"name" : "Bee",
+				"stats" : 
+				{
+					"armor" : "leather",
+					"armor_points" : 3,
+					"attack" : 4,
+					"crit" : 5,
+					"hp" : 40,
+					"jump" : 1,
+					"speed" : 8,
+					"weapon" : "wood"
+				}
+			},
+			"mobs_mc:bat" : 
+			{
+				"foods" : 
+				[
+					"Spider Eye",
+					"Fermented Spider Eye"
+				],
+				"name" : "Bat",
+				"stats" : 
+				{
+					"armor" : "leather",
+					"armor_points" : 3,
+					"attack" : 5,
+					"crit" : 10,
+					"hp" : 30,
+					"jump" : "fly",
+					"speed" : 8,
+					"weapon" : "stone"
+				}
+			},
+			"mobs_mc:chicken" : 
+			{
+				"foods" : 
+				[
+					"Wheat Seeds",
+					"Melon Seeds",
+					"Pumpkin Seeds",
+					"Beetroot Seeds"
+				],
+				"name" : "Chicken",
+				"stats" : 
+				{
+					"armor" : "leather",
+					"armor_points" : 3,
+					"attack" : 4,
+					"crit" : 5,
+					"hp" : 30,
+					"jump" : 1,
+					"speed" : 8,
+					"weapon" : "wood"
+				}
+			},
+			"mobs_mc:cow" : 
+			{
+				"foods" : 
+				[
+					"Wheat",
+					"Potato",
+					"Apple",
+					"Carrot",
+					"Pumpkin",
+					"Sugar Canes"
+				],
+				"name" : "Cow",
+				"stats" : 
+				{
+					"armor" : "leather",
+					"armor_points" : 3,
+					"attack" : 4,
+					"crit" : 5,
+					"hp" : 40,
+					"jump" : 1,
+					"speed" : 7,
+					"weapon" : "wood"
+				}
+			},
+			"mobs_mc:donkey" : 
+			{
+				"foods" : 
+				[
+					"Apple",
+					"Golden Apple",
+					"Wheat",
+					"Carrot",
+					"Sugar",
+					"Hay Bale"
+				],
+				"name" : "Donkey",
+				"stats" : 
+				{
+					"armor" : "leather",
+					"armor_points" : 3,
+					"attack" : 5,
+					"crit" : 10,
+					"hp" : 40,
+					"jump" : 1,
+					"speed" : 8,
+					"weapon" : "stone"
+				}
+			},
+			"mobs_mc:horse" : 
+			{
+				"foods" : 
+				[
+					"Apple",
+					"Golden Apple",
+					"Wheat",
+					"Carrot",
+					"Sugar",
+					"Hay Bale"
+				],
+				"name" : "Horse",
+				"stats" : 
+				{
+					"armor" : "leather",
+					"armor_points" : 3,
+					"attack" : 5,
+					"crit" : 10,
+					"hp" : 40,
+					"jump" : 2,
+					"speed" : 8,
+					"weapon" : "stone"
+				}
+			},
+			"mobs_mc:llama" : 
+			{
+				"foods" : 
+				[
+					"Wheat",
+					"Hay Bale",
+					"Apple",
+					"Carrot"
+				],
+				"name" : "Llama",
+				"stats" : 
+				{
+					"armor" : "leather",
+					"armor_points" : 3,
+					"attack" : 4,
+					"crit" : 5,
+					"hp" : 40,
+					"jump" : 1,
+					"speed" : 6,
+					"weapon" : "wood"
+				}
+			},
+			"mobs_mc:mooshroom" : 
+			{
+				"foods" : 
+				[
+					"Wheat",
+					"Potato",
+					"Apple",
+					"Carrot",
+					"Red Mushroom",
+					"Brown Mushroom"
+				],
+				"name" : "Mooshroom",
+				"stats" : 
+				{
+					"armor" : "leather",
+					"armor_points" : 3,
+					"attack" : 4,
+					"crit" : 5,
+					"hp" : 40,
+					"jump" : 1,
+					"speed" : 7,
+					"weapon" : "wood"
+				}
+			},
+			"mobs_mc:mule" : 
+			{
+				"foods" : 
+				[
+					"Apple",
+					"Golden Apple",
+					"Wheat",
+					"Carrot",
+					"Sugar",
+					"Hay Bale"
+				],
+				"name" : "Mule",
+				"stats" : 
+				{
+					"armor" : "leather",
+					"armor_points" : 3,
+					"attack" : 5,
+					"crit" : 10,
+					"hp" : 40,
+					"jump" : 1,
+					"speed" : 8,
+					"weapon" : "stone"
+				}
+			},
+			"mobs_mc:ocelot" : 
+			{
+				"foods" : 
+				[
+					"Raw Cod",
+					"Raw Salmon",
+					"Tropical Fish",
+					"Pufferfish",
+					"Cooked Cod",
+					"Cooked Salmon",
+					"Raw Chicken",
+					"Cooked Chicken"
+				],
+				"name" : "Ocelot",
+				"stats" : 
+				{
+					"armor" : "leather",
+					"armor_points" : 3,
+					"attack" : 6,
+					"crit" : 20,
+					"hp" : 40,
+					"jump" : 2,
+					"speed" : 8,
+					"weapon" : "iron"
+				}
+			},
+			"mobs_mc:parrot" : 
+			{
+				"foods" : 
+				[
+					"Wheat Seeds",
+					"Melon Seeds",
+					"Pumpkin Seeds",
+					"Beetroot Seeds",
+					"Apple",
+					"Sweet Berry"
+				],
+				"name" : "Parrot",
+				"stats" : 
+				{
+					"armor" : "leather",
+					"armor_points" : 3,
+					"attack" : 4,
+					"crit" : 5,
+					"hp" : 30,
+					"jump" : "fly",
+					"speed" : 8,
+					"weapon" : "wood"
+				}
+			},
+			"mobs_mc:pig" : 
+			{
+				"foods" : 
+				[
+					"Potato",
+					"Carrot",
+					"Beetroot",
+					"Apple",
+					"Red Mushroom",
+					"Brown Mushroom"
+				],
+				"name" : "Pig",
+				"stats" : 
+				{
+					"armor" : "chain",
+					"armor_points" : 5,
+					"attack" : 4,
+					"crit" : 10,
+					"hp" : 50,
+					"jump" : 1,
+					"speed" : 8,
+					"weapon" : "wood"
+				}
+			},
+			"mobs_mc:polar_bear" : 
+			{
+				"foods" : 
+				[
+					"Raw Cod",
+					"Raw Salmon",
+					"Tropical Fish",
+					"Pufferfish",
+					"Cooked Cod",
+					"Cooked Salmon",
+					"Raw Porkchop",
+					"Cooked Porkchop",
+					"Raw Beef",
+					"Steak",
+					"Raw Mutton",
+					"Cooked Mutton",
+					"Raw Chicken",
+					"Cooked Chicken",
+					"Raw Rabbit",
+					"Cooked Rabbit"
+				],
+				"name" : "Polar Bear",
+				"stats" : 
+				{
+					"armor" : "netherite",
+					"armor_points" : 8,
+					"attack" : 8,
+					"crit" : 10,
+					"hp" : 60,
+					"jump" : 1,
+					"speed" : 6,
+					"weapon" : "netherite"
+				}
+			},
+			"mobs_mc:rabbit" : 
+			{
+				"foods" : 
+				[
+					"Carrot",
+					"Golden Carrot",
+					"Dandelion",
+					"Apple"
+				],
+				"name" : "Rabbit",
+				"stats" : 
+				{
+					"armor" : "leather",
+					"armor_points" : 3,
+					"attack" : 4,
+					"crit" : 5,
+					"hp" : 30,
+					"jump" : 2,
+					"speed" : 8,
+					"weapon" : "wood"
+				}
+			},
+			"mobs_mc:sheep" : 
+			{
+				"foods" : 
+				[
+					"Wheat",
+					"Potato",
+					"Apple",
+					"Carrot"
+				],
+				"name" : "Sheep",
+				"stats" : 
+				{
+					"armor" : "leather",
+					"armor_points" : 3,
+					"attack" : 4,
+					"crit" : 5,
+					"hp" : 30,
+					"jump" : 1,
+					"speed" : 6,
+					"weapon" : "wood"
+				}
+			},
+			"mobs_mc:skeleton_horse" : 
+			{
+				"foods" : 
+				[
+					"Rotten Flesh",
+					"Bone"
+				],
+				"name" : "Skeleton Horse",
+				"stats" : 
+				{
+					"armor" : "leather",
+					"armor_points" : 3,
+					"attack" : 5,
+					"crit" : 10,
+					"hp" : 40,
+					"jump" : 2,
+					"speed" : 8,
+					"weapon" : "stone"
+				}
+			},
+			"mobs_mc:strider" : 
+			{
+				"foods" : 
+				[
+					"Warped Fungus"
+				],
+				"name" : "Strider",
+				"stats" : 
+				{
+					"armor" : "chain",
+					"armor_points" : 5,
+					"attack" : 5,
+					"crit" : 5,
+					"hp" : 40,
+					"jump" : 1,
+					"speed" : 6,
+					"weapon" : "stone"
+				}
+			},
+			"mobs_mc:wolf" : 
+			{
+				"foods" : 
+				[
+					"Raw Porkchop",
+					"Cooked Porkchop",
+					"Raw Beef",
+					"Steak",
+					"Raw Mutton",
+					"Cooked Mutton",
+					"Raw Chicken",
+					"Cooked Chicken",
+					"Raw Rabbit",
+					"Cooked Rabbit"
+				],
+				"name" : "Wolf",
+				"stats" : 
+				{
+					"armor" : "chain",
+					"armor_points" : 5,
+					"attack" : 6,
+					"crit" : 30,
+					"hp" : 30,
+					"jump" : 1,
+					"speed" : 8,
+					"weapon" : "iron"
+				}
+			},
+			"mobs_mc:zombie_horse" : 
+			{
+				"foods" : 
+				[
+					"Rotten Flesh",
+					"Bone"
+				],
+				"name" : "Zombie Horse",
+				"stats" : 
+				{
+					"armor" : "leather",
+					"armor_points" : 3,
+					"attack" : 5,
+					"crit" : 10,
+					"hp" : 40,
+					"jump" : 2,
+					"speed" : 8,
+					"weapon" : "stone"
+				}
+			}
+		},
+		"settings" : 
+		{
+			"consume_lead" : true,
+			"downed_seconds" : 30,
+			"follow_teleport" : 24,
+			"immersive_taming" : true,
+			"immortal" : true,
+			"max_summoned" : 1,
+			"max_tames" : 10,
+			"regen_health" : true,
+			"show_health" : false,
+			"show_name" : true,
+			"show_owner" : false
+		},
+		"walk_speed" : 6
+	},
+	"wavematrix" : 
+	{
+		"bundled" : 12,
+		"discs" : 8,
+		"settings" : 
+		{
+			"continuous" : false,
+			"favorites_only" : false,
+			"mode" : "shuffle",
+			"show_name" : true,
+			"volume" : 0.5
+		}
+	}
+}
+;

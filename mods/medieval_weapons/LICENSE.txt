@@ -1,0 +1,4 @@
+Code: GPL-3.0-or-later (this project; the weapon code is our own).
+Textures (textures/medieval_*.png): derived from the textures of the "Medival Combat" mod by jawmer (https://github.com/JustJawmer/Medival-Combat),
+licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: copied under new names; the gold and netherite versions are recolours
+(tools/make_medieval_textures.py). The weapon ideas (the nine types and their roles) follow that mod's README.

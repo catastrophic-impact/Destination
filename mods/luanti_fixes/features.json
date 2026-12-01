@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "features": [
+    { "id": "wavematrix", "name": "Wave Matrix", "description": "Music: a personal playlist for every player, with the /wm window.", "default": true, "type": "free" },
+    { "id": "nosleep", "name": "No Sleep", "description": "Beds only set your respawn point; nobody can sleep through the night.", "default": true, "type": "free" },
+    { "id": "peaceandquiet", "name": "Peace and Quiet", "description": "Hides the advancement popups (per player).", "default": true, "type": "free" },
+    { "id": "mobcrate", "name": "Mob Crate", "description": "Craft a crate to carry a mob (with all its data) and set it down elsewhere.", "default": true, "type": "free" },
+    { "id": "identifiable", "name": "Identifiable", "description": "A small panel naming the block, creature or item you look at.", "default": true, "type": "free" },
+    { "id": "effects", "name": "Effects", "description": "Small visual and sound effects such as water splashes (/effects).", "default": true, "type": "free" },
+    { "id": "conflictresolution", "name": "Conflict Resolution", "description": "PvP on or off, and protection for tamed animals.", "default": true, "type": "locked" },
+    { "id": "dungeoneer", "name": "Dungeoneer", "description": "Random dungeons built on demand in a dimension of their own.", "default": true, "type": "locked" }
+  ]
+}

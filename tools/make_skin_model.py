@@ -1,0 +1,140 @@
+"""Builds the Skindependence player models from Mineclonia's (dev-time tool; the results are committed in mods/skindependence/models).
+
+  make_skin_model.py <mcl_armor_character.b3d> <out.b3d>
+
+What changes compared with Mineclonia's model (same bones, same animations, same armor mesh = material 1):
+  * the skin material (material 0) is a 64x64 texture instead of 64x32: every skin UV keeps its pixel position (v is halved);
+  * the left arm and left leg get their own UV area (Java 64x64 layout: left arm 32,48 / left leg 16,48) instead of sharing the right one;
+  * new outer layers (jacket, right/left sleeve, right/left pants) = copies of the body/arm/leg boxes, slightly bigger, UV in the Java overlay area.
+Only Python 3 standard library. Works on the slim (female) model too: boxes are copied from whatever the model has."""
+import struct, sys
+
+# ---------------------------------------------------------------- B3D chunk tree
+CONTAINERS = {'BB3D': 4, 'MESH': 4}   # tag -> bytes of header before the children (NODE is special: name + 40 bytes)
+
+
+class Chunk:
+    def __init__(self, tag, head=b'', children=None, raw=b''):
+        self.tag, self.head, self.children, self.raw = tag, head, children, raw
+
+
+def parse(data, pos, end):
+    out = []
+    while pos + 8 <= end:
+        tag = data[pos:pos + 4].decode('latin1'); size = struct.unpack('<I', data[pos + 4:pos + 8])[0]
+        s, e = pos + 8, pos + 8 + size
+        if tag == 'NODE':
+            z = data.index(b'\0', s) + 1; h = z + 40
+            out.append(Chunk(tag, data[s:h], parse(data, h, e)))
+        elif tag in CONTAINERS:
+            h = s + CONTAINERS[tag]
+            out.append(Chunk(tag, data[s:h], parse(data, h, e)))
+        else:
+            out.append(Chunk(tag, raw=data[s:e]))
+        pos = e
+    return out
+
+
+def dump(chunks):
+    out = bytearray()
+    for c in chunks:
+        body = c.head + dump(c.children) if c.children is not None else c.raw
+        out += c.tag.encode('latin1') + struct.pack('<I', len(body)) + body
+    return bytes(out)
+
+
+def walk(chunks, fn):
+    for c in chunks:
+        fn(c)
+        if c.children is not None: walk(c.children, fn)
+
+
+def node_name(c):
+    return c.head[:c.head.index(b'\0')].decode('latin1')
+
+
+# ---------------------------------------------------------------- the edit
+def main(src, dst):
+    root = parse(open(src, 'rb').read(), 0, len(open(src, 'rb').read()))
+    nodes, mesh = [], []
+    walk(root, lambda c: (nodes.append(c) if c.tag == 'NODE' else None, mesh.append(c) if c.tag == 'MESH' else None))
+    mesh = mesh[0]
+    vrts = next(c for c in mesh.children if c.tag == 'VRTS')
+    flags, nsets, sz = struct.unpack('<III', vrts.raw[:12])
+    assert (flags, nsets, sz) == (0, 1, 2), 'unexpected vertex format'
+    n = (len(vrts.raw) - 12) // 20
+    verts = [list(struct.unpack('<5f', vrts.raw[12 + 20 * i:32 + 20 * i])) for i in range(n)]   # x y z u v
+    tris = [c for c in mesh.children if c.tag == 'TRIS']
+    skin = next(c for c in tris if struct.unpack('<i', c.raw[:4])[0] == 0)
+    ids = list(struct.unpack('<%dI' % ((len(skin.raw) - 4) // 4), skin.raw[4:]))
+    triangles = [ids[i:i + 3] for i in range(0, len(ids), 3)]
+    # bone of every vertex
+    bone_of, bones = {}, {}
+    for nd in nodes:
+        for c in nd.children:
+            if c.tag == 'BONE':
+                bones[node_name(nd)] = c
+                for i in range(0, len(c.raw), 8):
+                    v, w = struct.unpack('<If', c.raw[i:i + 8])
+                    if w > 0: bone_of[v] = node_name(nd)
+    skin_verts = sorted({v for t in triangles for v in t})
+    # quads of the skin material = vertex groups of 4 (each quad owns its vertices)
+    quads = {}
+    for t in triangles:
+        quads.setdefault(min(t) // 4, []).append(t)
+    quad_list = [(q, ts) for q, ts in sorted(quads.items())]
+    assert all(len(ts) == 2 for _, ts in quad_list), 'skin material is not made of quads'
+
+    # A. UV: the texture is twice as tall now (pixel positions stay)
+    for v in skin_verts: verts[v][4] /= 2
+    px = lambda u: u * 64
+    # B. left arm / left leg: own area. pixel shift (du, dv)
+    shift = {'Arm_Left': (-8, 32), 'Leg_Left': (16, 32)}
+    def move_uv(v, du, dv):
+        verts[v][3] += du / 64.0; verts[v][4] += dv / 64.0
+    for q, ts in quad_list:
+        b = bone_of.get(q * 4)
+        if b in shift:
+            for k in range(4): move_uv(q * 4 + k, *shift[b])
+
+    # C. outer layers: copies of the boxes with other UV, slightly bigger
+    def group(bone, pred=None):
+        return [q for q, ts in quad_list if bone_of.get(q * 4) == bone and (pred is None or pred(q))]
+    body_quads = group('Body', lambda q: q < 24 and verts[q * 4][4] * 64 >= 16)   # the six body faces (not the cape pieces)
+    layers = [   # name, bone, quads, uv shift (px), inflate (model units)
+        ('jacket', 'Body', body_quads, (0, 16), 0.10),
+        ('sleeve_r', 'Arm_Right', group('Arm_Right'), (0, 16), 0.15),
+        ('sleeve_l', 'Arm_Left', group('Arm_Left'), (16, 0), 0.15),
+        ('pants_r', 'Leg_Right', group('Leg_Right'), (0, 16), 0.10),
+        ('pants_l', 'Leg_Left', group('Leg_Left'), (-16, 0), 0.10),
+    ]
+    new_weights = {}   # new vertex -> bone
+    for name, bone, qs, (du, dv), inf in layers:
+        assert len(qs) == 6, (name, len(qs))
+        vs = [q * 4 + k for q in qs for k in range(4)]
+        lo = [min(verts[v][a] for v in vs) for a in range(3)]; hi = [max(verts[v][a] for v in vs) for a in range(3)]
+        mid = [(lo[a] + hi[a]) / 2 for a in range(3)]
+        scale = [(hi[a] - lo[a] + 2 * inf) / (hi[a] - lo[a]) if hi[a] > lo[a] else 1 for a in range(3)]
+        for q in qs:
+            base = len(verts)
+            for k in range(4):
+                x, y, z, u, v = verts[q * 4 + k]
+                p = [mid[a] + (c - mid[a]) * scale[a] for a, c in enumerate((x, y, z))]
+                verts.append([p[0], p[1], p[2], u + du / 64.0, v + dv / 64.0]); new_weights[base + k] = bone
+            for t in dict(quad_list)[q]:
+                triangles.append([base + (i - q * 4) for i in t])
+
+    # write back
+    vrts.raw = struct.pack('<III', 0, 1, 2) + b''.join(struct.pack('<5f', *v) for v in verts)
+    flat = [i for t in triangles for i in t]
+    skin.raw = struct.pack('<i', 0) + struct.pack('<%dI' % len(flat), *flat)
+    for bname, c in bones.items():
+        if len(c.raw) == 0: continue
+        add = b''.join(struct.pack('<If', v, 1.0 if b == bname else 0.0) for v, b in sorted(new_weights.items()))
+        c.raw += add
+    open(dst, 'wb').write(dump(root))
+    print('wrote', dst, len(verts), 'vertices,', len(triangles), 'skin triangles')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1], sys.argv[2])

@@ -1,0 +1,47 @@
+'use strict';
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+
+const call = (name) => (...args) => ipcRenderer.invoke(name, ...args).then((r) => { if (!r.ok) throw new Error(r.error); return r.value; });
+
+contextBridge.exposeInMainWorld('api', {
+  state: call('state'),
+  running: call('running'),
+  mods: call('mods'),
+  setMod: call('setMod'),
+  setAllMods: call('setAllMods'),
+  folder: call('folder'),
+  addFiles: call('addFiles'),
+  removeFile: call('removeFile'),
+  pickFiles: call('pickFiles'),
+  pickFolder: call('pickFolder'),
+  openFolder: call('openFolder'),
+  wikiStatus: call('wikiStatus'),
+  wikiOpen: call('wikiOpen'),
+  catAdd: call('catAdd'),
+  catRemove: call('catRemove'),
+  catRename: call('catRename'),
+  catAssign: call('catAssign'),
+  openModsFolder: call('openModsFolder'),
+  openGamesFolder: call('openGamesFolder'),
+  cdbReachable: call('cdbReachable'),
+  createWorld: call('createWorld'),
+  deleteWorld: call('deleteWorld'),
+  features: call('features'),
+  skinsRebuild: call('skinsRebuild'),
+  mcFind: call('mcFind'),
+  mcPlan: call('mcPlan'),
+  mcImport: call('mcImport'),
+  setFeatures: call('setFeatures'),
+  saveSettings: call('saveSettings'),
+  setGame: call('setGame'),
+  launch: call('launch'),
+  gameStatus: call('gameStatus'),
+  gameInstall: call('gameInstall'),
+  cdbSearch: call('cdbSearch'),
+  cdbInstalled: call('cdbInstalled'),
+  cdbCheck: call('cdbCheck'),
+  cdbInstall: call('cdbInstall'),
+  uninstall: call('uninstall'),
+  dependents: call('dependents'),
+  pathOf: (file) => webUtils.getPathForFile(file), // dropped files
+});

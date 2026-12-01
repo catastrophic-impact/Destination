@@ -1,0 +1,21 @@
+-- Dungeoneer (Luanti/Mineclonia port of the Fabric "Dungeoneer" mod; spec = the wiki page, ported from scratch).
+-- nodes.lua = dungeon blocks; generator.lua = castle layout + building; runs.lua = the dimension, slots and runs.
+if destination_features and not destination_features.enabled("dungeoneer") then return end -- switched off for this world (launcher: world features)
+dungeoneer = {}
+local path = core.get_modpath("dungeoneer")
+dofile(path .. "/nodes.lua")
+dofile(path .. "/rooms.lua")
+dofile(path .. "/generator.lua")
+dofile(path .. "/dress.lua")
+dofile(path .. "/types.lua")
+dofile(path .. "/mobs.lua")
+dofile(path .. "/boss.lua")
+dofile(path .. "/chest.lua")
+dofile(path .. "/runs.lua")
+dofile(path .. "/keys.lua")
+dofile(path .. "/loot.lua")
+dofile(path .. "/items.lua")
+dofile(path .. "/portal.lua")
+dofile(path .. "/window.lua")
+dofile(path .. "/settings.lua")
+dofile(path .. "/storm.lua")

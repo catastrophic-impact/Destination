@@ -1,0 +1,11 @@
+DEVNOTES.md
+devnotes/
+reference/
+tmp/
+__pycache__/
+DEVNOTES_ENGINE.md
+node_modules/
+launcher/dist/
+dist/
+tui_launcher/luanti-launcher-linux-*
+release/

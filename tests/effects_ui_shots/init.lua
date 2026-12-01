@@ -1,0 +1,17 @@
+local function log(s) core.log("action", "[EFFECTS_UI_SHOTS] " .. s) end
+core.register_on_joinplayer(function(player)
+	if player:get_player_name() ~= "tester" then return end
+	core.after(16, function()
+		core.set_player_privs("tester", { interact = true, shout = true, server = true })
+		effects.screen.show("tester")
+		core.after(2, function() log("SHOT_READY effects_screen_off")
+			core.after(9, function()
+				effects.set_enabled("splash", true)
+				effects.screen.show("tester")
+				core.after(2, function() log("SHOT_READY effects_screen_splash_on")
+					core.after(9, function() log("SHOTS_DONE"); core.request_shutdown("done") end)
+				end)
+			end)
+		end)
+	end)
+end)

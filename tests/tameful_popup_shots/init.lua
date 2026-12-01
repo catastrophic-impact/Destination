@@ -1,0 +1,15 @@
+local function log(s) core.log("action", "[POPUP_SHOTS] " .. s) end
+core.register_on_joinplayer(function(player)
+	if player:get_player_name() ~= "tester" then return end
+	core.after(16, function()
+		core.set_player_privs("tester", { interact = true, shout = true, server = true })
+		local b = vector.round(player:get_pos())
+		local cow = core.add_entity(vector.offset(b, 2, 1, 0), "mobs_mc:cow"):get_luaentity()
+		player:set_wielded_item(ItemStack("mcl_farming:wheat_item 3"))
+		core.after(1, function()
+			cow:on_rightclick(player)
+			log("DIAG pending=" .. tostring(tameful._pending_food["tester"] ~= nil))
+			core.after(2, function() log("SHOT_READY food_popup"); core.after(10, function() log("SHOTS_DONE"); core.request_shutdown("done") end) end)
+		end)
+	end)
+end)
