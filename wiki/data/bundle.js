@@ -1,7 +1,7 @@
 window.WIKI={mods:[],pages:[],mod:function(m){this.mods.push(m)},page:function(p){this.pages.push(p)}};
 WIKI.site = {
   project: "Destination",
-  tagline: "A Mineclonia-based game on Luanti with pets, villagers, dungeons and legendary gear.",
+  tagline: "Tame pets, live among villagers, delve into dungeons and wield legendary gear: Mineclonia on Luanti, made bigger.",
   repo: "https://github.com/catastrophic-impact/Destination",
   version: "1.0.0",
   engine: "Luanti 5.x (bundled)",

@@ -6,7 +6,29 @@ function inl(s){return esc(s).replace(/\{\{([a-z_.:]+)\}\}/g,function(m,p){retur
 function bg(m){return "linear-gradient(135deg,hsl("+m.hue+",45%,38%),hsl("+(m.hue+40)+",50%,22%))"}
 // tags come from the feature manifest (mods/luanti_fixes/features.json): Free / Locked, anything not in it is always on
 var FEAT={};((W.features||{}).features||[]).forEach(function(f){FEAT[f.id]=f});
-function logoTag(m){return esc(m.icon||"?")}
+// Mod tile icons: our own item textures where a mod has a fitting one, otherwise simple original line icons (24x24, drawn for this project).
+var TEX={dungeoneer:"dungeoneer_key_3",medieval_weapons:"medieval_great_sword_iron",tameful:"tameful_lead",mobcrate:"crate_full"};
+var SVG={
+ bees:'<path d="M12 3l7 4v8l-7 4-7-4V7z"/><path d="M5.5 10h13M5.5 14h13"/>',
+ conflictresolution:'<path d="M5 4l7 7v9"/><path d="M19 4l-7 7"/><path d="M8.5 16.5L12 20l3.5-3.5"/>',
+ effects:'<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>',
+ hq:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+ identifiable:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/>',
+ legendary:'<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
+ luanti_fixes:'<path d="M14.5 5a4.5 4.5 0 0 0-3.4 6.2L4 18.3 5.7 20l7.1-7.1A4.5 4.5 0 0 0 19 9l-3 2-2-2 2-3z"/>',
+ multiversatile:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/>',
+ nosleep:'<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/><path d="M4 4l16 16"/>',
+ peaceandquiet:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5"/>',
+ populations:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 5 6"/>',
+ skindependence:'<path d="M8.5 4L3 8l3 3 2-1.2V20h8V9.8l2 1.2 3-3-5.5-4a3.5 3.5 0 0 1-7 0z"/>',
+ spawnmanager:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="8" cy="17" r="2" fill="#fff"/>',
+ uikit:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',
+ wavematrix:'<path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 9v6"/>'
+};
+function logoTag(m){
+ if(TEX[m.id])return '<img class="pix" src="img/items/'+TEX[m.id]+'.png" alt="">';
+ if(SVG[m.id])return '<svg viewBox="0 0 24 24" aria-hidden="true">'+SVG[m.id]+'</svg>';
+ return esc(m.icon||"?")}
 M.forEach(function(m){var f=FEAT[m.id];m.tags=[f?(f.type=="locked"?"Locked":"Free"):"Always on"];m.feature=f||null});
 function find(id){return M.filter(function(m){return m.id==id})[0]}
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
