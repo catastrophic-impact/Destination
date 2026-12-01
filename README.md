@@ -26,7 +26,7 @@ Destination = Mineclonia (unchanged, at the commit in `patches/BASE.txt`) + `pat
 | `peaceandquiet` | Hides advancement popups. |
 | `wavematrix` | Your own music player: bundled tracks plus your own `.ogg` files, with a progress bar that also fills during the pause between songs. |
 | `multiversatile` | Dimensions for Mineclonia: its Overworld, Nether and End plus new ones as bands of heights in the one map, with Minecraft-style height limits (no building past the top, death far out of bounds), per-player sky and light, travel with return points, and reusable areas for throwaway worlds. A library for other mods. |
-| `dungeoneer` | Random castle dungeons built on demand in their own dimension: a portal and keys (tiers I-IV), monsters placed by hand, a boss with abilities, a sealed loot chest, and automatic clean-up. |
+| `dungeoneer` | Linear dungeons in their own dimension: a portal and keys (tiers 1-6), nine dungeon types, monsters placed by hand, a boss with abilities, loot chests, and automatic clean-up. |
 | `luanti_fixes` | Fixes for upstream Mineclonia problems (a missing texture, plants dropping items when water floods a fresh cave, new players start as the boy character) and the game mode rules below. |
 
 The wiki (open it from the launcher's Wiki tab) is in `wiki/`.
