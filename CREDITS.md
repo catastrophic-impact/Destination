@@ -13,6 +13,8 @@ under the GNU General Public License, version 3 or (at your option) any later ve
 
 - **Medieval weapon textures** (`mods/medieval_weapons/textures/`): from the Medival Combat mod by jawmer (https://github.com/JustJawmer/Medival-Combat), CC BY 4.0, copied and recoloured (`tools/make_medieval_textures.py`); the weapon types follow that mod's ideas, the code is ours. See `LICENSE.txt` there.
 
+- **Fonts** (`launcher/assets/fonts/`, `wiki/fonts/`): Arimo and Cousine, SIL Open Font License 1.1, the copies that ship with Luanti. License texts beside the files.
+
 ## Built on
 - **Luanti** (https://www.luanti.org), LGPL-2.1-or-later.
 - **Mineclonia** (https://codeberg.org/mineclonia/mineclonia), GPL-3.0-or-later. These mods run on top of it

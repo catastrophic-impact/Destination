@@ -25,3 +25,5 @@ CHANGES
 - 2026-12-01: the game is now called Destination (was Minecloned): game id destination, wiki, README, launcher and scripts renamed; the launcher moves an installed Minecloned game and its worlds to the new id on start. New GitHub repo catastrophic-impact/Destination with a fresh history.
 - 2026-12-01: wiki: own mod icons (item textures and original line icons), new tagline, Skindependence screenshots use original skins and capes. Removed all third-party and Minecraft-looking pictures (mod logos, wiki home picture, launcher background; both now plain gradients).
 - 2026-12-02: Red Alert (new, world feature, on by default and fixed at world creation): batteries, generators, solar generators, power wire, Power Frame and Junction, grinder, furnace, Power Hopper (also loads minecarts), Wood Rail and Station Rail; signals that run along redstone wire need a charged battery, direct levers/buttons stay free; hand crank and lever gates; wiki page.
+- 2026-12-02: version 1.0.0: first release of Destination (game, launcher, wiki).
+- 2026-12-02: launcher and wiki carry their own fonts; wiki: Red Alert page extended.

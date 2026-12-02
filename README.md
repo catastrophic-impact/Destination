@@ -1,5 +1,7 @@
 # Destination
 
+**Version 1.0.0** · Linux x86_64 (including Steam Deck)
+
 Destination is a Luanti game: [Mineclonia](https://codeberg.org/mineclonia/mineclonia) with our own mods built in, plus a portable launcher to install and run it.
 It starts from a Minecraft-like base and changes it over time with its own features: dungeons, dimensions, bees, pets, villagers as people, a per-player Creative/Survival mode and more.
 
@@ -10,24 +12,30 @@ Fan project; not affiliated with Mojang AB or Microsoft, and it contains no Mine
 ## What is in here
 
 ### The game (`mods/`, built by `tools/build_game.sh`)
-Destination = Mineclonia (unchanged, at the commit in `patches/BASE.txt`) + `patches/mineclonia/*.patch` (none today) + the mods in `mods/` as the modpack `DESTINATION` + a `game.conf`. The mods are part of the game: nothing to switch on or off. Each folder in `mods/` has its own `mod.conf` and a `version` line; `uikit` is the shared UI library.
+Destination = Mineclonia (unchanged, at the commit in `patches/BASE.txt`) + `patches/mineclonia/*.patch` (none today) + the mods in `mods/` as the modpack `DESTINATION` + a `game.conf`. The mods are part of the game: nothing to install separately; some are world features you can choose when creating a world. Each folder in `mods/` has its own `mod.conf` and a `version` line; `uikit` is the shared UI library.
 
 | Mod | What it does |
 | --- | --- |
-| `uikit` | Shared dark UI theme and helpers for our screens. Players pick background, panels, text colour and size in `/uikit`, and can also style other mods' screens (including Mineclonia's inventory) with the same look. |
-| `hq` | One place for mod screens (`/hq`): a Game mode dropdown (Creative / Survival), quick time and weather buttons, your own command shortcuts, village finder, and mini buttons in the inventory. |
-| `tameful` | Tame almost any animal with a lead. Pets follow, stay, can be ridden, and are kept in a roster. |
-| `populations` | Villagers become named men and women with skins, families, health and the will to fight back. At most six villagers crowd a bell at once and villagers keep some personal space. Skins are generated from Mineclonia's skin layers. |
-| `bees` | Hives (crafted and natural), bees that fly home, leash and backtrack, get angry and sting, and hive breaking and harvesting. |
-| `identifiable` | A small panel naming the block, creature, player or item you look at, with health, harvest info, light level and more. Starts centred at the top of the screen. Hold Z to zoom. |
+| `redalert` | **Red Alert**: redstone gets a price. Signals sent along redstone wire need power from a charged battery; levers and buttons right beside a door stay free. Batteries, coal and solar generators, orange power wire, Power Frames and Junctions, grinder, powered furnace, Power Hopper, Wood and Station Rails. A world feature, on by default and fixed when the world is created. |
+| `dungeoneer` | Linear dungeons in their own dimension: a portal and keys (tiers 1-6), nine dungeon types, monsters placed by hand, a boss with abilities, loot chests and automatic clean-up. |
+| `legendary` | God-themed legendary gear with special effects, found in dungeons or struck by lightning. |
+| `medieval_weapons` | Nine weapon types in six materials, found as dungeon loot. |
+| `multiversatile` | Extra dimensions as bands of heights in the one map, with height limits, per-player sky and light, travel with return points and reusable areas. A library for other mods. |
+| `tameful` | Tame almost any animal with a lead. Pets follow, stay, can be ridden and are kept in a roster. |
+| `populations` | Villagers become named men and women with skins, families, health and the will to fight back, and they keep some personal space. |
+| `bees` | Natural and crafted hives, bees that fly home, get angry and sting, hive breaking and harvesting. |
+| `spawnmanager` | A few more land animals, and a separate small limit for rare ones such as wild bees. |
 | `mobcrate` | Pack a mob into an item and let the same mob out somewhere else. |
+| `skindependence` | Any skin and cape from files on your computer, with no account and no uploading. |
+| `identifiable` | A small panel naming what you look at, with health, harvest info, light level and more. Hold Z to zoom. |
+| `wavematrix` | A music player: bundled tracks plus your own `.ogg` files. |
+| `effects` | Small visual and sound effects such as water splashes, each with its own switch (off by default). |
+| `conflictresolution` | PvP on or off, and protection for tamed animals. |
 | `nosleep` | Beds set your respawn point but you never sleep; the night has to be survived. |
-| `conflictresolution` | PvP on/off and protection for tamed animals. |
 | `peaceandquiet` | Hides advancement popups. |
-| `wavematrix` | Your own music player: bundled tracks plus your own `.ogg` files, with a progress bar that also fills during the pause between songs. |
-| `multiversatile` | Dimensions for Mineclonia: its Overworld, Nether and End plus new ones as bands of heights in the one map, with Minecraft-style height limits (no building past the top, death far out of bounds), per-player sky and light, travel with return points, and reusable areas for throwaway worlds. A library for other mods. |
-| `dungeoneer` | Linear dungeons in their own dimension: a portal and keys (tiers 1-6), nine dungeon types, monsters placed by hand, a boss with abilities, loot chests, and automatic clean-up. |
-| `luanti_fixes` | Fixes for upstream Mineclonia problems (a missing texture, plants dropping items when water floods a fresh cave, new players start as the boy character) and the game mode rules below. |
+| `hq` | One screen for the mods (`/hq`): game mode, time and weather, your own command shortcuts, village finder and inventory buttons. |
+| `uikit` | The shared dark UI theme; players style the screens in `/uikit`. |
+| `luanti_fixes` | Fixes for upstream Mineclonia problems, the per-player game mode and the world feature switches. |
 
 The wiki (open it from the launcher's Wiki tab) is in `wiki/`.
 
@@ -59,7 +67,12 @@ The launcher only goes online when you press a button (Check for updates, Search
 - `tui_launcher/`: an older terminal launcher, not maintained.
 
 ## Playing
-Download or build the release folder, start the AppImage, open the **Games** tab and install Destination, then create a world on the **Play** tab (tick Creative if you want to start in creative). The game targets Luanti 5.10 or newer.
+1. Download the release and unzip it anywhere you can write to.
+2. Start `LuantiLauncher-1.0.0-x86_64.AppImage` (make it executable first if needed). Systems other than SteamOS need `libfuse2`.
+3. Open the **Games** tab and install Destination.
+4. Create a world on the **Play** tab and press **Play** (tick Creative mode to start in creative).
+
+Luanti is included. Everything, including worlds and settings, stays inside the unzipped folder.
 
 ## Building: `install.sh`
 `./install.sh` sets up the build environment and builds everything. It needs `distrobox` and `podman` (or docker) on the host.
@@ -78,6 +91,8 @@ What it does:
 3. **Build**: runs the launcher tests and `npm run dist`, producing `release/LuantiLauncher-<version>-x86_64.AppImage`.
 4. **Engine**: `tools/build_luanti.sh` builds our own Luanti (the pinned upstream version plus `patches/luanti/`) as a portable, run-in-place Linux build into `release/luanti`. The launcher runs only this engine.
 5. **Release**: builds the game and collects a portable `release/` folder with the AppImage, `luanti/`, `games/destination`, `LICENSE`, `CREDITS.md` and a short `README.txt`. `release/` is not committed.
+
+Then `sh tools/make_dist.sh` collects the publishable folder `dist/Destination/` from `release/`, leaving out worlds, settings and other personal files.
 
 It is safe to run again. The AppImage is x86_64 Linux and needs libfuse2 on systems other than SteamOS.
 

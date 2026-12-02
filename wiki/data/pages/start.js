@@ -14,6 +14,7 @@ WIKI.page({
       { ul: [
         "**New world** asks for a name and a type: Default or Flat. The world starts in the game you picked in the box at the top right.",
         "The **features list** in the dialog switches whole mods on and off for that world. **Free** features can be changed later in the Play tab's World settings, while the game is not running. **Locked** features are chosen when the world is created and are fixed afterwards. Everything else is always on. The mod pages say which kind each one is.",
+        "**Red Alert** is on by default and Locked: redstone wire signals then need a charged battery. Switch it off when you create the world if you want plain redstone.",
         "The **Creative mode** checkbox next to Play is chosen at every start. On a multiplayer server your stored mode is kept, and the setting only decides the mode of new players."
       ] }
     ] },
@@ -33,7 +34,7 @@ WIKI.page({
         ["ContentDB", "Search, install and remove mods, games and texture packs from content.luanti.org. It only appears when ContentDB answers."],
         ["Wiki", "This wiki, in its own window."],
         ["Folders", "Your music, skins and capes."],
-        ["Settings", "Where the Luanti data folder is and how it is started."]
+        ["Settings", "Shows where the bundled Luanti folder is and opens the mods folder."]
       ] } }
     ] },
     { id: "yours", title: "Make it yours", blocks: [

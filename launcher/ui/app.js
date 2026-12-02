@@ -79,11 +79,11 @@ async function renderPlay() {
     h('p', { class: 'sub' }, S.other ? 'These worlds belong to a game that is not installed, so they cannot be played. You can only delete them.' : 'Pick a world and press Play. Double-click a world to start it right away.'),
     curWorlds().length ? list : h('div', { class: 'empty' }, st.install ? 'No worlds for this game yet. Press "New world" to create one.' : 'Luanti was not found: the "luanti" folder must be next to the launcher.'),
     h('div', { class: 'row' },
-      h('button', { class: 'btn primary big', disabled: !cur || S.other || curRunning, title: curRunning ? 'This world is running' : '', onclick: () => launch(cur.path, cb.checked) }, curRunning ? 'RUNNING' : cur ? `▶  PLAY  ${cur.name}` : '▶  PLAY'),
+      h('button', { class: 'btn primary big', disabled: !cur || S.other || curRunning, title: curRunning ? 'This world is running' : '', onclick: () => launch(cur.path, cb.checked) }, curRunning ? 'RUNNING' : cur ? `►  PLAY  ${cur.name}` : '►  PLAY'),
       h('label', { class: 'check' }, cb, ' Creative mode'),
       h('button', { class: 'btn', disabled: !st.install || S.other, onclick: () => launch(null) }, 'Open Luanti menu'),
       h('span', { class: 'spacer' }),
-      h('button', { class: 'btn', disabled: !st.install || !st.games.length || S.other, onclick: newWorldDialog }, '＋ New world'),
+      h('button', { class: 'btn', disabled: !st.install || !st.games.length || S.other, onclick: newWorldDialog }, '+ New world'),
       h('button', { class: 'btn', disabled: !cur || S.other || curRunning, title: curRunning ? 'Close the world in Luanti first' : '', onclick: () => worldSettingsDialog(cur) }, 'World settings'),
       h('button', { class: 'btn danger', disabled: !cur || curRunning, title: curRunning ? 'Close the world in Luanti first' : '', onclick: () => deleteWorldDialog(cur) }, 'Delete world')));
 }
@@ -234,7 +234,7 @@ async function renderMods() {
     h('div', { class: 'row' }, worldSelect(renderMods), h('input', { type: 'text', placeholder: 'Search mods...', oninput: (e) => { filter = e.target.value.toLowerCase(); draw(); } }),
       h('span', { class: 'spacer' }), count),
     h('div', { class: 'row', style: 'margin-bottom:6px' },
-      h('button', { class: 'btn small', onclick: () => newCatDialog(reload) }, '＋ New category'),
+      h('button', { class: 'btn small', onclick: () => newCatDialog(reload) }, '+ New category'),
       h('button', { class: 'btn small', onclick: () => run(() => api.openModsFolder()) }, 'Open mods folder'),
       h('span', { class: 'spacer' })),
     mods.length ? body : h('div', { class: 'empty', style: 'margin-top:14px' }, 'No mods installed yet. Our mods come with the Destination game (Games tab). Open the mods folder to add your own.'));
@@ -414,7 +414,7 @@ async function renderFolders() {
     if (f.scope === 'world' && !S.world) continue; // folders that belong to a world: nothing to show before the first one exists // skins and capes belong to a world: nothing to show before the first one exists
     const files = await run(() => api.folder(S.world, f.id)) || [];
     const chips = h('div', { class: 'files' }, files.length ? files.map((n) => h('div', { class: 'chip' }, n,
-      h('button', { title: 'Remove', onclick: async () => { await run(() => api.removeFile(S.world, f.id, n)); renderFolders(); } }, '✕'))) : h('span', { class: 'hint' }, 'Empty'));
+      h('button', { title: 'Remove', onclick: async () => { await run(() => api.removeFile(S.world, f.id, n)); renderFolders(); } }, '×'))) : h('span', { class: 'hint' }, 'Empty'));
     const add = async (paths) => {
       if (!paths.length) return;
       await run(() => api.addFiles(S.world, f.id, paths), (r) => `${r.copied} file(s) added${r.skipped ? `, ${r.skipped} skipped (wrong type${f.id === 'music' ? '; Wave Matrix plays .ogg only, convert MP3s first' : ''})` : ''}${r.rebuilt && r.rebuilt.skipped.length ? '. Not usable: ' + r.rebuilt.skipped.slice(0, 2).join('; ') : ''}`);

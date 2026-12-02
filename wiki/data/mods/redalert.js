@@ -16,12 +16,20 @@ WIKI.mod({
         ] },
         { shots: [ { img: "img/shots/redalert/wire.jpg", cap: "Power wire: dim on a dead network (left), bright orange with a charged battery (right)" } ] }
       ] },
+      { id: "start", title: "A first circuit", blocks: [
+        { ul: [
+          "Place a **Redstone Generator** and a **Redstone Battery** so that they touch, or join them with power wire.",
+          "Put coal or wood in the generator. It burns while the battery has room.",
+          "Run **power wire** from the battery to the thing you want to switch, until it touches it.",
+          "Run your **redstone wire** to it as usual. With charge in the battery it works; with an empty battery it stays off."
+        ] }
+      ] },
       { id: "power", title: "Making and storing power", blocks: [
         { table: { head: ["Block", "What it does", "Recipe"], rows: [
           ["Power Wire", "Carries power; climbs one step like redstone; bright orange when the network has power, dim when it has none", "Copper ingot + redstone dust (shapeless) = 6"],
           ["Redstone Battery", "Stores 500 power, lights up while charging. Keeps its charge when you pick it up and carry it", "Iron ingots in the corners, redstone dust on the edges, a redstone lamp in the middle"],
           ["Redstone Generator", "Burns coal or wood from one fuel slot: 5 power per second, only while a battery has room", "Iron ingots around a furnace, redstone dust below it"],
-          ["Redstone Solar Generator", "1 power per 5 seconds in daylight", "Glass row, redstone dust row, iron ingot row"],
+          ["Solar Generator", "1 power per 5 seconds in daylight", "Glass row, redstone dust row, iron ingot row"],
           ["Lever or button", "A hand crank: turning a lever on or pushing a button gives the network it touches +1 power. A lever that is on (or a button being held) in a power line closes it: a gate", "Mineclonia's own"]
         ] } },
         { p: "Power works only in loaded areas. A generator far from every player does not run." }
@@ -39,9 +47,14 @@ WIKI.mod({
         { ul: [
           "**Redstone Grinder:** iron, gold or copper ore (also deepslate and raw ore) becomes 2 dust in 4 seconds. Dust smelts to an ingot in a furnace.",
           "**Redstone Furnace:** smelts anything a furnace smelts, in half the time.",
-          "**Power Hopper:** a hopper for a network. The big end pulls (and the block above it); the back pushes. It also loads and unloads chest and hopper minecarts above, below, in front and behind it. Rotate it with a screwdriver. It sends a short redstone pulse 2 seconds after its last move, which can drive a golden rail. Recipe: hopper + redstone dust + iron ingot (shapeless). Stock hoppers keep working and cost nothing."
+          "**Power Hopper:** a hopper for a network. The big end pulls (and the block above it); the back pushes. It also loads and unloads chest and hopper minecarts above, below, in front and behind it. Rotate it with a screwdriver. It sends a short redstone pulse 2 seconds after its last move, which can drive a golden rail. Stock hoppers keep working and cost nothing."
         ] },
-        { p: "Hoppers can feed and empty the grinder and the furnace, so a whole chest-to-chest line runs by itself." }
+        { table: { head: ["Machine", "Recipe (rows from top to bottom)"], rows: [
+          ["Redstone Grinder", "Iron ingot, flint, iron ingot / iron ingot, redstone dust, iron ingot / three cobblestone"],
+          ["Redstone Furnace", "Three iron ingots / iron ingot, furnace, iron ingot / three redstone dust"],
+          ["Power Hopper", "Hopper + redstone dust + iron ingot (shapeless)"]
+        ] } },
+        { p: "Hoppers can feed and empty the grinder and the furnace, and feed fuel to the generator, so a whole chest-to-chest line runs by itself." }
       ] },
       { id: "rails", title: "Rails", blocks: [
         { ul: [
@@ -51,6 +64,15 @@ WIKI.mod({
         ] },
         { shots: [ { img: "img/shots/redalert/station.jpg", cap: "A Station Rail with a Power Hopper on top, between normal rails" } ] },
         { note: "Carts do not move by themselves: a player or a golden rail starts them." }
+      ] },
+      { id: "trouble", title: "If something stays off", blocks: [
+        { ul: [
+          "**Is the battery charged?** Point at it to see the charge. Power wire turns bright orange only on a network with power.",
+          "**Does the power wire reach the thing itself?** Power does not pass through plain blocks. Use a Power Frame or a Junction inside walls.",
+          "**Redstone wire can light up on a dead network.** The signal is there, but the thing at the end has no power.",
+          "**Power wire is not redstone wire.** They never connect to each other.",
+          "**Changes made by pistons or explosions** can take up to about 40 seconds to reach the network. Placing or digging a part updates it at once."
+        ] }
       ] }
     ]
   }

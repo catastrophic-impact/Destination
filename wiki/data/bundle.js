@@ -2780,6 +2780,2105 @@ WIKI.gen={
 			},
 			"type" : "craft"
 		},
+		"redalert:battery_0" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 0,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top.png",
+			"type" : "node"
+		},
+		"redalert:battery_0_c" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.\nLuminance: 8",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top_c.png",
+			"type" : "node"
+		},
+		"redalert:battery_1" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top.png",
+			"type" : "node"
+		},
+		"redalert:battery_1_c" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.\nLuminance: 8",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top_c.png",
+			"type" : "node"
+		},
+		"redalert:battery_2" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top.png",
+			"type" : "node"
+		},
+		"redalert:battery_2_c" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.\nLuminance: 8",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top_c.png",
+			"type" : "node"
+		},
+		"redalert:battery_3" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top.png",
+			"type" : "node"
+		},
+		"redalert:battery_3_c" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.\nLuminance: 8",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top_c.png",
+			"type" : "node"
+		},
+		"redalert:battery_4" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top.png",
+			"type" : "node"
+		},
+		"redalert:battery_4_c" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.\nLuminance: 8",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top_c.png",
+			"type" : "node"
+		},
+		"redalert:dust_copper" : 
+		{
+			"desc" : "Copper Dust",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"craftitem" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_dust_copper.png",
+			"type" : "craft"
+		},
+		"redalert:dust_gold" : 
+		{
+			"desc" : "Gold Dust",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"craftitem" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_dust_gold.png",
+			"type" : "craft"
+		},
+		"redalert:dust_iron" : 
+		{
+			"desc" : "Iron Dust",
+			"groups" : 
+			{
+				"blast_furnace_smeltable" : 1,
+				"craftitem" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_dust_iron.png",
+			"type" : "craft"
+		},
+		"redalert:frame_cobble" : 
+		{
+			"desc" : "Power Frame (Cobblestone)\nPowers every door, lamp or hopper touching it, and links to the power wires touching it",
+			"groups" : 
+			{
+				"cobble" : 1,
+				"creative_breakable" : 1,
+				"material_stone" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 13,
+				"pickaxey_dig_diamond" : 13,
+				"pickaxey_dig_gold" : 13,
+				"pickaxey_dig_iron" : 13,
+				"pickaxey_dig_stone" : 13,
+				"pickaxey_dig_wood" : 13,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_cobble.png^redalert_plug.png",
+			"type" : "node"
+		},
+		"redalert:frame_planks" : 
+		{
+			"desc" : "Power Frame (Oak Planks)\nPowers every door, lamp or hopper touching it, and links to the power wires touching it\nFlammable",
+			"groups" : 
+			{
+				"axey" : 1,
+				"axey_dig" : 12,
+				"creative_breakable" : 1,
+				"fire_encouragement" : 5,
+				"fire_flammability" : 20,
+				"flammable" : 3,
+				"handy" : 1,
+				"handy_dig" : 16,
+				"material_wood" : 1,
+				"opaque" : 1,
+				"solid" : 1,
+				"wood" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_wood.png^redalert_plug.png",
+			"type" : "node"
+		},
+		"redalert:frame_stonebrick" : 
+		{
+			"desc" : "Power Frame (Stone Bricks)\nPowers every door, lamp or hopper touching it, and links to the power wires touching it",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"material_stone" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 11,
+				"pickaxey_dig_diamond" : 11,
+				"pickaxey_dig_gold" : 11,
+				"pickaxey_dig_iron" : 11,
+				"pickaxey_dig_stone" : 11,
+				"pickaxey_dig_wood" : 11,
+				"solid" : 1,
+				"stone" : 1,
+				"stonebrick" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_stone_brick.png^redalert_plug.png",
+			"type" : "node"
+		},
+		"redalert:generator" : 
+		{
+			"desc" : "Redstone Generator\nBurns fuel and charges connected batteries (5 power per second)",
+			"groups" : 
+			{
+				"container" : 4,
+				"creative_breakable" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_generator_top.png",
+			"type" : "node"
+		},
+		"redalert:generator_on" : 
+		{
+			"desc" : "Redstone Generator\nBurns fuel and charges connected batteries (5 power per second)\nLuminance: 9",
+			"groups" : 
+			{
+				"container" : 4,
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_generator_top.png",
+			"type" : "node"
+		},
+		"redalert:grinder" : 
+		{
+			"desc" : "Redstone Grinder\nOre becomes 2 dust (4 s, 1 power per second)",
+			"groups" : 
+			{
+				"container" : 4,
+				"creative_breakable" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_grinder_top.png",
+			"type" : "node"
+		},
+		"redalert:grinder_on" : 
+		{
+			"desc" : "Redstone Grinder\nOre becomes 2 dust (4 s, 1 power per second)\nLuminance: 6",
+			"groups" : 
+			{
+				"container" : 4,
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_grinder_top.png",
+			"type" : "node"
+		},
+		"redalert:junction" : 
+		{
+			"desc" : "Junction\nPower plus signal: relays a redstone signal to the blocks touching it",
+			"groups" : 
+			{
+				"building_block" : 0,
+				"creative_breakable" : 1,
+				"material_stone" : 1,
+				"not_in_creative_inventory" : 0,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 11,
+				"pickaxey_dig_diamond" : 11,
+				"pickaxey_dig_gold" : 11,
+				"pickaxey_dig_iron" : 11,
+				"pickaxey_dig_stone" : 11,
+				"pickaxey_dig_wood" : 11,
+				"redstone_init" : 1,
+				"solid" : 1,
+				"stone" : 1,
+				"stonebrick" : 1,
+				"stonecuttable" : 0
+			},
+			"mod" : "redalert",
+			"texture" : "default_stone_brick.png^redalert_plug.png^redalert_signal.png",
+			"type" : "node"
+		},
+		"redalert:junction_on" : 
+		{
+			"desc" : "Junction\nPower plus signal: relays a redstone signal to the blocks touching it",
+			"groups" : 
+			{
+				"building_block" : 0,
+				"creative_breakable" : 1,
+				"material_stone" : 1,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 11,
+				"pickaxey_dig_diamond" : 11,
+				"pickaxey_dig_gold" : 11,
+				"pickaxey_dig_iron" : 11,
+				"pickaxey_dig_stone" : 11,
+				"pickaxey_dig_wood" : 11,
+				"redstone_get_power" : 1,
+				"redstone_init" : 1,
+				"solid" : 1,
+				"stone" : 1,
+				"stonebrick" : 1,
+				"stonecuttable" : 0
+			},
+			"mod" : "redalert",
+			"texture" : "default_stone_brick.png^redalert_plug.png^redalert_signal_on.png",
+			"type" : "node"
+		},
+		"redalert:power_hopper" : 
+		{
+			"desc" : "Power Hopper\nA hopper for a powered network: pulls from its front and from above, pushes out of its back",
+			"groups" : 
+			{
+				"container" : 2,
+				"creative_breakable" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_powerhopper_item.png",
+			"type" : "node"
+		},
+		"redalert:power_hopper_on" : 
+		{
+			"desc" : "Power Hopper\nA hopper for a powered network: pulls from its front and from above, pushes out of its back",
+			"groups" : 
+			{
+				"container" : 2,
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"redstone_get_power" : 1,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_powerhopper_item.png",
+			"type" : "node"
+		},
+		"redalert:rsfurnace" : 
+		{
+			"desc" : "Redstone Furnace\nSmelts twice as fast, no fuel (1 power per second)",
+			"groups" : 
+			{
+				"container" : 4,
+				"creative_breakable" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_rsfurnace_top.png",
+			"type" : "node"
+		},
+		"redalert:rsfurnace_on" : 
+		{
+			"desc" : "Redstone Furnace\nSmelts twice as fast, no fuel (1 power per second)\nLuminance: 6",
+			"groups" : 
+			{
+				"container" : 4,
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_rsfurnace_top.png",
+			"type" : "node"
+		},
+		"redalert:solar" : 
+		{
+			"desc" : "Solar Generator\nCharges connected batteries in daylight (1 power per 5 seconds)",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 7,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 4,
+				"pickaxey_dig_diamond" : 4,
+				"pickaxey_dig_gold" : 4,
+				"pickaxey_dig_iron" : 4,
+				"pickaxey_dig_stone" : 4,
+				"pickaxey_dig_wood" : 4
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_solar_top.png",
+			"type" : "node"
+		},
+		"redalert:station_rail" : 
+		{
+			"desc" : "Station Rail\nPowered stop: holds a cart until the Power Hoppers beside it are done, then sends it on",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"connect_to_raillike" : 1,
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 10,
+				"no_spawning_inside" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 5,
+				"pickaxey_dig_diamond" : 5,
+				"pickaxey_dig_gold" : 5,
+				"pickaxey_dig_iron" : 5,
+				"pickaxey_dig_stone" : 5,
+				"pickaxey_dig_wood" : 5,
+				"rail" : 1,
+				"transport" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_woodrail.png^redalert_plug.png",
+			"type" : "node"
+		},
+		"redalert:wire" : 
+		{
+			"desc" : "Power Wire\nCarries power (not signals) to machines and powered blocks",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 0,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^[colorize:#ff8c0a:200",
+			"type" : "node"
+		},
+		"redalert:wire_03" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_05" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_06" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_07" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_09" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_0a" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_0b" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_0c" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_0d" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_0e" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_0f" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_13" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_15" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_17" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_19" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_1b" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_1d" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_1f" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_23" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_26" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_27" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_2a" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_2b" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_2e" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_2f" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_33" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_37" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_3b" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_3f" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_45" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_46" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_47" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_4c" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_4d" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_4e" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_4f" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_55" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_57" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_5d" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_5f" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_66" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_67" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_6e" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_6f" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_77" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_7f" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_89" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_8a" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_8b" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_8c" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_8d" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_8e" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_8f" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_99" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_9b" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_9d" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_9f" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_aa" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_ab" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_ae" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_af" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_bb" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_bf" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_cc" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_cd" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_ce" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_cf" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_dd" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_df" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_ee" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_ef" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_ff" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"craftitem" : 1,
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wood_rail" : 
+		{
+			"desc" : "Wood Rail\nCheap track, slows minecarts down",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"connect_to_raillike" : 1,
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 10,
+				"no_spawning_inside" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 5,
+				"pickaxey_dig_diamond" : 5,
+				"pickaxey_dig_gold" : 5,
+				"pickaxey_dig_iron" : 5,
+				"pickaxey_dig_stone" : 5,
+				"pickaxey_dig_wood" : 5,
+				"rail" : 1,
+				"transport" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_woodrail.png",
+			"type" : "node"
+		},
 		"tameful:lead" : 
 		{
 			"desc" : "Lead",
@@ -5138,12 +7237,20 @@ WIKI.mod({
         ] },
         { shots: [ { img: "img/shots/redalert/wire.jpg", cap: "Power wire: dim on a dead network (left), bright orange with a charged battery (right)" } ] }
       ] },
+      { id: "start", title: "A first circuit", blocks: [
+        { ul: [
+          "Place a **Redstone Generator** and a **Redstone Battery** so that they touch, or join them with power wire.",
+          "Put coal or wood in the generator. It burns while the battery has room.",
+          "Run **power wire** from the battery to the thing you want to switch, until it touches it.",
+          "Run your **redstone wire** to it as usual. With charge in the battery it works; with an empty battery it stays off."
+        ] }
+      ] },
       { id: "power", title: "Making and storing power", blocks: [
         { table: { head: ["Block", "What it does", "Recipe"], rows: [
           ["Power Wire", "Carries power; climbs one step like redstone; bright orange when the network has power, dim when it has none", "Copper ingot + redstone dust (shapeless) = 6"],
           ["Redstone Battery", "Stores 500 power, lights up while charging. Keeps its charge when you pick it up and carry it", "Iron ingots in the corners, redstone dust on the edges, a redstone lamp in the middle"],
           ["Redstone Generator", "Burns coal or wood from one fuel slot: 5 power per second, only while a battery has room", "Iron ingots around a furnace, redstone dust below it"],
-          ["Redstone Solar Generator", "1 power per 5 seconds in daylight", "Glass row, redstone dust row, iron ingot row"],
+          ["Solar Generator", "1 power per 5 seconds in daylight", "Glass row, redstone dust row, iron ingot row"],
           ["Lever or button", "A hand crank: turning a lever on or pushing a button gives the network it touches +1 power. A lever that is on (or a button being held) in a power line closes it: a gate", "Mineclonia's own"]
         ] } },
         { p: "Power works only in loaded areas. A generator far from every player does not run." }
@@ -5161,9 +7268,14 @@ WIKI.mod({
         { ul: [
           "**Redstone Grinder:** iron, gold or copper ore (also deepslate and raw ore) becomes 2 dust in 4 seconds. Dust smelts to an ingot in a furnace.",
           "**Redstone Furnace:** smelts anything a furnace smelts, in half the time.",
-          "**Power Hopper:** a hopper for a network. The big end pulls (and the block above it); the back pushes. It also loads and unloads chest and hopper minecarts above, below, in front and behind it. Rotate it with a screwdriver. It sends a short redstone pulse 2 seconds after its last move, which can drive a golden rail. Recipe: hopper + redstone dust + iron ingot (shapeless). Stock hoppers keep working and cost nothing."
+          "**Power Hopper:** a hopper for a network. The big end pulls (and the block above it); the back pushes. It also loads and unloads chest and hopper minecarts above, below, in front and behind it. Rotate it with a screwdriver. It sends a short redstone pulse 2 seconds after its last move, which can drive a golden rail. Stock hoppers keep working and cost nothing."
         ] },
-        { p: "Hoppers can feed and empty the grinder and the furnace, so a whole chest-to-chest line runs by itself." }
+        { table: { head: ["Machine", "Recipe (rows from top to bottom)"], rows: [
+          ["Redstone Grinder", "Iron ingot, flint, iron ingot / iron ingot, redstone dust, iron ingot / three cobblestone"],
+          ["Redstone Furnace", "Three iron ingots / iron ingot, furnace, iron ingot / three redstone dust"],
+          ["Power Hopper", "Hopper + redstone dust + iron ingot (shapeless)"]
+        ] } },
+        { p: "Hoppers can feed and empty the grinder and the furnace, and feed fuel to the generator, so a whole chest-to-chest line runs by itself." }
       ] },
       { id: "rails", title: "Rails", blocks: [
         { ul: [
@@ -5173,6 +7285,15 @@ WIKI.mod({
         ] },
         { shots: [ { img: "img/shots/redalert/station.jpg", cap: "A Station Rail with a Power Hopper on top, between normal rails" } ] },
         { note: "Carts do not move by themselves: a player or a golden rail starts them." }
+      ] },
+      { id: "trouble", title: "If something stays off", blocks: [
+        { ul: [
+          "**Is the battery charged?** Point at it to see the charge. Power wire turns bright orange only on a network with power.",
+          "**Does the power wire reach the thing itself?** Power does not pass through plain blocks. Use a Power Frame or a Junction inside walls.",
+          "**Redstone wire can light up on a dead network.** The signal is there, but the thing at the end has no power.",
+          "**Power wire is not redstone wire.** They never connect to each other.",
+          "**Changes made by pistons or explosions** can take up to about 40 seconds to reach the network. Placing or digging a part updates it at once."
+        ] }
       ] }
     ]
   }
@@ -5531,10 +7652,12 @@ WIKI.changes=[
   "2026-11-28: per-player game mode: Creative/Survival per player (also in worlds started with Creative), the mode sets or removes fly, fast, noclip, teleport, bring, give, maphack, settime, weather_manager and debug; /grant and /revoke cannot change those; gameplay commands (/xp, /effect, /kill, /gamemode ...) need Creative mode instead of the server privilege; new /op and /deop; HQ has a Game mode dropdown; in singleplayer the Creative checkbox decides the mode at every join.",
   "2026-12-01: the game is now called Destination (was Minecloned): game id destination, wiki, README, launcher and scripts renamed; the launcher moves an installed Minecloned game and its worlds to the new id on start. New GitHub repo catastrophic-impact/Destination with a fresh history.",
   "2026-12-01: wiki: own mod icons (item textures and original line icons), new tagline, Skindependence screenshots use original skins and capes. Removed all third-party and Minecraft-looking pictures (mod logos, wiki home picture, launcher background; both now plain gradients).",
-  "2026-12-02: Red Alert (new, world feature, on by default and fixed at world creation): batteries, generators, solar generators, power wire, Power Frame and Junction, grinder, furnace, Power Hopper (also loads minecarts), Wood Rail and Station Rail; signals that run along redstone wire need a charged battery, direct levers/buttons stay free; hand crank and lever gates; wiki page."
+  "2026-12-02: Red Alert (new, world feature, on by default and fixed at world creation): batteries, generators, solar generators, power wire, Power Frame and Junction, grinder, furnace, Power Hopper (also loads minecarts), Wood Rail and Station Rail; signals that run along redstone wire need a charged battery, direct levers/buttons stay free; hand crank and lever gates; wiki page.",
+  "2026-12-02: version 1.0.0: first release of Destination (game, launcher, wiki).",
+  "2026-12-02: launcher and wiki carry their own fonts; wiki: Red Alert page extended."
 ]
 ;
-WIKI.credits="# Credits and licenses\n\n## This project\nUnless a file or folder says otherwise, the code and original assets in this repository are licensed\nunder the GNU General Public License, version 3 or (at your option) any later version. See `LICENSE`.\n\n## Exceptions\n- **Wave Matrix music** (`mods/wavematrix/music/`): all rights reserved. Bundled only for use with this\n  project's Wave Matrix mod. See `mods/wavematrix/music/LICENSE`.\n- **Bee model, textures and sounds** (`mods/bees/models/`, `mods/bees/textures/`, `mods/bees/sounds/`): from the X Farming mod by SaKeL (https://content.luanti.org/packages/SaKeL/x_farming/), CC BY-SA 4.0, renamed only, see `LICENSE.txt` there. `bees_bee_features_angry.png` is our recolour of the eyes (`tools/make_bee_angry_eyes.py`), same license.\n- **Villager skins** (`mods/populations/textures/`): generated from Mineclonia's mcl_skins layers (MrRar; \"Pixel Perfection\" by XSSheep), CC BY-SA 4.0, attribution in `LICENSE.txt` there.\n- **Skindependence player models** (`mods/skindependence/models/skindependence_character*.b3d`): generated by `tools/make_skin_model.py` from Mineclonia's player models (mcl_armor; Mineclonia credits its 3D models to 22i, tobyplowy, epCode and pixelzone), with a 64x64 skin layout and extra outer-layer geometry. They keep the license of the Mineclonia models they come from.\n\n- **Medieval weapon textures** (`mods/medieval_weapons/textures/`): from the Medival Combat mod by jawmer (https://github.com/JustJawmer/Medival-Combat), CC BY 4.0, copied and recoloured (`tools/make_medieval_textures.py`); the weapon types follow that mod's ideas, the code is ours. See `LICENSE.txt` there.\n\n## Built on\n- **Luanti** (https://www.luanti.org), LGPL-2.1-or-later.\n- **Mineclonia** (https://codeberg.org/mineclonia/mineclonia), GPL-3.0-or-later. These mods run on top of it\n  and are not part of it.\n- The launcher is an Electron app (MIT) and bundles Electron/Chromium and their dependencies under their own licenses.\n\n## Not affiliated\nThis is a fan project, not made or endorsed by Mojang AB or Microsoft. It contains no Minecraft assets.\n"
+WIKI.credits="# Credits and licenses\n\n## This project\nUnless a file or folder says otherwise, the code and original assets in this repository are licensed\nunder the GNU General Public License, version 3 or (at your option) any later version. See `LICENSE`.\n\n## Exceptions\n- **Wave Matrix music** (`mods/wavematrix/music/`): all rights reserved. Bundled only for use with this\n  project's Wave Matrix mod. See `mods/wavematrix/music/LICENSE`.\n- **Bee model, textures and sounds** (`mods/bees/models/`, `mods/bees/textures/`, `mods/bees/sounds/`): from the X Farming mod by SaKeL (https://content.luanti.org/packages/SaKeL/x_farming/), CC BY-SA 4.0, renamed only, see `LICENSE.txt` there. `bees_bee_features_angry.png` is our recolour of the eyes (`tools/make_bee_angry_eyes.py`), same license.\n- **Villager skins** (`mods/populations/textures/`): generated from Mineclonia's mcl_skins layers (MrRar; \"Pixel Perfection\" by XSSheep), CC BY-SA 4.0, attribution in `LICENSE.txt` there.\n- **Skindependence player models** (`mods/skindependence/models/skindependence_character*.b3d`): generated by `tools/make_skin_model.py` from Mineclonia's player models (mcl_armor; Mineclonia credits its 3D models to 22i, tobyplowy, epCode and pixelzone), with a 64x64 skin layout and extra outer-layer geometry. They keep the license of the Mineclonia models they come from.\n\n- **Medieval weapon textures** (`mods/medieval_weapons/textures/`): from the Medival Combat mod by jawmer (https://github.com/JustJawmer/Medival-Combat), CC BY 4.0, copied and recoloured (`tools/make_medieval_textures.py`); the weapon types follow that mod's ideas, the code is ours. See `LICENSE.txt` there.\n\n- **Fonts** (`launcher/assets/fonts/`, `wiki/fonts/`): Arimo and Cousine, SIL Open Font License 1.1, the copies that ship with Luanti. License texts beside the files.\n\n## Built on\n- **Luanti** (https://www.luanti.org), LGPL-2.1-or-later.\n- **Mineclonia** (https://codeberg.org/mineclonia/mineclonia), GPL-3.0-or-later. These mods run on top of it\n  and are not part of it.\n- The launcher is an Electron app (MIT) and bundles Electron/Chromium and their dependencies under their own licenses.\n\n## Not affiliated\nThis is a fan project, not made or endorsed by Mojang AB or Microsoft. It contains no Minecraft assets.\n"
 ;
 WIKI.page({
   id: "credits", title: "Credits and licences",
@@ -5566,6 +7689,7 @@ WIKI.page({
       { ul: [
         "**New world** asks for a name and a type: Default or Flat. The world starts in the game you picked in the box at the top right.",
         "The **features list** in the dialog switches whole mods on and off for that world. **Free** features can be changed later in the Play tab's World settings, while the game is not running. **Locked** features are chosen when the world is created and are fixed afterwards. Everything else is always on. The mod pages say which kind each one is.",
+        "**Red Alert** is on by default and Locked: redstone wire signals then need a charged battery. Switch it off when you create the world if you want plain redstone.",
         "The **Creative mode** checkbox next to Play is chosen at every start. On a multiplayer server your stored mode is kept, and the setting only decides the mode of new players."
       ] }
     ] },
@@ -5585,7 +7709,7 @@ WIKI.page({
         ["ContentDB", "Search, install and remove mods, games and texture packs from content.luanti.org. It only appears when ContentDB answers."],
         ["Wiki", "This wiki, in its own window."],
         ["Folders", "Your music, skins and capes."],
-        ["Settings", "Where the Luanti data folder is and how it is started."]
+        ["Settings", "Shows where the bundled Luanti folder is and opens the mods folder."]
       ] } }
     ] },
     { id: "yours", title: "Make it yours", blocks: [

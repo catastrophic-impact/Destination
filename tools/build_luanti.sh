@@ -14,7 +14,9 @@ WORK="$ROOT/tmp/luanti_build"
 SRC="$WORK/src"; BUILD="$WORK/build"
 JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
 LUAJIT_COMMIT=96f7b297326e9fd454b7186c6858b2773f94a0dc   # LuaJIT v2.1 branch, the one Luanti 5.18 was tested with here
-LUAJIT_PREFIX="${LUAJIT_PREFIX:-$HOME/deps/luajit-install}"
+# LuaJIT compiles its install prefix into the library: it is built for /usr/local and only STAGED under the box home (no local path ships)
+LUAJIT_STAGE="${LUAJIT_STAGE:-$HOME/deps/luajit-stage}"
+LUAJIT_PREFIX="${LUAJIT_PREFIX:-$LUAJIT_STAGE/usr/local}"
 say() { printf '\n== %s\n' "$*"; }
 
 # 1. source: the pristine clone at the pinned commit
@@ -29,11 +31,11 @@ HEAD=$(git -C "$REF" rev-parse HEAD)
 
 # 2. LuaJIT
 if [ ! -f "$LUAJIT_PREFIX/lib/libluajit-5.1.so" ]; then
-  say "building LuaJIT $LUAJIT_COMMIT into $LUAJIT_PREFIX"
+  say "building LuaJIT $LUAJIT_COMMIT into $LUAJIT_STAGE"
   LJ="$WORK/luajit-src"; mkdir -p "$LJ"; git -C "$LJ" init -q 2>/dev/null || true
   git -C "$LJ" fetch -q --depth 1 https://github.com/LuaJIT/LuaJIT "$LUAJIT_COMMIT"; git -C "$LJ" checkout -q FETCH_HEAD
-  make -C "$LJ" -j"$JOBS" XCFLAGS=-DLUAJIT_ENABLE_GC64 PREFIX="$LUAJIT_PREFIX" >/dev/null
-  make -C "$LJ" install PREFIX="$LUAJIT_PREFIX" >/dev/null
+  make -C "$LJ" clean >/dev/null; make -C "$LJ" -j"$JOBS" XCFLAGS=-DLUAJIT_ENABLE_GC64 PREFIX=/usr/local >/dev/null
+  make -C "$LJ" install PREFIX=/usr/local DESTDIR="$LUAJIT_STAGE" >/dev/null
 fi
 
 # 3. patched source copy (mtimes are kept, so an unchanged tree is not rebuilt)
