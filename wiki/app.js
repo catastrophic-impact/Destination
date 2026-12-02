@@ -18,6 +18,7 @@ var SVG={
  luanti_fixes:'<path d="M14.5 5a4.5 4.5 0 0 0-3.4 6.2L4 18.3 5.7 20l7.1-7.1A4.5 4.5 0 0 0 19 9l-3 2-2-2 2-3z"/>',
  multiversatile:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/>',
  nosleep:'<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/><path d="M4 4l16 16"/>',
+ redalert:'<rect x="6" y="6" width="12" height="15" rx="2"/><path d="M10 3h4v3h-4z"/><path d="M12.5 10l-2 3.5h3l-2 3.5"/>',
  peaceandquiet:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5"/>',
  populations:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 5 6"/>',
  skindependence:'<path d="M8.5 4L3 8l3 3 2-1.2V20h8V9.8l2 1.2 3-3-5.5-4a3.5 3.5 0 0 1-7 0z"/>',

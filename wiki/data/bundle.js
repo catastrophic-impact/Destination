@@ -5121,6 +5121,63 @@ WIKI.mod({
   }
 });
 WIKI.mod({
+  id: "redalert", name: "Red Alert", group: "World", icon: "R", hue: 12, featured: false,
+  summary: "A power system for redstone: batteries, generators, power wire and machines. A signal that travels along redstone wire only works where there is power.",
+  page: {
+    requires: "Mineclonia, uikit (included)",
+    install: "Server (works in single player too)",
+    modid: "redalert",
+    intro: "Redstone gets a price. Levers, buttons, pressure plates and torches that touch a door, lamp or hopper directly still work for free, because you are the power. As soon as a redstone wire carries the signal, the thing at the end needs power from a charged battery. Power travels on its own orange power wire. This is a world feature: you choose it when you create the world (it is on by default) and it cannot be switched later.",
+    sections: [
+      { id: "rules", title: "The rules", blocks: [
+        { ul: [
+          "**Free:** a lever, button, pressure plate, torch or redstone block touching the thing it switches (no wire between) costs nothing.",
+          "**Paid:** a signal that arrives through redstone wire needs a network with a charged battery at the thing it switches. Each such consumer costs 1 power per second while it is on (at least 1 second each time it switches on).",
+          "**Power wire never touches redstone wire.** Power goes through power wire, batteries, generators, solar generators, machines, Power Frames and Junctions. Plain blocks do not carry power.",
+          "A **network** is everything of that kind that touches, plus the doors, lamps, hoppers and the like that touch it. A battery holds 500 power. Batteries that touch share their charge."
+        ] },
+        { shots: [ { img: "img/shots/redalert/wire.jpg", cap: "Power wire: dim on a dead network (left), bright orange with a charged battery (right)" } ] }
+      ] },
+      { id: "power", title: "Making and storing power", blocks: [
+        { table: { head: ["Block", "What it does", "Recipe"], rows: [
+          ["Power Wire", "Carries power; climbs one step like redstone; bright orange when the network has power, dim when it has none", "Copper ingot + redstone dust (shapeless) = 6"],
+          ["Redstone Battery", "Stores 500 power, lights up while charging. Keeps its charge when you pick it up and carry it", "Iron ingots in the corners, redstone dust on the edges, a redstone lamp in the middle"],
+          ["Redstone Generator", "Burns coal or wood from one fuel slot: 5 power per second, only while a battery has room", "Iron ingots around a furnace, redstone dust below it"],
+          ["Redstone Solar Generator", "1 power per 5 seconds in daylight", "Glass row, redstone dust row, iron ingot row"],
+          ["Lever or button", "A hand crank: turning a lever on or pushing a button gives the network it touches +1 power. A lever that is on (or a button being held) in a power line closes it: a gate", "Mineclonia's own"]
+        ] } },
+        { p: "Power works only in loaded areas. A generator far from every player does not run." }
+      ] },
+      { id: "doors", title: "Power Frame and Junction", blocks: [
+        { p: "A door ignores a signal that comes through a block, so wire has to end right in front of it. The frame and the junction hide the wiring in the wall." },
+        { ul: [
+          "**Power Frame** (cobblestone, stone bricks, oak planks): a solid block with an orange plug mark on every side. Power flows through it into everything that touches it. Craft two base blocks + 1 power wire = 2 frames.",
+          "**Junction:** a frame that also relays a signal. When a redstone wire runs into it, it signals everything beside it, so a door standing next to it gets power and signal without a visible wire. Craft a stone brick + power wire + redstone dust."
+        ] },
+        { shots: [ { img: "img/shots/redalert/frame.jpg", cap: "Power Frames (three kinds), a Junction, a lit Junction and a plain stone brick" } ] }
+      ] },
+      { id: "machines", title: "Machines", blocks: [
+        { p: "Machines sit on the network and cost 1 power per second while they work. They need no fuel." },
+        { ul: [
+          "**Redstone Grinder:** iron, gold or copper ore (also deepslate and raw ore) becomes 2 dust in 4 seconds. Dust smelts to an ingot in a furnace.",
+          "**Redstone Furnace:** smelts anything a furnace smelts, in half the time.",
+          "**Power Hopper:** a hopper for a network. The big end pulls (and the block above it); the back pushes. It also loads and unloads chest and hopper minecarts above, below, in front and behind it. Rotate it with a screwdriver. It sends a short redstone pulse 2 seconds after its last move, which can drive a golden rail. Recipe: hopper + redstone dust + iron ingot (shapeless). Stock hoppers keep working and cost nothing."
+        ] },
+        { p: "Hoppers can feed and empty the grinder and the furnace, so a whole chest-to-chest line runs by itself." }
+      ] },
+      { id: "rails", title: "Rails", blocks: [
+        { ul: [
+          "**Golden rails need power** (a lever or button right beside one is free). Without a charged battery behind the signal they stay off.",
+          "**Wood Rail:** cheap (6 sticks + 1 planks makes 8), slower than a normal rail, and joins normal rails.",
+          "**Station Rail:** a powered stop. A cart rolling onto it stops in the middle, waits at least 3 seconds and until every Power Hopper touching the rail has finished, then is pushed on the way it came. Touch it to a power wire, a battery or a Power Hopper. Without power it is an ordinary rail. Craft an iron rail + power wire + redstone dust. Costs 1 power per second while it holds a cart."
+        ] },
+        { shots: [ { img: "img/shots/redalert/station.jpg", cap: "A Station Rail with a Power Hopper on top, between normal rails" } ] },
+        { note: "Carts do not move by themselves: a player or a golden rail starts them." }
+      ] }
+    ]
+  }
+});
+WIKI.mod({
   id: "skindependence", name: "Skindependence", group: "Interface", icon: "S", hue: 100,
   summary: "Wear any skin and cape from files on your computer, with no account and no uploading.",
   page: {
@@ -5443,7 +5500,8 @@ WIKI.features={
     { "id": "identifiable", "name": "Identifiable", "description": "A small panel naming the block, creature or item you look at.", "default": true, "type": "free" },
     { "id": "effects", "name": "Effects", "description": "Small visual and sound effects such as water splashes (/effects).", "default": true, "type": "free" },
     { "id": "conflictresolution", "name": "Conflict Resolution", "description": "PvP on or off, and protection for tamed animals.", "default": true, "type": "locked" },
-    { "id": "dungeoneer", "name": "Dungeoneer", "description": "Random dungeons built on demand in a dimension of their own.", "default": true, "type": "locked" }
+    { "id": "dungeoneer", "name": "Dungeoneer", "description": "Random dungeons built on demand in a dimension of their own.", "default": true, "type": "locked" },
+    { "id": "redalert", "name": "Red Alert", "description": "A power system for redstone: batteries, generators, solar panels, power wire and machines; wired redstone signals only work on a powered network.", "default": true, "type": "locked" }
   ]
 }
 ;
@@ -5470,7 +5528,10 @@ WIKI.changes=[
   "2026-11-27: Multiversatile (new): dimensions for Mineclonia as bands of heights in one map; Minecraft-style build limits and out-of-bounds death, per-player sky/light, travel with return points, reusable cleaned areas for throwaway worlds.",
   "2026-11-27: Dungeoneer (new): random castle dungeons in their own dimension; portal frame + keys (tier I drops from hostile mobs, higher keys from boss chests), enter/reset/leave windows, monsters placed by hand, boss with tier abilities and boss bar, sealed loot chest, empty-time / death / grave resets, /dungeon commands, settings screen and HQ button.",
   "2026-11-28: Minecloned (new game): Mineclonia with our mods built in, built by tools/build_game.sh (lt buildgame, install.sh release); launcher has a Games tab, a Game box in the header (worlds and mods of the current game), installs/updates the game from the folder beside it, and no longer has a category or Updates tab for our mods.",
-  "2026-11-28: per-player game mode: Creative/Survival per player (also in worlds started with Creative), the mode sets or removes fly, fast, noclip, teleport, bring, give, maphack, settime, weather_manager and debug; /grant and /revoke cannot change those; gameplay commands (/xp, /effect, /kill, /gamemode ...) need Creative mode instead of the server privilege; new /op and /deop; HQ has a Game mode dropdown; in singleplayer the Creative checkbox decides the mode at every join."
+  "2026-11-28: per-player game mode: Creative/Survival per player (also in worlds started with Creative), the mode sets or removes fly, fast, noclip, teleport, bring, give, maphack, settime, weather_manager and debug; /grant and /revoke cannot change those; gameplay commands (/xp, /effect, /kill, /gamemode ...) need Creative mode instead of the server privilege; new /op and /deop; HQ has a Game mode dropdown; in singleplayer the Creative checkbox decides the mode at every join.",
+  "2026-12-01: the game is now called Destination (was Minecloned): game id destination, wiki, README, launcher and scripts renamed; the launcher moves an installed Minecloned game and its worlds to the new id on start. New GitHub repo catastrophic-impact/Destination with a fresh history.",
+  "2026-12-01: wiki: own mod icons (item textures and original line icons), new tagline, Skindependence screenshots use original skins and capes. Removed all third-party and Minecraft-looking pictures (mod logos, wiki home picture, launcher background; both now plain gradients).",
+  "2026-12-02: Red Alert (new, world feature, on by default and fixed at world creation): batteries, generators, solar generators, power wire, Power Frame and Junction, grinder, furnace, Power Hopper (also loads minecarts), Wood Rail and Station Rail; signals that run along redstone wire need a charged battery, direct levers/buttons stay free; hand crank and lever gates; wiki page."
 ]
 ;
 WIKI.credits="# Credits and licenses\n\n## This project\nUnless a file or folder says otherwise, the code and original assets in this repository are licensed\nunder the GNU General Public License, version 3 or (at your option) any later version. See `LICENSE`.\n\n## Exceptions\n- **Wave Matrix music** (`mods/wavematrix/music/`): all rights reserved. Bundled only for use with this\n  project's Wave Matrix mod. See `mods/wavematrix/music/LICENSE`.\n- **Bee model, textures and sounds** (`mods/bees/models/`, `mods/bees/textures/`, `mods/bees/sounds/`): from the X Farming mod by SaKeL (https://content.luanti.org/packages/SaKeL/x_farming/), CC BY-SA 4.0, renamed only, see `LICENSE.txt` there. `bees_bee_features_angry.png` is our recolour of the eyes (`tools/make_bee_angry_eyes.py`), same license.\n- **Villager skins** (`mods/populations/textures/`): generated from Mineclonia's mcl_skins layers (MrRar; \"Pixel Perfection\" by XSSheep), CC BY-SA 4.0, attribution in `LICENSE.txt` there.\n- **Skindependence player models** (`mods/skindependence/models/skindependence_character*.b3d`): generated by `tools/make_skin_model.py` from Mineclonia's player models (mcl_armor; Mineclonia credits its 3D models to 22i, tobyplowy, epCode and pixelzone), with a 64x64 skin layout and extra outer-layer geometry. They keep the license of the Mineclonia models they come from.\n\n- **Medieval weapon textures** (`mods/medieval_weapons/textures/`): from the Medival Combat mod by jawmer (https://github.com/JustJawmer/Medival-Combat), CC BY 4.0, copied and recoloured (`tools/make_medieval_textures.py`); the weapon types follow that mod's ideas, the code is ours. See `LICENSE.txt` there.\n\n## Built on\n- **Luanti** (https://www.luanti.org), LGPL-2.1-or-later.\n- **Mineclonia** (https://codeberg.org/mineclonia/mineclonia), GPL-3.0-or-later. These mods run on top of it\n  and are not part of it.\n- The launcher is an Electron app (MIT) and bundles Electron/Chromium and their dependencies under their own licenses.\n\n## Not affiliated\nThis is a fan project, not made or endorsed by Mojang AB or Microsoft. It contains no Minecraft assets.\n"
