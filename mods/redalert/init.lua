@@ -1,10 +1,11 @@
--- Red Alert: redstone only works on a powered network.
+-- Red Alert: a power system for redstone.
 -- A network is the conductors that touch each other (power wire, batteries, generators, solar, machines; never plain blocks
--- or redstone wire) plus the consumers (doors, lamps, hoppers ...) that touch a conductor. A signal that arrives through
--- redstone wire is "paid": it needs a live network at the consumer. A signal from a source touching the consumer directly
--- (lever, button, torch, plate ...) is free. Built around batteries, generators and solar generators. Batteries (500 power) are charged by generators; every consumer on the network costs
--- 1 power per second it was on (at least 1 s per activation). A network with an empty battery (or no battery) is dead:
--- every mcl_redstone.get_power(pos) of a member answers 0, so lamps, doors, hoppers, pistons ... switch off.
+-- or redstone wire) plus the consumers (doors, lamps, hoppers ...) that touch a conductor. Only a switch the player works
+-- (lever, button, pressure plate) touching a consumer is free; every other signal needs power at the consumer. Repeaters,
+-- comparators, torches and Junctions only pass the signal on. A network runs on what its generators and solar generators make,
+-- plus its batteries (optional storage, 500 power). Everything that runs costs 1 power per second (at least 1 s per
+-- activation). When power is short, as many as fit run: doors and pistons first, then the other redstone things, hoppers and
+-- station rails in a fixed order; grinders and furnaces take turns with what is left and keep their progress.
 -- Wraps (listed in patches/MINECLONIA_CHANGES.md): mcl_redstone.get_power. Calls mcl_redstone.update_node.
 if destination_features and not destination_features.enabled("redalert") then return end -- switched off for this world
 local S = core.get_translator("redalert")
@@ -13,8 +14,8 @@ local C = core.colorize
 
 redalert = {}
 local CAPACITY = 500        -- power per battery
-local GEN_RATE = 5          -- power per second from a burning generator
-local SOLAR_PERIOD = 5      -- seconds per 1 power from a solar generator
+local GEN_RATE = 5          -- most power per second from one generator
+local SOLAR_RATE = 1        -- power per second from a solar generator in daylight
 local SOLAR_LIGHT = 12      -- natural light needed (Mineclonia: 14 = full day)
 local MAX_NET = 3000        -- members per network
 local hash = core.hash_node_position
@@ -24,6 +25,9 @@ local hdirs = { sixdirs[1], sixdirs[2], sixdirs[5], sixdirs[6] }
 local UP, DOWN = vector.new(0, 1, 0), vector.new(0, -1, 0)
 
 ---------------------------------------------------------------- networks
+-- signal parts that only pass a signal on: never charged, never blocked, and never a free source
+local function is_relay(name) return name:find("^mcl_repeaters:") ~= nil or name:find("^mcl_comparators:") ~= nil or name:find("^mcl_redstone_torch:") ~= nil or name:find("^redalert:junction") ~= nil end
+
 local class_cache = {}
 local function is_switch(name) local d = core.registered_nodes[name]; return name == "mcl_lever:lever_on" or name == "mcl_lever:lever_off" or (d and ((d.groups.button or 0) > 0)) end
 local function classify(name) -- "m" = conductor (power wire, battery, generator, machine ...), "l" = consumer leaf (reacts to redstone, touches a conductor), false = ignored
@@ -34,6 +38,7 @@ local function classify(name) -- "m" = conductor (power wire, battery, generator
 	elseif name == "mcl_lever:lever_on" or (def.groups.button_on or 0) > 0 then c = "m" -- a switched-on lever / held button conducts
 	elseif name == "mcl_lever:lever_off" or (def.groups.button or 0) == 1 then c = "g" -- a switch that is off: does not conduct, but is watched (turning on = hand crank)
 	elseif def._redalert or (def.groups.redalert_wire or 0) > 0 then c = "m"
+	elseif is_relay(name) then c = false
 	elseif (def.groups.redstone_wire or 0) == 0 and def._mcl_redstone and def._mcl_redstone.update then c = "l"
 	else c = false end
 	class_cache[name] = c
@@ -46,8 +51,8 @@ local cur_nets = {}     -- the anchored nets
 local dirty_all = true  -- a node that matters was placed/removed: rebuild every net next period
 local REBUILD_EVERY = 20
 local period = 0
-local on_until = {}     -- hash -> period in which the consumer was on
-local prev_alive = {}   -- hash -> alive state of the previous period (to refresh consumers when a network dies/revives)
+local owed = {}         -- hash -> switched on between two steps: pays at the next one
+local prev_on = {}      -- hash -> was a consumer with a signal served in the previous step (to refresh it when that changes)
 
 local function battery_charge(pos)
 	return core.get_meta(pos):get_int("charge")
@@ -146,34 +151,6 @@ local function net_at(pos)
 end
 redalert.net_at = net_at
 
----------------------------------------------------------------- the gate
--- strongest power from sources touching pos directly (not redstone wire, not through blocks): those are free
-local function direct_power(pos, dir)
-	local direct = 0
-	for _, d in ipairs(sixdirs) do
-		if not dir or (d.x == dir.x and d.y == dir.y and d.z == dir.z) then
-			local n2 = core.get_node(vector.add(pos, d))
-			local d2 = core.registered_nodes[n2.name]
-			if d2 and (d2.groups.redstone_wire or 0) == 0 and d2._mcl_redstone and d2._mcl_redstone.get_power then
-				local ok, p2 = pcall(d2._mcl_redstone.get_power, n2, vector.new(-d.x, -d.y, -d.z))
-				if ok and p2 and p2 > direct then direct = p2 end
-			end
-		end
-	end
-	return direct
-end
-
-local orig_get_power = mcl_redstone.get_power
-mcl_redstone.get_power = function(pos, dir, option)
-	local p = orig_get_power(pos, dir, option)
-	if p == 0 then return 0 end
-	if direct_power(pos, dir) >= p then return p end -- free: a direct source gives all of it
-	local net = net_at(pos)
-	if not net.alive then return 0 end
-	on_until[hash(pos)] = period
-	return p
-end
-
 ---------------------------------------------------------------- anchors (batteries, generators, solar)
 local anchors = {} -- hash -> pos
 local function register_anchor(pos) anchors[hash(pos)] = vector.copy(pos); dirty_all = true end
@@ -203,8 +180,8 @@ for level = 0, 4 do
 		battery_names[#battery_names + 1] = name
 		core.register_node(name, {
 			description = S("Redstone Battery"),
-			_tt_help = S("Stores 500 redstone power. Charged by generators."),
-			_doc_items_longdesc = S("Redstone only works on a network with a charged battery. Connect it with redstone to generators and to the things that should run."),
+			_tt_help = S("Stores 500 power. Optional: keeps spare power for the night and for bursts."),
+			_doc_items_longdesc = S("Optional storage for a power network: spare power from generators and solar generators charges it, and the network draws on it when they do not make enough."),
 			tiles = { "redalert_battery_top" .. suffix .. ".png", "redalert_battery_top" .. suffix .. ".png", "redalert_battery_side_" .. level .. suffix .. ".png" },
 			light_source = lit and 8 or 0,
 			groups = { handy = 1, pickaxey = 1, not_in_creative_inventory = (level == 0 and not lit) and 0 or 1 },
@@ -241,7 +218,7 @@ core.register_craft({
 	},
 })
 
----------------------------------------------------------------- generator (one fuel slot)
+---------------------------------------------------------------- generator formspec
 local function gen_formspec(left, total)
 	local pct = (total > 0 and left > 0) and math.floor(left / total * 100) or 0
 	return table.concat({
@@ -250,7 +227,7 @@ local function gen_formspec(left, total)
 		mcl_formspec.get_itemslot_bg_v4(3.5, 1.3, 1, 1),
 		"list[context;src;3.5,1.3;1,1;]",
 		"image[3.5,0.1;1,1;default_furnace_fire_bg.png^[lowpart:" .. pct .. ":default_furnace_fire_fg.png]",
-		"label[5.2,1.8;" .. F(C(mcl_formspec.label_color, S("@1 power per second while burning", GEN_RATE))) .. "]",
+		"label[5.2,1.8;" .. F(C(mcl_formspec.label_color, S("Up to @1 power per second, as needed", GEN_RATE))) .. "]",
 		"label[0.375,2.9;" .. F(C(mcl_formspec.label_color, S("Inventory"))) .. "]",
 		mcl_formspec.get_itemslot_bg_v4(0.375, 3.3, 9, 3),
 		"list[current_player;main;0.375,3.3;9,3;9]",
@@ -259,42 +236,348 @@ local function gen_formspec(left, total)
 		"listring[context;src]", "listring[current_player;main]",
 	})
 end
+---------------------------------------------------------------- the gate
+-- a switch the player works: lever, button, pressure plate that is on
+local function is_player_source(name)
+	local def = core.registered_nodes[name]
+	return def ~= nil and (name == "mcl_lever:lever_on" or (def.groups.button_on or 0) > 0 or def.groups.pressure_plate == 2)
+end
+-- strongest power from player switches touching pos directly (not through wire or blocks): that is free
+local function free_power(pos, dir)
+	local free = 0
+	for _, d in ipairs(sixdirs) do
+		if not dir or (d.x == dir.x and d.y == dir.y and d.z == dir.z) then
+			local n2 = core.get_node(vector.add(pos, d))
+			if is_player_source(n2.name) then
+				local ok, p2 = pcall(core.registered_nodes[n2.name]._mcl_redstone.get_power, n2, vector.new(-d.x, -d.y, -d.z))
+				if ok and p2 and p2 > free then free = p2 end
+			end
+		end
+	end
+	return free
+end
+
+-- ask for one unit between two steps (a consumer switching on, a station rail catching a cart): granted from what is spare
+function redalert.request(pos)
+	local net, h = net_at(pos), hash(pos)
+	if net.served and net.served[h] then return true end
+	if (net.spare or 0) < 1 then return false end
+	net.spare = net.spare - 1
+	net.served[h] = true
+	owed[h] = true
+	return true
+end
+
+local orig_get_power = mcl_redstone.get_power
+mcl_redstone.get_power = function(pos, dir, option)
+	local p = orig_get_power(pos, dir, option)
+	if p == 0 or is_relay(core.get_node(pos).name) then return p end
+	if free_power(pos, dir) >= p then return p end
+	if redalert.request(pos) then return p end
+	return 0
+end
+
+---------------------------------------------------------------- generator and solar supply
 local function fuel_time(stack)
 	local res = core.get_craft_result({ method = "fuel", width = 1, items = { stack } })
 	return res.time
+end
+-- power left in the fire (older worlds stored seconds of burning)
+local function fire_power(meta)
+	local old = meta:get_int("burn_left")
+	if old > 0 then
+		meta:set_int("fuel_power", meta:get_int("fuel_power") + old * GEN_RATE); meta:set_int("fuel_total", old * GEN_RATE); meta:set_int("burn_left", 0)
+	end
+	return meta:get_int("fuel_power")
+end
+local function gen_available(pos)
+	local meta = core.get_meta(pos)
+	local have = fire_power(meta)
+	if have < GEN_RATE then
+		local stack = meta:get_inventory():get_stack("src", 1)
+		if not stack:is_empty() then have = have + math.ceil(fuel_time(stack)) * GEN_RATE end
+	end
+	return math.min(GEN_RATE, have)
 end
 local function gen_set_active(pos, active)
 	local node = core.get_node(pos)
 	local want = active and "redalert:generator_on" or "redalert:generator"
 	if node.name ~= want then core.swap_node(pos, { name = want, param2 = node.param2 }) end
 end
--- one period (1 s) of a generator; returns the power it made
-local function gen_step(pos, room)
+-- take amount power out of a generator, lighting new fuel only when the fire does not hold enough
+local function gen_draw(pos, amount)
 	local meta = core.get_meta(pos)
 	local inv = meta:get_inventory()
-	local left, total = meta:get_int("burn_left"), meta:get_int("burn_total")
-	if left <= 0 and room then
+	local have, total = fire_power(meta), meta:get_int("fuel_total")
+	while have < amount do
 		local stack = inv:get_stack("src", 1)
-		if not stack:is_empty() then
-			local res, after = core.get_craft_result({ method = "fuel", width = 1, items = { stack } })
-			if res.time > 0 then
-				inv:set_stack("src", 1, after.items[1])
-				left = math.ceil(res.time); total = left
-			end
+		if stack:is_empty() then break end
+		local res, after = core.get_craft_result({ method = "fuel", width = 1, items = { stack } })
+		if res.time <= 0 then break end
+		inv:set_stack("src", 1, after.items[1])
+		total = math.ceil(res.time) * GEN_RATE; have = have + total
+	end
+	have = have - math.min(have, amount)
+	meta:set_int("fuel_power", have); meta:set_int("fuel_total", total)
+	meta:set_string("formspec", gen_formspec(have, total))
+	gen_set_active(pos, amount > 0)
+end
+local function sunlit(pos) return (core.get_natural_light(vector.add(pos, UP)) or 0) >= SOLAR_LIGHT end
+
+---------------------------------------------------------------- what a network tells the player
+local function status_lines(net)
+	local st = net.stats
+	if not st then return { { text = S("No power"), color = 0xFF5555 } } end
+	local lines = {
+		{ text = S("Generation: +@1 per second", st.supply) },
+		{ text = S("Demand: @1 per second", st.demand) },
+		{ text = st.capacity > 0 and S("Stored: @1 / @2", st.charge, st.capacity) or S("No batteries") },
+	}
+	local status, color
+	if st.supply == 0 and st.charge == 0 and st.running == 0 then status, color = S("No power"), 0xFF5555
+	elseif st.demand > st.running then status, color = S("SHORT by @1: @2 of @3 running", st.demand - st.running, st.running, st.demand), 0xFFD23C
+	elseif st.delta > 0 then status, color = S("Charging"), 0x55FF55
+	elseif st.delta < 0 then status, color = S("Running on battery (about @1 min left)", math.ceil(st.charge / -st.delta / 60)), 0xFF8C0A
+	else status, color = S("Powered"), 0x55FF55 end
+	lines[#lines + 1] = { text = status, color = color }
+	return lines
+end
+
+-- lines about the power network at pos (nil when pos has nothing to do with power)
+function redalert.describe(pos)
+	pos = vector.round(pos)
+	local node = core.get_node(pos)
+	local def = core.registered_nodes[node.name]
+	if not def then return nil end
+	local h = hash(pos)
+	if not def._redalert and not member_map[h] then return nil end
+	local net = net_at(pos)
+	local lines = { { text = S("Power network"), color = 0xFF8C0A } }
+	for _, l in ipairs(status_lines(net)) do lines[#lines + 1] = l end
+	local own
+	if def._redalert and def._redalert ~= "wire" and def._redalert ~= "frame" then own = core.get_meta(pos):get_string("redalert_state")
+	elseif prev_on[h] == false then own = S("Waiting for power") end
+	if own and own ~= "" then lines[#lines + 1] = { text = own } end
+	return lines
+end
+
+-- state of one part; without Identifiable the pointing text also carries the network summary
+local function set_state(net, pos, title, state)
+	local meta = core.get_meta(pos)
+	meta:set_string("redalert_state", state)
+	local text = title .. "\n" .. state
+	if not identifiable then
+		for _, l in ipairs(status_lines(net)) do text = text .. "\n" .. l.text end
+	end
+	meta:set_string("infotext", text)
+end
+
+core.register_on_mods_loaded(function()
+	if identifiable and identifiable.register_describer then identifiable.register_describer(function(pos) return redalert.describe(pos) end) end
+end)
+
+---------------------------------------------------------------- the 1 second power step
+local function paint_wires(wires, idx) -- palette: 0 dead, 1 powered, 2 short of power
+	for _, p in ipairs(wires) do
+		local n = get_node_or_nil(p)
+		if n and n.param2 ~= idx and ((core.registered_nodes[n.name] or { groups = {} }).groups.redalert_wire) then core.swap_node(p, { name = n.name, param2 = idx }) end
+	end
+end
+
+local function read_batteries(net)
+	local live = {}
+	net.charge = 0
+	for _, b in ipairs(net.batteries) do
+		local n = get_node_or_nil(b)
+		local d = n and core.registered_nodes[n.name]
+		if d and d._redalert == "battery" then live[#live + 1] = b; net.charge = net.charge + battery_charge(b) end
+	end
+	net.batteries = live
+	net.capacity = #live * CAPACITY
+end
+
+-- the batteries of a network hold equal shares
+local function share_charge(net, total, lit)
+	local count = #net.batteries
+	for i, b in ipairs(net.batteries) do
+		local c = math.floor(total / count) + (i <= total % count and 1 or 0)
+		battery_set(b, c, lit)
+		set_state(net, b, S("Redstone Battery") .. "\n" .. S("Charge: @1 / @2", c, CAPACITY), lit and S("Charging") or "")
+	end
+end
+
+local function rank(name) -- doors and pistons are served first: losing power there traps people or moves blocks
+	if name:find("door") or name:find("gate") or name:find("piston") then return 0 end
+	return 1
+end
+
+local function by_rank(a, b)
+	if a.rank ~= b.rank then return a.rank < b.rank end
+	return a.h < b.h
+end
+
+local function run_net(net, new_on)
+	read_batteries(net)
+	local start = net.charge
+	-- supply
+	local solars, sun = {}, 0
+	for _, p in ipairs(net.solars) do
+		local n = get_node_or_nil(p)
+		if n and n.name == "redalert:solar" then
+			local lit = sunlit(p)
+			solars[#solars + 1] = { pos = p, lit = lit }
+			if lit then sun = sun + SOLAR_RATE end
 		end
 	end
-	local made = 0
-	if left > 0 and room then made = GEN_RATE; left = left - 1 end
-	meta:set_int("burn_left", left); meta:set_int("burn_total", total)
-	meta:set_string("formspec", gen_formspec(left, total))
-	meta:set_string("infotext", made > 0 and S("Redstone Generator (burning)") or S("Redstone Generator"))
-	gen_set_active(pos, made > 0)
-	return made
+	local gens, fire = {}, 0
+	for _, p in ipairs(net.gens) do
+		local n = get_node_or_nil(p)
+		if n and (core.registered_nodes[n.name] or {})._redalert == "generator" then
+			local a = gen_available(p)
+			gens[#gens + 1] = { pos = p, can = a }
+			fire = fire + a
+		end
+	end
+	-- demand: redstone consumers with a paid signal, hoppers and station rails with work, then machines with work
+	local first, machines, devices = {}, {}, {}
+	for _, c in ipairs(net.consumers) do
+		local h = hash(c.pos)
+		local n = get_node_or_nil(c.pos)
+		if n and classify(n.name) == "l" then
+			local ok, p = pcall(orig_get_power, c.pos)
+			local signal = ok and p ~= 0 and free_power(c.pos) < p
+			if signal or owed[h] then first[#first + 1] = { h = h, pos = c.pos, rank = rank(n.name), signal = signal } end
+		end
+	end
+	for _, p in ipairs(net.machines) do
+		local n = get_node_or_nil(p)
+		local def = n and core.registered_nodes[n.name]
+		if def and def._redalert == "machine" then
+			local h = hash(p)
+			local d = { h = h, pos = p, def = def, rank = 1, wants = def._redalert_wants(p) }
+			devices[#devices + 1] = d
+			if def._redalert_priority then
+				if d.wants or owed[h] then first[#first + 1] = d end
+			elseif d.wants then machines[#machines + 1] = d end
+		end
+	end
+	table.sort(first, by_rank)
+	table.sort(machines, by_rank)
+	-- share out
+	local budget = sun + fire + start
+	local left, served, running = budget, {}, 0
+	for _, d in ipairs(first) do
+		if left >= 1 then left = left - 1; served[d.h] = true; running = running + 1 end
+	end
+	for i = 0, #machines - 1 do
+		local d = machines[(period + i) % #machines + 1]
+		if left >= 1 then left = left - 1; served[d.h] = true; running = running + 1 end
+	end
+	local used = budget - left
+	-- pay: sun first, then the generators, then the batteries; what is spare charges the batteries
+	local from_sun = math.min(sun, used)
+	local from_fire = math.min(fire, used - from_sun)
+	local from_battery = used - from_sun - from_fire
+	local room = net.capacity - (start - from_battery)
+	local store_sun = math.min(room, sun - from_sun)
+	local store_fire = math.min(room - store_sun, fire - from_fire)
+	local total = start - from_battery + store_sun + store_fire
+	net.charge, net.served = total, served
+	net.spare = total + (sun - from_sun - store_sun) + (fire - from_fire - store_fire)
+	net.made, net.cost = from_sun + from_fire + store_sun + store_fire, used
+	net.alive = budget > 0
+	local demand = #first + #machines
+	net.stats = { supply = sun + fire, demand = demand, running = running, charge = total, capacity = net.capacity, delta = total - start }
+	local colour = (not net.alive and 0) or (demand > running and 2) or 1
+	if net.wire_colour ~= colour then net.wire_colour = colour; paint_wires(net.wires, colour) end
+	-- apply
+	local draw = from_fire + store_fire
+	for _, g in ipairs(gens) do
+		local take = math.min(g.can, draw); draw = draw - take
+		gen_draw(g.pos, take)
+		set_state(net, g.pos, S("Redstone Generator"), (take > 0 and S("Burning: @1 power this second", take)) or (g.can > 0 and S("Standing by: nothing needs power")) or S("Out of fuel"))
+	end
+	for _, p in ipairs(solars) do
+		set_state(net, p.pos, S("Solar Generator"), p.lit and S("In daylight: +@1 per second", SOLAR_RATE) or S("Needs daylight"))
+	end
+	share_charge(net, total, total > start)
+	for _, d in ipairs(devices) do d.def._redalert_step(d.pos, served[d.h] == true, d.wants, function(title, state) set_state(net, d.pos, title, state) end) end
+	for _, d in ipairs(first) do
+		if d.signal then new_on[d.h] = served[d.h] == true end
+	end
 end
+
+local function build_anchored()
+	for h, pos in pairs(anchors) do
+		local node = get_node_or_nil(pos)
+		if node and core.registered_nodes[node.name] and core.registered_nodes[node.name]._redalert then
+			if not member_map[h] then
+				local net = build_net(pos, member_map)
+				net.expires = period + REBUILD_EVERY + (h % REBUILD_EVERY) -- spread the rebuilds over time
+				cur_nets[#cur_nets + 1] = net
+			end
+		elseif node then
+			anchors[h] = nil -- the node is gone
+		end
+	end
+end
+
+local function rebuild()
+	local dropped = {}
+	if dirty_all then
+		dirty_all = false
+		dropped = cur_nets
+		member_map, cur_nets = {}, {}
+		build_anchored()
+	else
+		local keep = {}
+		for _, net in ipairs(cur_nets) do
+			if net.expires <= period then
+				dropped[#dropped + 1] = net
+				for h in pairs(net.members) do member_map[h] = nil end
+			else
+				keep[#keep + 1] = net
+			end
+		end
+		if #dropped > 0 then cur_nets = keep; build_anchored() end
+	end
+	for _, net in ipairs(dropped) do -- wires that no longer belong to any powered network go dim
+		local orphans = {}
+		for _, p in ipairs(net.wires) do if not member_map[hash(p)] then orphans[#orphans + 1] = p end end
+		paint_wires(orphans, 0)
+	end
+end
+
+local function step()
+	period = period + 1
+	lazy_map = {}
+	rebuild()
+	local new_on = {}
+	for _, net in ipairs(cur_nets) do run_net(net, new_on) end
+	owed = {}
+	local before = prev_on
+	prev_on = new_on
+	for h, on in pairs(new_on) do
+		if before[h] ~= on then
+			local p = core.get_position_from_hash(h)
+			local n = get_node_or_nil(p)
+			if n and classify(n.name) == "l" then mcl_redstone.update_node(p) end
+		end
+	end
+	for h, on in pairs(before) do -- served before and now in no network (wire cut, switch opened): check it again
+		if on and new_on[h] == nil and not member_map[h] then
+			local p = core.get_position_from_hash(h)
+			local n = get_node_or_nil(p)
+			if n and classify(n.name) == "l" then mcl_redstone.update_node(p) end
+		end
+	end
+end
+
+---------------------------------------------------------------- generator and solar generator nodes
 local gen_def = {
 	description = S("Redstone Generator"),
-	_tt_help = S("Burns fuel and charges connected batteries (5 power per second)"),
-	_doc_items_longdesc = S("Burns coal, wood or other fuel and charges a battery connected to it with redstone. It only burns while there is room in a battery."),
+	_tt_help = S("Burns fuel for the network (up to 5 power per second, only as much as is needed)"),
+	_doc_items_longdesc = S("Burns coal, wood or other fuel for the power network it touches. It burns only as fast as something needs power or a battery has room."),
 	paramtype2 = "facedir",
 	groups = { pickaxey = 1, container = 4, unmovable_by_piston = 1 },
 	is_ground_content = false,
@@ -339,20 +622,10 @@ core.register_craft({
 	},
 })
 
----------------------------------------------------------------- solar generator
-local solar_acc = {}
-local function solar_step(pos)
-	local light = core.get_natural_light(vector.add(pos, UP)) or 0
-	if light < SOLAR_LIGHT then return 0 end
-	local h = hash(pos)
-	solar_acc[h] = (solar_acc[h] or 0) + 1
-	if solar_acc[h] >= SOLAR_PERIOD then solar_acc[h] = 0; return 1 end
-	return 0
-end
 core.register_node("redalert:solar", {
 	description = S("Solar Generator"),
-	_tt_help = S("Charges connected batteries in daylight (1 power per 5 seconds)"),
-	_doc_items_longdesc = S("A red solar panel. In daylight it charges a battery connected to it with redstone, slowly."),
+	_tt_help = S("Makes 1 power per second in daylight"),
+	_doc_items_longdesc = S("A red solar panel. In daylight it powers the network it touches; what is not used charges batteries."),
 	drawtype = "nodebox",
 	paramtype = "light",
 	node_box = { type = "fixed", fixed = { -0.5, -0.5, -0.5, 0.5, -0.125, 0.5 } },
@@ -383,134 +656,6 @@ core.register_lbm({
 	run_at_every_load = true,
 	action = function(pos) register_anchor(pos) end,
 })
-
----------------------------------------------------------------- the 1 second power step
-local function consumer_active(c)
-	local r, pos = c.def._mcl_redstone, c.pos
-	if r.update then
-		local ok, p = pcall(orig_get_power, pos)
-		return ok and p ~= 0 and direct_power(pos) < p -- only paid power costs
-	end
-	local node = core.get_node(pos)
-	for _, d in ipairs(sixdirs) do
-		local ok, p = pcall(r.get_power, node, d)
-		if ok and p and p ~= 0 then return true end
-	end
-	return false
-end
-
-local function refresh_net(net)
-	local live = {}
-	net.charge = 0
-	for _, b in ipairs(net.batteries) do
-		local n = get_node_or_nil(b)
-		local d = n and core.registered_nodes[n.name]
-		if d and d._redalert == "battery" then live[#live + 1] = b; net.charge = net.charge + battery_charge(b) end
-	end
-	net.batteries = live
-	net.capacity = #live * CAPACITY
-	net.alive = net.charge > 0
-	if net.wire_alive ~= net.alive then -- paint the power wires: palette index 1 = alive, 0 = dead
-		net.wire_alive = net.alive
-		local idx = net.alive and 1 or 0
-		for _, p in ipairs(net.wires) do
-			local n = get_node_or_nil(p)
-			if n and n.param2 ~= idx and (core.registered_nodes[n.name] or {groups = {}}).groups.redalert_wire then core.swap_node(p, { name = n.name, param2 = idx }) end
-		end
-	end
-end
-
-local function finish_period()
-	for _, net in ipairs(cur_nets) do
-		refresh_net(net) -- batteries may have changed since the period began: read them fresh
-		-- generation first (generators only burn while a battery has room), then the drain of the consumers that were on
-		local room = net.charge < net.capacity
-		local made = 0
-		for _, p in ipairs(net.gens) do
-			local n = get_node_or_nil(p)
-			if n and core.registered_nodes[n.name] and core.registered_nodes[n.name]._redalert == "generator" then made = made + gen_step(p, room) end
-		end
-		for _, p in ipairs(net.solars) do
-			local n = get_node_or_nil(p)
-			if room and n and n.name == "redalert:solar" then made = made + solar_step(p) end
-		end
-		local cost = 0
-		for _, p in ipairs(net.machines) do
-			local n = get_node_or_nil(p)
-			local def = n and core.registered_nodes[n.name]
-			if def and def._redalert == "machine" and def._redalert_step(p, net.alive) then cost = cost + 1 end
-		end
-		if net.alive then
-			for _, c in ipairs(net.consumers) do
-				if on_until[hash(c.pos)] == period or consumer_active(c) then cost = cost + 1 end
-			end
-		end
-		net.made, net.cost = made, cost
-		local total = math.max(0, math.min(net.capacity, net.charge + made - cost))
-		local left = total
-		for _, b in ipairs(net.batteries) do
-			local n = get_node_or_nil(b)
-			if n and core.registered_nodes[n.name] and core.registered_nodes[n.name]._redalert == "battery" then
-				local c = math.min(CAPACITY, left); left = left - c
-				battery_set(b, c, total > net.charge)
-			end
-		end
-		net.charge = total
-	end
-end
-
-local function build_anchored()
-	for h, pos in pairs(anchors) do
-		local node = get_node_or_nil(pos)
-		if node and core.registered_nodes[node.name] and core.registered_nodes[node.name]._redalert then
-			if not member_map[h] then
-				local net = build_net(pos, member_map)
-				net.expires = period + REBUILD_EVERY + (h % REBUILD_EVERY) -- spread the rebuilds over time
-				cur_nets[#cur_nets + 1] = net
-			end
-		elseif node then
-			anchors[h] = nil -- the node is gone
-		end
-	end
-end
-
-local function begin_period()
-	period = period + 1
-	lazy_map, on_until = {}, {}
-	if dirty_all then
-		dirty_all = false
-		member_map, cur_nets = {}, {}
-		build_anchored()
-	else
-		local keep, expired = {}, false
-		for _, net in ipairs(cur_nets) do
-			if net.expires <= period then
-				expired = true
-				for h in pairs(net.members) do member_map[h] = nil end
-			else
-				keep[#keep + 1] = net
-			end
-		end
-		if expired then cur_nets = keep; build_anchored() end
-	end
-	local new_prev = {}
-	for _, net in ipairs(cur_nets) do refresh_net(net) end
-	for _, net in ipairs(cur_nets) do
-		for _, c in ipairs(net.consumers) do
-			local h = hash(c.pos)
-			new_prev[h] = { alive = net.alive }
-			if c.def._mcl_redstone.update and (prev_alive[h] == nil or prev_alive[h].alive ~= net.alive) then mcl_redstone.update_node(c.pos) end
-		end
-	end
-	for h, was in pairs(prev_alive) do -- a consumer that dropped out of every network (a gate opened, a wire was cut): re-check it
-		if new_prev[h] == nil and was.alive then
-			local p = core.get_position_from_hash(h)
-			local n = get_node_or_nil(p)
-			if n and classify(n.name) == "l" then mcl_redstone.update_node(p) end
-		end
-	end
-	prev_alive = new_prev
-end
 
 ---------------------------------------------------------------- switches: hand crank and gates
 -- A lever turned on / a button pushed that touches a network gives it +1 power (the player is the generator). A lever that is
@@ -546,17 +691,14 @@ local function scan_switches()
 		end
 	end
 end
-local scan_acc = 0
-
-local acc = 0
+local scan_acc, acc = 0, 0
 core.register_globalstep(function(dt)
 	scan_acc = scan_acc + dt
 	if scan_acc >= 0.25 then scan_acc = 0; scan_switches() end
 	acc = acc + dt
 	if acc < 1 then return end
 	acc = acc - 1
-	finish_period()
-	begin_period()
+	step()
 end)
 
 dofile(core.get_modpath("redalert") .. "/wire.lua")
@@ -566,5 +708,6 @@ dofile(core.get_modpath("redalert") .. "/powerhopper.lua")
 dofile(core.get_modpath("redalert") .. "/frame.lua")
 
 -- for tests
-function redalert.step() finish_period(); begin_period() end
+redalert.step = step
 function redalert.charge_at(pos) local n = net_at(pos); return n.charge, n.alive, n.made, n.cost end
+function redalert.stats_at(pos) return net_at(pos).stats end

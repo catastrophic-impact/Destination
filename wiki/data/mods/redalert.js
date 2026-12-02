@@ -1,53 +1,54 @@
 WIKI.mod({
   id: "redalert", name: "Red Alert", group: "World", icon: "R", hue: 12, featured: false,
-  summary: "A power system for redstone: batteries, generators, power wire and machines. A signal that travels along redstone wire only works where there is power.",
+  summary: "A power system for redstone: generators, solar panels, batteries, power wire and machines. Everything redstone switches needs power.",
   page: {
     requires: "Mineclonia, uikit (included)",
     install: "Server (works in single player too)",
     modid: "redalert",
-    intro: "Redstone gets a price. Levers, buttons, pressure plates and torches that touch a door, lamp or hopper directly still work for free, because you are the power. As soon as a redstone wire carries the signal, the thing at the end needs power from a charged battery. Power travels on its own orange power wire. This is a world feature: you choose it when you create the world (it is on by default) and it cannot be switched later.",
+    intro: "Redstone gets a price. A lever, button or pressure plate touching a door or lamp works for free, because you are the power. Every other signal needs power at the thing it switches. Power travels on its own orange power wire. This is a world feature: you choose it when you create the world (it is on by default) and it cannot be switched later.",
     sections: [
       { id: "rules", title: "The rules", blocks: [
         { ul: [
-          "**Free:** a lever, button, pressure plate, torch or redstone block touching the thing it switches (no wire between) costs nothing.",
-          "**Paid:** a signal that arrives through redstone wire needs a network with a charged battery at the thing it switches. Each such consumer costs 1 power per second while it is on (at least 1 second each time it switches on).",
+          "**Free:** a lever, button or pressure plate touching the thing it switches (no wire between).",
+          "**Paid:** everything else, such as redstone wire, redstone blocks, torches and observers. Each thing that is on costs 1 power per second (at least 1 second each time it switches on). Repeaters, comparators, torches and Junctions only pass the signal on and cost nothing themselves.",
+          "**Short of power:** as many things run as there is power for. Doors and pistons come first, then other redstone things, Power Hoppers and Station Rails. Grinders and furnaces take turns with what is left and keep their progress.",
           "**Power wire never touches redstone wire.** Power goes through power wire, batteries, generators, solar generators, machines, Power Frames and Junctions. Plain blocks do not carry power.",
-          "A **network** is everything of that kind that touches, plus the doors, lamps, hoppers and the like that touch it. A battery holds 500 power. Batteries that touch share their charge."
+          "A **network** is everything of that kind that touches, plus the doors, lamps, hoppers and the like that touch it. A network runs straight from its generators and solar panels. Batteries are optional: they store spare power (500 each, shared equally) for the night and for bursts."
         ] },
-        { shots: [ { img: "img/shots/redalert/wire.jpg", cap: "Power wire: dim on a dead network (left), bright orange with a charged battery (right)" } ] }
+        { shots: [ { img: "img/shots/redalert/wire.jpg", cap: "Power wire: dim on a dead network (left), bright orange with power (right). It turns yellow when there is not enough" } ] }
       ] },
       { id: "start", title: "A first circuit", blocks: [
         { ul: [
-          "Place a **Redstone Generator** and a **Redstone Battery** so that they touch, or join them with power wire.",
-          "Put coal or wood in the generator. It burns while the battery has room.",
-          "Run **power wire** from the battery to the thing you want to switch, until it touches it.",
-          "Run your **redstone wire** to it as usual. With charge in the battery it works; with an empty battery it stays off."
+          "Place a **Redstone Generator** or a **Solar Generator**.",
+          "Put coal or wood in the generator.",
+          "Run **power wire** from it to the thing you want to switch, until it touches it.",
+          "Run your **redstone wire** to it as usual. Add a battery if you want to keep spare power."
         ] }
       ] },
       { id: "power", title: "Making and storing power", blocks: [
         { table: { head: ["Block", "What it does", "Recipe"], rows: [
-          ["Power Wire", "Carries power; climbs one step like redstone; bright orange when the network has power, dim when it has none", "Copper ingot + redstone dust (shapeless) = 6"],
-          ["Redstone Battery", "Stores 500 power, lights up while charging. Keeps its charge when you pick it up and carry it", "Iron ingots in the corners, redstone dust on the edges, a redstone lamp in the middle"],
-          ["Redstone Generator", "Burns coal or wood from one fuel slot: 5 power per second, only while a battery has room", "Iron ingots around a furnace, redstone dust below it"],
-          ["Solar Generator", "1 power per 5 seconds in daylight", "Glass row, redstone dust row, iron ingot row"],
+          ["Power Wire", "Carries power; climbs one step like redstone; orange = enough power, yellow = short, dim = no power", "Copper ingot + redstone dust (shapeless) = 6"],
+          ["Redstone Battery", "Optional storage: 500 power, lights up while charging. Keeps its charge when you pick it up and carry it", "Iron ingots in the corners, redstone dust on the edges, a redstone lamp in the middle"],
+          ["Redstone Generator", "Burns coal or wood: up to 5 power per second, and only as fast as something needs it or a battery has room", "Iron ingots around a furnace, redstone dust below it"],
+          ["Solar Generator", "1 power per second in daylight; what is not used charges batteries or is lost", "Glass row, redstone dust row, iron ingot row"],
           ["Lever or button", "A hand crank: turning a lever on or pushing a button gives the network it touches +1 power. A lever that is on (or a button being held) in a power line closes it: a gate", "Mineclonia's own"]
         ] } },
-        { p: "Power works only in loaded areas. A generator far from every player does not run." }
+        { p: "Looking at a power part shows the whole network in the Identifiable panel: generation, demand, stored power and whether it is short. Without Identifiable the batteries, generators and machines show it as pointing text. Power works only in loaded areas." }
       ] },
       { id: "doors", title: "Power Frame and Junction", blocks: [
         { p: "A door ignores a signal that comes through a block, so wire has to end right in front of it. The frame and the junction hide the wiring in the wall." },
         { ul: [
           "**Power Frame** (cobblestone, stone bricks, oak planks): a solid block with an orange plug mark on every side. Power flows through it into everything that touches it. Craft two base blocks + 1 power wire = 2 frames.",
-          "**Junction:** a frame that also relays a signal. When a redstone wire runs into it, it signals everything beside it, so a door standing next to it gets power and signal without a visible wire. Craft a stone brick + power wire + redstone dust."
+          "**Junction:** a frame that also passes on a signal. When a redstone wire runs into it, it signals everything beside it that is not a redstone wire, so a door standing next to it gets power and signal without a visible wire. Craft a stone brick + power wire + redstone dust."
         ] },
         { shots: [ { img: "img/shots/redalert/frame.jpg", cap: "Power Frames (three kinds), a Junction, a lit Junction and a plain stone brick" } ] }
       ] },
       { id: "machines", title: "Machines", blocks: [
-        { p: "Machines sit on the network and cost 1 power per second while they work. They need no fuel." },
+        { p: "Machines sit on the network and cost 1 power per second while they work. They need no fuel: coal goes into the Redstone Generator." },
         { ul: [
           "**Redstone Grinder:** iron, gold or copper ore (also deepslate and raw ore) becomes 2 dust in 4 seconds. Dust smelts to an ingot in a furnace.",
           "**Redstone Furnace:** smelts anything a furnace smelts, in half the time.",
-          "**Power Hopper:** a hopper for a network. The big end pulls (and the block above it); the back pushes. It also loads and unloads chest and hopper minecarts above, below, in front and behind it. Rotate it with a screwdriver. It sends a short redstone pulse 2 seconds after its last move, which can drive a golden rail. Stock hoppers keep working and cost nothing."
+          "**Power Hopper:** a hopper for a network. The big end pulls (and the block above it); the back pushes. It also loads and unloads chest and hopper minecarts above, below, in front and behind it. Rotate it with a screwdriver. It sends a short redstone pulse 2 seconds after its last move, which can drive a golden rail. Stock hoppers cost nothing unless a redstone signal switches them."
         ] },
         { table: { head: ["Machine", "Recipe (rows from top to bottom)"], rows: [
           ["Redstone Grinder", "Iron ingot, flint, iron ingot / iron ingot, redstone dust, iron ingot / three cobblestone"],
@@ -58,16 +59,16 @@ WIKI.mod({
       ] },
       { id: "rails", title: "Rails", blocks: [
         { ul: [
-          "**Golden rails need power** (a lever or button right beside one is free). Without a charged battery behind the signal they stay off.",
+          "**Golden rails need power** (a lever or button right beside one is free). Without power they stay off.",
           "**Wood Rail:** cheap (6 sticks + 1 planks makes 8), slower than a normal rail, and joins normal rails.",
-          "**Station Rail:** a powered stop. A cart rolling onto it stops in the middle, waits at least 3 seconds and until every Power Hopper touching the rail has finished, then is pushed on the way it came. Touch it to a power wire, a battery or a Power Hopper. Without power it is an ordinary rail. Craft an iron rail + power wire + redstone dust. Costs 1 power per second while it holds a cart."
+          "**Station Rail:** a powered stop. A cart rolling onto it stops in the middle, waits at least 3 seconds and until every Power Hopper touching the rail has finished, then is pushed on the way it came. Touch it to a power wire, a battery or a Power Hopper. Without power it is an ordinary rail; a cart it is already holding waits until power returns. Craft an iron rail + power wire + redstone dust. Costs 1 power per second while it holds a cart."
         ] },
         { shots: [ { img: "img/shots/redalert/station.jpg", cap: "A Station Rail with a Power Hopper on top, between normal rails" } ] },
         { note: "Carts do not move by themselves: a player or a golden rail starts them." }
       ] },
       { id: "trouble", title: "If something stays off", blocks: [
         { ul: [
-          "**Is the battery charged?** Point at it to see the charge. Power wire turns bright orange only on a network with power.",
+          "**Is there enough power?** Look at the wire or a part: generation, demand and stored power are shown.",
           "**Does the power wire reach the thing itself?** Power does not pass through plain blocks. Use a Power Frame or a Junction inside walls.",
           "**Redstone wire can light up on a dead network.** The signal is there, but the thing at the end has no power.",
           "**Power wire is not redstone wire.** They never connect to each other.",

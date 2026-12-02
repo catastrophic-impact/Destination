@@ -35,10 +35,26 @@ end
 local sb = core.registered_nodes["mcl_core:stonebrick"]
 if sb then
 	local tile = type(sb.tiles[1]) == "table" and sb.tiles[1].name or sb.tiles[1]
+	-- sides with redstone wire only take the signal in (the junction would otherwise power its own input and stay on for ever);
+	-- they are kept as bits in param2
+	local sides = { vector.new(1, 0, 0), vector.new(-1, 0, 0), vector.new(0, 1, 0), vector.new(0, -1, 0), vector.new(0, 0, 1), vector.new(0, 0, -1) }
+	local function wire_sides(pos)
+		local mask = 0
+		for i, d in ipairs(sides) do
+			if core.get_item_group(core.get_node(vector.add(pos, d)).name, "redstone_wire") > 0 then mask = mask + 2 ^ (i - 1) end
+		end
+		return mask
+	end
+	local function output(node, dir)
+		for i, d in ipairs(sides) do
+			if vector.equals(d, dir) and math.floor(node.param2 / 2 ^ (i - 1)) % 2 == 1 then return 0, false end
+		end
+		return 15, false
+	end
 	local function def(on)
 		return {
 			description = S("Junction"),
-			_tt_help = S("Power plus signal: relays a redstone signal to the blocks touching it"),
+			_tt_help = S("Power plus signal: takes a signal from redstone wire and gives it to the blocks touching it"),
 			_doc_items_create_entry = not on,
 			_doc_items_longdesc = not on and S("A power frame that also relays a redstone signal: when a redstone wire runs into it, it signals everything it touches, so a door beside it gets power and the signal without a visible wire in front.") or nil,
 			tiles = { tile .. "^redalert_plug.png^redalert_signal" .. (on and "_on" or "") .. ".png" },
@@ -52,12 +68,13 @@ if sb then
 			_mcl_redstone = {
 				connects_to = function() return true end,
 				update = function(pos, node)
+					local mask = wire_sides(pos)
 					if mcl_redstone.get_power(pos) ~= 0 then
-						return { priority = 1, name = "redalert:junction_on" }
+						return { priority = 1, name = "redalert:junction_on", param2 = mask }
 					end
-					return { delay = 2, name = "redalert:junction" }
+					return { delay = 2, name = "redalert:junction", param2 = mask }
 				end,
-				get_power = on and function() return 15, false end or nil,
+				get_power = on and output or nil,
 			},
 		}
 	end

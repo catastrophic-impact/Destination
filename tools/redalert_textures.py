@@ -118,7 +118,7 @@ pnglib.write(os.path.join(OUT, 'redalert_wire_line.png'), 16, 16, line)
 pal = [[(255, 150, 20, A) for _ in range(16)] for _ in range(16)]
 pal[0][0] = (92, 44, 12, A)    # dead
 pal[0][1] = (255, 140, 10, A)  # alive
-pal[0][2] = (255, 210, 60, A)  # alive, highlight
+pal[0][2] = (255, 232, 40, A)  # alive but short of power (yellow)
 pnglib.write(os.path.join(OUT, 'redalert_wire_palette.png'), 16, 16, pal)
 # power frame / junction overlays (drawn over a base block texture with ^)
 ORG, ORG_D = (255, 140, 10, A), (92, 44, 12, A)

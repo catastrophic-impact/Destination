@@ -27,10 +27,11 @@ end
 ---------------------------------------------------------------- Station Rail
 -- A powered stop: a cart that rolls onto it is held (snapped to the middle of the rail), stays at least DWELL seconds, waits until
 -- every Power Hopper touching the rail has been idle for HOPPER_IDLE seconds, then is pushed on in the direction it came rolling.
--- It is a network member (touch a power wire, battery or Power Hopper); on a dead network it is an ordinary rail (carts pass).
+-- It is a network member (touch a power wire, battery or Power Hopper); without power it is an ordinary rail (carts pass),
+-- and a cart it already holds waits until power returns.
 -- Costs 1 power per second while it holds a cart.
 local DWELL, HOPPER_IDLE, PUSH = 3, 1.5, 4
-local alive, state = {}, {}   -- hash -> network alive / { cart = luaentity, since, dir, leaving }
+local state = {}   -- hash -> { cart = object, since, dir, leaving }
 local hash = core.hash_node_position
 local nbr = { vector.new(1, 0, 0), vector.new(-1, 0, 0), vector.new(0, 1, 0), vector.new(0, -1, 0), vector.new(0, 0, 1), vector.new(0, 0, -1) }
 
@@ -57,7 +58,7 @@ end
 local function station_tick(pos)
 	local h, now = hash(pos), core.get_us_time() / 1e6
 	local s = state[h]
-	local carts = alive[h] and carts_in_cell(pos) or {}
+	local carts = carts_in_cell(pos)
 	if s and s.leaving then
 		local still = false
 		for _, o in ipairs(carts) do if o == s.leaving then still = true end end
@@ -68,13 +69,14 @@ local function station_tick(pos)
 		local still = false
 		for _, o in ipairs(carts) do if o == s.cart then still = true end end
 		if not still then state[h] = nil; return end
-		if s.dir and now - s.since >= DWELL and hoppers_idle(pos) then
+		if s.dir and redalert.request(pos) and now - s.since >= DWELL and hoppers_idle(pos) then
 			local e = s.cart:get_luaentity()
 			if e then mcl_minecarts:set_velocity(e, s.dir, PUSH) end
 			state[h] = { leaving = s.cart }
 		end
 		return
 	end
+	if #carts == 0 or not redalert.request(pos) then return end
 	for _, o in ipairs(carts) do
 		local e = o:get_luaentity()
 		local v = o:get_velocity()
@@ -106,15 +108,14 @@ if base then
 	d.wield_image = d.inventory_image
 	d.sounds = mcl_sounds.node_sound_metal_defaults()
 	d._redalert = "machine"
-	d._redalert_step = function(pos, is_alive)
-		local h = hash(pos)
-		alive[h] = is_alive
-		local s = state[h]
-		return is_alive and s ~= nil and s.cart ~= nil
+	d._redalert_priority = true
+	d._redalert_wants = function(pos) local s = state[hash(pos)]; return s ~= nil and s.cart ~= nil end
+	d._redalert_step = function(pos, powered, wants, show)
+		show(S("Station Rail"), (not wants and S("Waiting for a cart")) or (powered and S("Holding a cart")) or S("Waiting for power"))
 	end
 	d.on_construct = function(pos) core.get_node_timer(pos):start(0.1) end
 	d.on_timer = function(pos) station_tick(pos); core.get_node_timer(pos):start(0.1); return false end
-	d.after_destruct = function(pos) local h = hash(pos); alive[h] = nil; state[h] = nil end
+	d.after_destruct = function(pos) local h = hash(pos); state[h] = nil end
 	core.register_node("redalert:station_rail", d)
 	core.register_lbm({ label = "Restart Station Rail timers", name = "redalert:station_rail_timers", nodenames = { "redalert:station_rail" }, run_at_every_load = true, action = function(pos) core.get_node_timer(pos):start(0.1) end })
 	core.register_craft({ type = "shapeless", output = "redalert:station_rail", recipe = { "mcl_minecarts:rail", "redalert:wire", "mcl_redstone:redstone" } })

@@ -9,8 +9,8 @@ core.register_on_joinplayer(function(player)
 			for x = -3, 20 do for y = 0, 6 do for z = -3, 30 do core.set_node(vector.offset(base, x, y, z), { name = y == 0 and "mcl_core:stone" or "air" }) end end end
 			local function P(x, z) return vector.offset(base, x, 1, z) end
 			local RB, W, L = "mcl_redstone_torch:redstoneblock", "mcl_redstone:wire_0f", "mcl_redstone_lamp:lamp_off"
-			-- A (z=0): block touching a lamp, no power anywhere: free
-			core.set_node(P(0, 0), { name = RB }); core.set_node(P(1, 0), { name = L })
+			-- A (z=0): lever touching a lamp, no power anywhere: free
+			core.set_node(P(0, 0), { name = "mcl_lever:lever_on", param2 = 1 }); core.set_node(P(1, 0), { name = L })
 			-- B (z=4): block - wire - wire - lamp, no battery: paid, dead
 			core.set_node(P(0, 4), { name = RB }); core.set_node(P(1, 4), { name = W }); core.set_node(P(2, 4), { name = W }); core.set_node(P(3, 4), { name = L })
 			-- C (z=8): same plus a charged battery and a power wire touching the lamp: on
@@ -26,7 +26,7 @@ core.register_on_joinplayer(function(player)
 			core.set_node(P(2, 17), { name = "redalert:battery_0" }); redalert.set_battery(P(2, 17), 100, false)
 			core.after(4, function()
 				local function on(p) return core.get_node(p).name == "mcl_redstone_lamp:lamp_on" end
-				check("A direct source lights a lamp without any power", on(P(1, 0)))
+				check("A a lever beside a lamp lights it without any power", on(P(1, 0)))
 				check("B signal through redstone wire without power: dead", not on(P(3, 4)))
 				check("C signal through wire + power wire + charged battery: lit", on(P(3, 8)))
 				check("D a plain block does not conduct power: dead", not on(P(3, 12)))

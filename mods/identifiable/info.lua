@@ -163,6 +163,10 @@ local function armor_points_player(p)
 	return pts
 end
 
+-- other mods add lines about a block: fn(pos, node) -> { { text, color }, ... } or nil
+local describers = {}
+function id.register_describer(fn) describers[#describers + 1] = fn end
+
 -- ---------------------------------------------------------------------------------------------------------------------
 -- Build the panel for a target:  { key, lines = { {text, color?}... }, icon = itemname | nil, hidden = bool }
 -- ---------------------------------------------------------------------------------------------------------------------
@@ -181,6 +185,7 @@ function id.describe(player, t, cfg)
 		info.title = S("Block: @1", display)
 		icon = n.name
 		if cfg.show_block_details then for _, l in ipairs(block_details(n, t.pointed.under)) do add(l) end end
+		for _, fn in ipairs(describers) do for _, l in ipairs(fn(t.pointed.under, n) or {}) do add(l.text, l.color) end end
 		if cfg.show_harvest then local h, kind = harvest_line(player, def); if h then add(h, kind == "ok" and 0x55FF55 or 0xFF5555) end end
 		if cfg.show_spawner and n.name:find("mobspawners:spawner", 1, true) then
 			local mob = core.get_meta(t.pointed.under):get_string("Mob")

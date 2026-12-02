@@ -60,6 +60,7 @@ end
 dofile(core.get_modpath("luanti_fixes") .. "/features.lua") -- first: other mods ask it whether they are switched on
 dofile(core.get_modpath("luanti_fixes") .. "/gamemode.lua")
 dofile(core.get_modpath("luanti_fixes") .. "/op.lua")
+dofile(core.get_modpath("luanti_fixes") .. "/creative_swap.lua")
 
 -- Creative catalog search with no result: Mineclonia's scrolling catalog builds "list[detached:creative_<name>;main;0,0;9,0;]" (height = ceil(0 / 9) = 0),
 -- which the client rejects with "Invalid list element" (red error at the top of the screen). Wrap: a zero-height list becomes one row high.

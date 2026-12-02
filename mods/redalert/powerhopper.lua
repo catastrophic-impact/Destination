@@ -5,8 +5,6 @@ local F = core.formspec_escape
 local C = core.colorize
 local INTERVAL = 0.4
 
-local alive = {}  -- hash -> network alive (refreshed every second by the redalert step)
-local moved = {}  -- hash -> moved items since the last step (paid for: 1 power per working second)
 local last = {}   -- hash -> time of the last move; a "done" pulse follows DONE_AFTER seconds after the last move
 local DONE_AFTER, PULSE = 2, 1
 local lastmove = {} -- hash -> microsecond time of the last move
@@ -54,7 +52,7 @@ local function cart_cell(obj)
 	local p = obj:get_pos()
 	return vector.new(math.floor(p.x + 0.5), math.floor(p.y), math.floor(p.z + 0.5))
 end
-local function cart_move(pos, dir)
+local function cart_move(pos, dir, dry)
 	local pull_cells = { vector.offset(pos, 0, 1, 0), vector.subtract(pos, dir) }
 	local push_cells = { vector.add(pos, dir), vector.offset(pos, 0, -1, 0) }
 	for obj in core.objects_inside_radius(pos, 3) do
@@ -72,6 +70,7 @@ local function cart_move(pos, dir)
 				for i = 1, src:get_size("main") do
 					local stack = src:get_stack("main", i)
 					if not stack:is_empty() and dst:room_for_item("main", stack:peek_item()) then
+						if dry then return true end
 						dst:add_item("main", stack:take_item())
 						src:set_stack("main", i, stack)
 						mcl_entity_invs.save_inv(e)
@@ -84,17 +83,52 @@ local function cart_move(pos, dir)
 	return false
 end
 
+-- is there anything this hopper could move right now? (it only asks for power then)
+local function list_of(def_pos, names)
+	local inv = core.get_meta(def_pos):get_inventory()
+	for _, n in ipairs(names) do if inv:get_size(n) > 0 then return inv, n end end
+end
+local function can_pull(from_pos, hinv)
+	local node = core.get_node(from_pos)
+	if core.get_item_group(node.name, "container") == 0 then return false end
+	if (core.registered_nodes[node.name] or {})._on_hopper_out then return true end
+	local inv, list = list_of(from_pos, { "dst", "main" })
+	if not inv then return false end
+	for _, stack in ipairs(inv:get_list(list)) do
+		if not stack:is_empty() and hinv:room_for_item("main", stack:peek_item()) then return true end
+	end
+	return false
+end
+local function can_push(to_pos, hinv)
+	if hinv:is_empty("main") then return false end
+	local node = core.get_node(to_pos)
+	if (core.registered_nodes[node.name] or {})._on_hopper_in then return true end
+	local cg = core.get_item_group(node.name, "container")
+	if cg < 2 or cg > 6 then return false end
+	local inv, list = list_of(to_pos, { "src", "main" })
+	if not inv then return false end
+	for _, stack in ipairs(hinv:get_list("main")) do
+		if not stack:is_empty() and inv:room_for_item(list, stack:peek_item()) then return true end
+	end
+	return false
+end
+local function has_work(pos)
+	local dir = core.facedir_to_dir(core.get_node(pos).param2)
+	local hinv = core.get_meta(pos):get_inventory()
+	return can_push(vector.add(pos, dir), hinv) or can_pull(vector.subtract(pos, dir), hinv) or can_pull(vector.offset(pos, 0, 1, 0), hinv) or cart_move(pos, dir, true)
+end
+
 local function on_timer(pos)
 	local h = core.hash_node_position(pos)
-	if alive[h] then
+	if has_work(pos) and redalert.request(pos) then
 		local dir = core.facedir_to_dir(core.get_node(pos).param2)
 		local did = push(pos, vector.add(pos, dir))
 		did = pull(vector.subtract(pos, dir), pos) or did
 		did = pull(vector.offset(pos, 0, 1, 0), pos) or did
 		did = cart_move(pos, dir) or did
-		if did then moved[h] = true; last[h] = core.get_gametime(); lastmove[h] = core.get_us_time() end
+		if did then last[h] = core.get_gametime(); lastmove[h] = core.get_us_time() end
 	end
-	if last[h] and not moved[h] and core.get_gametime() - last[h] >= DONE_AFTER then
+	if last[h] and core.get_gametime() - last[h] >= DONE_AFTER then
 		last[h] = nil
 		local node = core.get_node(pos)
 		mcl_redstone.swap_node(pos, { name = "redalert:power_hopper_on", param2 = node.param2 })
@@ -121,12 +155,10 @@ local def = {
 	_mcl_hardness = 3,
 	_redalert = "machine",
 	drop = "redalert:power_hopper",
-	_redalert_step = function(pos, is_alive)
-		local h = core.hash_node_position(pos)
-		alive[h] = is_alive
-		local m = moved[h]
-		moved[h] = nil
-		return m == true
+	_redalert_priority = true,
+	_redalert_wants = function(pos) return has_work(pos) end,
+	_redalert_step = function(pos, powered, wants, show)
+		show(S("Power Hopper"), (not wants and S("Idle")) or (powered and S("Running")) or S("Waiting for power"))
 	end,
 	_mcl_redstone = { connects_to = function() return true end },
 	on_construct = function(pos)
@@ -138,7 +170,7 @@ local def = {
 	on_timer = on_timer,
 	after_destruct = function(pos)
 		local h = core.hash_node_position(pos)
-		alive[h] = nil; moved[h] = nil; last[h] = nil
+		last[h] = nil
 	end,
 	after_dig_node = mcl_util.drop_items_from_meta_container({ "main" }),
 	allow_metadata_inventory_put = function(pos, listname, index, stack, player)

@@ -26,6 +26,7 @@ local function machine_formspec(title, progress)
 	return table.concat({
 		"formspec_version[4]", "size[11.75,8.6]",
 		"label[0.375,0.375;" .. F(C(mcl_formspec.label_color, title)) .. "]",
+		"label[0.375,0.85;" .. F(C(mcl_formspec.label_color, S("No fuel needed: coal goes into a Redstone Generator."))) .. "]",
 		mcl_formspec.get_itemslot_bg_v4(3.5, 1.3, 1, 1), "list[context;src;3.5,1.3;1,1;]",
 		"image[5.25,1.3;1.5,1;gui_furnace_arrow_bg.png^[lowpart:" .. math.floor(progress * 100) .. ":gui_furnace_arrow_fg.png^[transformR270]",
 		mcl_formspec.get_itemslot_bg_v4(7.875, 1.3, 1, 1, 0.2), "list[context;dst;7.875,1.3;1,1;]",
@@ -55,31 +56,38 @@ local function register_machine(id, title, recipe, tiles, longdesc, tt)
 		local want = "redalert:" .. id .. (on and "_on" or "")
 		if node.name ~= want then core.swap_node(pos, { name = want, param2 = node.param2 }) end
 	end
-	local function step(pos, powered)
+	-- what the input slot would make now (nil when there is nothing to do)
+	local function job(pos)
+		local inv = core.get_meta(pos):get_inventory()
+		local src = inv:get_stack("src", 1)
+		if src:is_empty() then return nil end
+		local out, secs, rest = recipe(src)
+		if not out or not inv:room_for_item("dst", out) then return nil end
+		return out, secs, rest, src:get_name()
+	end
+	local function wants(pos) return job(pos) ~= nil end
+	local function step(pos, powered, _, show)
 		local meta = core.get_meta(pos)
 		local inv = meta:get_inventory()
 		local progress, need = meta:get_float("progress"), meta:get_float("need")
-		local worked = false
-		local src = inv:get_stack("src", 1)
-		local out, secs, rest
-		if powered and not src:is_empty() then out, secs, rest = recipe(src) end
-		if out and inv:room_for_item("dst", out) then
-			worked = true
-			if need ~= secs then need = secs; progress = 0 end -- the input changed
-			progress = progress + 1
-			if progress >= need then
-				inv:set_stack("src", 1, rest)
-				inv:add_item("dst", out)
-				progress = 0
-			end
-		else
+		local out, secs, rest, item = job(pos)
+		if not out then
 			progress = 0
+		else
+			if item ~= meta:get_string("item") or need ~= secs then need = secs; progress = 0; meta:set_string("item", item) end -- the input changed
+			if powered then -- without power the progress stays
+				progress = progress + 1
+				if progress >= need then
+					inv:set_stack("src", 1, rest)
+					inv:add_item("dst", out)
+					progress = 0
+				end
+			end
 		end
 		meta:set_float("progress", progress); meta:set_float("need", need)
 		meta:set_string("formspec", machine_formspec(title, need > 0 and progress / need or 0))
-		meta:set_string("infotext", title .. (worked and "" or (powered and "" or "\n" .. S("No power"))))
-		set_active(pos, worked)
-		return worked
+		show(title, (not out and S("Idle")) or (powered and S("Running")) or S("Waiting for power"))
+		set_active(pos, out ~= nil and powered)
 	end
 	local def = {
 		description = title,
@@ -92,6 +100,7 @@ local function register_machine(id, title, recipe, tiles, longdesc, tt)
 		_mcl_hardness = 3,
 		_redalert = "machine",
 		_redalert_step = step,
+		_redalert_wants = wants,
 		_mcl_redstone = { connects_to = function() return true end },
 		drop = "redalert:" .. id,
 		on_construct = function(pos)
@@ -128,6 +137,17 @@ register_machine("rsfurnace", S("Redstone Furnace"), furnace_recipe,
 	{ top = "redalert_rsfurnace_top.png", side = "redalert_rsfurnace_side.png", front_off = "redalert_rsfurnace_front_off.png", front_on = "redalert_rsfurnace_front_on.png" },
 	S("Cooks and smelts like a furnace, twice as fast, with power instead of fuel. Needs a powered network; 1 power per second of work."),
 	S("Smelts twice as fast, no fuel (1 power per second)"))
+
+-- machines that are not on a network never step: give placed ones the current screen
+core.register_lbm({
+	label = "Red Alert: refresh machine screens",
+	name = "redalert:machine_screens",
+	nodenames = { "redalert:grinder", "redalert:rsfurnace" },
+	run_at_every_load = true,
+	action = function(pos, node)
+		core.get_meta(pos):set_string("formspec", machine_formspec(core.registered_nodes[node.name].description, 0))
+	end,
+})
 
 core.register_craft({
 	output = "redalert:grinder",
