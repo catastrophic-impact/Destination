@@ -5,7 +5,7 @@
 -- comparators, torches and Junctions only pass the signal on. A network runs on what its generators and solar generators make,
 -- plus its batteries (optional storage, 500 power). Everything that runs costs 1 power per second (at least 1 s per
 -- activation). When power is short, as many as fit run: doors and pistons first, then the other redstone things, hoppers and
--- station rails in a fixed order; grinders and furnaces take turns with what is left and keep their progress.
+-- station rails in a fixed order; grinders, furnaces and charging carts share what is left, taking turns, and keep their progress.
 -- Wraps (listed in patches/MINECLONIA_CHANGES.md): mcl_redstone.get_power. Calls mcl_redstone.update_node.
 if destination_features and not destination_features.enabled("redalert") then return end -- switched off for this world
 local S = core.get_translator("redalert")
@@ -13,6 +13,7 @@ local F = core.formspec_escape
 local C = core.colorize
 
 redalert = {}
+redalert.carts = {}   -- our cart entities by name (carts.lua); every place that handles carts by name must read this
 local CAPACITY = 500        -- power per battery
 local GEN_RATE = 5          -- most power per second from one generator
 local SOLAR_RATE = 1        -- power per second from a solar generator in daylight
@@ -476,9 +477,28 @@ local function run_net(net, new_on)
 	for _, d in ipairs(first) do
 		if left >= 1 then left = left - 1; served[d.h] = true; running = running + 1 end
 	end
-	for i = 0, #machines - 1 do
-		local d = machines[(period + i) % #machines + 1]
-		if left >= 1 then left = left - 1; served[d.h] = true; running = running + 1 end
+	-- machines and charging carts (held on a Station Rail) share the rest, 1 unit at a time in turns: a machine takes up to 1,
+	-- a cart up to what it can charge in a second
+	local sharers = {}
+	for _, d in ipairs(machines) do sharers[#sharers + 1] = { d = d, room = 1, got = 0 } end
+	for _, d in ipairs(devices) do
+		if d.def._redalert_charge and served[d.h] then
+			local room = d.def._redalert_charge(d.pos)
+			if room > 0 then sharers[#sharers + 1] = { d = d, room = room, got = 0, charges = true } end
+		end
+	end
+	local gave = true
+	while gave and left >= 1 do
+		gave = false
+		for i = 0, #sharers - 1 do
+			local c = sharers[(period + i) % #sharers + 1]
+			if left >= 1 and c.got < c.room then c.got = c.got + 1; left = left - 1; gave = true end
+		end
+	end
+	for _, c in ipairs(sharers) do
+		if c.got > 0 then
+			if c.charges then c.d.def._redalert_charged(c.d.pos, c.got) else served[c.d.h] = true; running = running + 1 end
+		end
 	end
 	local used = budget - left
 	-- pay: sun first, then the generators, then the batteries; what is spare charges the batteries
@@ -711,6 +731,7 @@ end)
 dofile(core.get_modpath("redalert") .. "/wire.lua")
 dofile(core.get_modpath("redalert") .. "/machines.lua")
 dofile(core.get_modpath("redalert") .. "/rails.lua")
+dofile(core.get_modpath("redalert") .. "/carts.lua")
 dofile(core.get_modpath("redalert") .. "/powerhopper.lua")
 dofile(core.get_modpath("redalert") .. "/frame.lua")
 

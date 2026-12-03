@@ -33,3 +33,7 @@ CHANGES
 - 2026-12-02: Creative inventory: items clicked into the catalog are destroyed, the catalog never changes, and a held item can be swapped with the same slot.
 - 2026-12-02: Red Alert: Power Hopper shaped and placed like a normal hopper, new Horizontal Power Hopper; a minecart set down on a Station Rail leaves away from the block or power part at the end; solar generators make nothing in rain or snow.
 - 2026-12-02: Wave Matrix: pausing the game no longer makes the song timer run ahead of the music.
+- 2026-12-03: Red Alert: a minecart set down on a Station Rail leaves the way you face, a screwdriver turns a waiting cart, and the direction is kept across restarts.
+- 2026-12-03: Red Alert: Forester Cart (first red cart): battery, motor, 27 slots, charged at powered Station Rails, works with Power Hoppers and ordinary hoppers. Tree chopping comes next.
+- 2026-12-03: Red Alert: the Forester Cart chops natural trees beside the track, stores the wood, replants and drives on.
+- 2026-12-03: Red Alert: the Forester Cart also stores sticks and picks up items lying beside the track.

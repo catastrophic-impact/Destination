@@ -126,3 +126,37 @@ for on in (0, 1):
     c = BRIGHT if on else RED
     for (x0, y0) in ((1, 1), (12, 1), (1, 12), (12, 12)): rect(sig, x0, y0, x0 + 2, y0 + 2, DARK); rect(sig, x0 + 1, y0 + 1, x0 + 1, y0 + 1, GLOW if on else c)
     pnglib.write(os.path.join(OUT, 'redalert_signal%s.png' % ('_on' if on else '')), 16, 16, sig)
+
+# red carts: the load of the Forester Cart and the charge light. Only the top ~9 rows of a load side show above the cart rim.
+BARK = (104, 74, 44, A); BARK_D = (70, 48, 28, A); WOOD = (188, 148, 92, A); RING = (140, 102, 60, A); GREEN = (60, 170, 70, A); GREEN_D = (30, 100, 42, A)
+STEEL = (190, 195, 204, A); STEEL_D = (105, 110, 122, A); HANDLE = (222, 186, 120, A); WHITE = (240, 243, 248, A)
+def axe(im, x, y):  # long vertical handle, short broad head to the left with a bright curved edge: 8 wide, 8 high
+    rect(im, x + 5, y, x + 6, y + 7, HANDLE)
+    rect(im, x + 2, y + 1, x + 4, y + 2, STEEL); rect(im, x + 1, y, x + 1, y + 3, STEEL); rect(im, x, y + 1, x, y + 3, WHITE); im[y][x + 1] = WHITE
+    rect(im, x + 7, y + 1, x + 7, y + 2, STEEL_D)
+s = img(BARK_D)
+for ox, w in ((0, 5), (5, 6), (11, 5)):
+    rect(s, ox, 11, ox + w - 1, 15, BARK); rect(s, ox + 1, 12, ox + w - 2, 14, WOOD); rect(s, ox + 2, 13, ox + w - 3, 13, RING)
+rect(s, 0, 0, 15, 9, GREEN); rect(s, 0, 10, 15, 10, GREEN_D); rect(s, 3, 0, 12, 9, BLACK); axe(s, 4, 1)
+save('redalert_cart_forester_side', s)
+t = img(BARK)
+for x in (0, 4, 8, 12, 15): rect(t, x, 0, x, 15, BARK_D)
+for y in range(16):
+    for x in range(16):
+        r = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+        if r <= 5.2 or (r <= 6.6 and (x + y) % 2 == 0): t[y][x] = STEEL
+        if 3.2 < r <= 4.0: t[y][x] = STEEL_D
+        if r <= 2.2: t[y][x] = GREEN
+        if r <= 0.9: t[y][x] = BLACK
+save('redalert_cart_forester_top', t)
+CLEAR = (0, 0, 0, 0)
+for name, c, hi in (('green', (60, 230, 80, A), (190, 255, 190, A)), ('yellow', (250, 205, 30, A), (255, 240, 160, A)), ('off', (45, 20, 20, A), (80, 45, 45, A))):
+    l = [[CLEAR] * 64 for _ in range(32)]  # all four outer walls of the cart share pixels x 20..35, y 2..9
+    rect(l, 26, 4, 29, 7, BLACK); rect(l, 27, 5, 28, 6, c); l[5][27] = hi
+    pnglib.write(os.path.join(OUT, 'redalert_cart_light_%s.png' % name), 64, 32, l)
+# item icon: red cart, green load with the axe
+i = img(CLEAR)
+rect(i, 3, 0, 12, 8, GREEN); rect(i, 4, 0, 11, 8, BLACK); axe(i, 4, 0)
+rect(i, 1, 8, 14, 9, BRIGHT); rect(i, 2, 10, 13, 12, RED); rect(i, 2, 13, 13, 13, DARK); rect(i, 7, 10, 8, 11, (60, 230, 80, A))
+rect(i, 3, 14, 4, 15, BLACK); rect(i, 11, 14, 12, 15, BLACK)
+save('redalert_cart_forester_item', i)

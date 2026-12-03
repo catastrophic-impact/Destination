@@ -234,8 +234,11 @@ function id.describe(player, t, cfg)
 				add(prof .. (e.get_tier_name and e._tier and (" · " .. e:get_tier_name(e._tier)) or ""))
 			end
 		end
+		-- other mods' objects may name their item and add their own lines (Red Alert carts: charge, storage)
+		if e._identifiable_id then idname = e._identifiable_id end
+		if e._identifiable_lines then for _, l in ipairs(e:_identifiable_lines()) do add(l.text, l.color) end end
 		-- Mineclonia names a mob's spawn egg item exactly like the mob
-		icon = core.registered_items[e.name] and e.name or nil
+		icon = core.registered_items[idname] and idname or nil
 	end
 	if idname and cfg.show_id then add(idname, 0xAAAAAA, true) end
 	if idname and cfg.show_mod_name then local m = mod_name(idname); if m then add(m, 0x5555FF, true) end end

@@ -55,12 +55,12 @@ local function cart_cell(obj)
 	local p = obj:get_pos()
 	return vector.new(math.floor(p.x + 0.5), math.floor(p.y), math.floor(p.z + 0.5))
 end
-local function cart_move(pos, mouth, dir, dry)
+local function cart_move(pos, mouth, dir, dry, red_only)
 	local pull_cells = { mouth }
 	local push_cells = { vector.add(pos, dir) }
 	for obj in core.objects_inside_radius(pos, 3) do
 		local e = obj:get_luaentity()
-		if e and (e.name == "mcl_minecarts:chest_minecart" or e.name == "mcl_minecarts:hopper_minecart") and (e._inv_size or 0) > 0 then
+		if e and (redalert.carts[e.name] or (not red_only and (e.name == "mcl_minecarts:chest_minecart" or e.name == "mcl_minecarts:hopper_minecart"))) and (e._inv_size or 0) > 0 then
 			local cell = cart_cell(obj)
 			local mode
 			for _, c in ipairs(pull_cells) do if vector.equals(c, cell) then mode = "pull" end end
@@ -70,9 +70,15 @@ local function cart_move(pos, mouth, dir, dry)
 				local hinv = core.get_meta(pos):get_inventory()
 				local src, dst = hinv, cinv
 				if mode == "pull" then src, dst = cinv, hinv end
+				local keep = mode == "pull" and redalert.carts[e.name] and redalert.carts[e.name].keep
+				local held = 0
+				if keep then
+					for _, stack in ipairs(src:get_list("main")) do if core.get_item_group(stack:get_name(), keep.group) > 0 then held = held + stack:get_count() end end
+				end
 				for i = 1, src:get_size("main") do
 					local stack = src:get_stack("main", i)
-					if not stack:is_empty() and dst:room_for_item("main", stack:peek_item()) then
+					local reserved = keep and held <= keep.count and core.get_item_group(stack:get_name(), keep.group) > 0
+					if not stack:is_empty() and not reserved and dst:room_for_item("main", stack:peek_item()) then
 						if dry then return true end
 						dst:add_item("main", stack:take_item())
 						src:set_stack("main", i, stack)
@@ -85,6 +91,20 @@ local function cart_move(pos, mouth, dir, dry)
 	end
 	return false
 end
+
+-- Mineclonia's own hoppers only know their own cart names: give them our red carts too (they take from a cart above, fill one below)
+core.register_on_mods_loaded(function()
+	for name, def in pairs(core.registered_nodes) do
+		local timer = def.on_timer
+		if timer and name:find("^mcl_hoppers:") and (def.groups.hopper or 0) > 0 then
+			core.override_item(name, { on_timer = function(pos, ...)
+				local result = timer(pos, ...)
+				cart_move(pos, vector.offset(pos, 0, 1, 0), vector.new(0, -1, 0), false, true)
+				return result
+			end })
+		end
+	end
+end)
 
 -- is there anything this hopper could move right now? (it only asks for power then)
 local function list_of(def_pos, names)

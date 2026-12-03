@@ -1,0 +1,17 @@
+local function log(s) core.log("action", "[REDALERT_SHOTS] " .. s) end
+core.register_on_joinplayer(function(player)
+	if player:get_player_name() ~= "tester" then return end
+	core.after(15, function()
+		core.set_player_privs("tester", { interact = true, shout = true, server = true, fly = true })
+		core.set_timeofday(0.5)
+		local base = vector.round(player:get_pos())
+		for x = -5, 5 do for z = 1, 8 do for y = 0, 4 do core.set_node(vector.offset(base, x, y, z), { name = "air" }) end end end
+		for x = -4, 4 do core.set_node(vector.offset(base, x, 0, 2), { name = "mcl_minecarts:rail" }) end
+		local obj = core.add_entity(vector.offset(base, 0, 0, 2), "mcl_minecarts:redalert_forester_minecart")
+		redalert.cart_set_charge(obj:get_luaentity(), 200)
+		obj:set_yaw(math.rad(40))
+		player:get_inventory():set_stack("main", 2, ItemStack("redalert:forester_cart"))
+		player:set_pos(vector.offset(base, 0, 0.5, 0)); player:set_look_horizontal(0); player:set_look_vertical(0.6)
+		core.after(4, function() log("SHOT_READY redalert_forester_real"); core.after(11, function() log("SHOTS_DONE"); core.request_shutdown("done") end) end)
+	end)
+end)

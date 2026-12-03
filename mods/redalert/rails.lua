@@ -27,11 +27,13 @@ end
 ---------------------------------------------------------------- Station Rail
 -- A powered stop: a cart that rolls onto it is held (snapped to the middle of the rail), stays at least DWELL seconds, waits until
 -- every Power Hopper touching the rail has been idle for HOPPER_IDLE seconds, then is pushed on in the direction it came rolling.
+-- A cart set down by hand goes the way the placer faced; the screwdriver turns a waiting cart. The heading lives on the cart
+-- (field _redalert_dir) and is saved with it, so it survives restarts.
 -- It is a network member (touch a power wire, battery or Power Hopper); without power it is an ordinary rail (carts pass),
 -- and a cart it already holds waits until power returns.
 -- Costs 1 power per second while it holds a cart.
 local DWELL, HOPPER_IDLE, PUSH = 3, 1.5, 4
-local state = {}   -- hash -> { cart = object, since, dir, leaving }
+local state = {}   -- hash -> { cart = object, since, leaving }
 local hash = core.hash_node_position
 local nbr = { vector.new(1, 0, 0), vector.new(-1, 0, 0), vector.new(0, 1, 0), vector.new(0, -1, 0), vector.new(0, 0, 1), vector.new(0, 0, -1) }
 
@@ -79,11 +81,46 @@ local function away(pos)
 	return block
 end
 
--- where to send the held cart: on the way it came; one that was set down standing, or rolled to the end of the line, goes away
--- from the block or activator. Without either it stays.
-local function heading(pos, rolled)
-	if rolled and track(pos, rolled) then return rolled end
+-- where to send the held cart: on its heading (the way it came, was placed or was turned). One without a heading, or rolled to the
+-- end of the line, goes away from the block or activator. Without either it stays.
+local function heading(pos, want)
+	if want and track(pos, want) then return want end
 	return away(pos)
+end
+
+-- the ways out of a station, in the order the screwdriver steps through them; the first one wins when a placer faces exactly across
+local ways = {
+	{ dir = nbr[1], name = S("east") }, { dir = nbr[5], name = S("north") },
+	{ dir = nbr[2], name = S("west") }, { dir = nbr[6], name = S("south") },
+}
+
+-- the way out closest to where the placer faces
+local function faced(pos, yaw)
+	local look, best, score = core.yaw_to_dir(yaw), nil, -2
+	for _, w in ipairs(ways) do
+		local dot = look.x * w.dir.x + look.z * w.dir.z
+		if track(pos, w.dir) and dot > score + 1e-4 then best, score = w.dir, dot end
+	end
+	return best
+end
+
+redalert.station_faced = faced
+
+-- screwdriver on a station with a waiting cart: step to the next way out
+local function turn(pos, cart, user)
+	local e = cart:get_luaentity()
+	if not e then return false end
+	local now, at = heading(pos, e._redalert_dir), 0
+	for i, w in ipairs(ways) do if now and vector.equals(w.dir, now) then at = i end end
+	for step = 1, #ways do
+		local w = ways[(at + step - 1) % #ways + 1]
+		if track(pos, w.dir) then
+			e._redalert_dir = w.dir
+			if user and user:is_player() then core.chat_send_player(user:get_player_name(), S("Station Rail: the cart will leave @1", w.name)) end
+			return true
+		end
+	end
+	return false
 end
 
 local function station_tick(pos)
@@ -100,9 +137,12 @@ local function station_tick(pos)
 		local still = false
 		for _, o in ipairs(carts) do if o == s.cart then still = true end end
 		if not still then state[h] = nil; return end
-		if redalert.request(pos) and now - s.since >= DWELL and hoppers_idle(pos) then
-			local dir, e = heading(pos, s.dir), s.cart:get_luaentity()
-			if e and dir then
+		local e = s.cart:get_luaentity()
+		local full = not (e and redalert.carts[e.name]) or redalert.cart_missing(e) == 0
+		if redalert.request(pos) and now - s.since >= DWELL and full and hoppers_idle(pos) then
+			local dir = e and heading(pos, e._redalert_dir)
+			if dir then
+				e._redalert_dir = nil
 				mcl_minecarts:set_velocity(e, dir, PUSH)
 				state[h] = { leaving = s.cart }
 			end
@@ -118,11 +158,12 @@ local function station_tick(pos)
 			local l = math.sqrt(v.x * v.x + v.z * v.z)
 			dir = vector.new(v.x / l, 0, v.z / l)
 			if math.abs(dir.x) >= math.abs(dir.z) then dir = vector.new(dir.x > 0 and 1 or -1, 0, 0) else dir = vector.new(0, 0, dir.z > 0 and 1 or -1) end
+			e._redalert_dir = dir -- a standing cart keeps the heading it already has
 		end
 		e._velocity = vector.zero(); e._old_pos = nil
 		o:set_velocity(vector.zero()); o:set_acceleration(vector.zero())
 		local p = o:get_pos(); o:set_pos(vector.new(pos.x, p.y, pos.z))
-		state[h] = { cart = o, since = now, dir = dir }
+		state[h] = { cart = o, since = now }
 		return
 	end
 end
@@ -132,7 +173,7 @@ if base then
 	d.name = nil
 	d.description = S("Station Rail")
 	d._tt_help = S("Powered stop: holds a cart until the Power Hoppers beside it are done, then sends it on")
-	d._doc_items_longdesc = S("A powered rail that stops a minecart rolling onto it, waits at least three seconds and until every Power Hopper touching it has finished moving items, then pushes the cart on the way it came (a cart set down on it is pushed away from a block, lever, button or power part at one end of the rail; with neither it stays). It needs power: touch it to a power wire, a battery or a Power Hopper. Without power it is an ordinary rail. Costs 1 power per second while it holds a cart.")
+	d._doc_items_longdesc = S("A powered rail that stops a minecart rolling onto it, waits at least three seconds and until every Power Hopper touching it has finished moving items, then pushes the cart on the way it came (a cart set down on it by hand leaves the way you were facing; a screwdriver turns a waiting cart). It needs power: touch it to a power wire, a battery or a Power Hopper. Without power it is an ordinary rail. A red cart is also charged here (up to 5 power per second) and stays until it is full. Costs 1 power per second while it holds a cart.")
 	d._doc_items_usagehelp = nil
 	d.tiles = { "redalert_woodrail.png^redalert_plug.png", "redalert_woodrail_curved.png", "redalert_woodrail_t_junction.png", "redalert_woodrail_crossing.png" }
 	d.inventory_image = "redalert_woodrail.png^redalert_plug.png"
@@ -141,13 +182,85 @@ if base then
 	d._redalert = "machine"
 	d._redalert_priority = true
 	d._redalert_wants = function(pos) local s = state[hash(pos)]; return s ~= nil and s.cart ~= nil end
+	local function held(pos) -- the red cart held here, if any
+		local s = state[hash(pos)]
+		local e = s and s.cart and s.cart:get_luaentity()
+		return e and redalert.carts[e.name] and e or nil
+	end
+	d._redalert_charge = function(pos) local e = held(pos); return e and math.min(redalert.CART_CHARGE_RATE, redalert.cart_missing(e)) or 0 end
+	d._redalert_charged = function(pos, n) local e = held(pos); if e then redalert.cart_set_charge(e, e._redalert_charge + n) end end
 	d._redalert_step = function(pos, powered, wants, show)
-		show(S("Station Rail"), (not wants and S("Waiting for a cart")) or (powered and S("Holding a cart")) or S("Waiting for power"))
+		local e = held(pos)
+		local holding = e and redalert.cart_missing(e) > 0 and S("Charging a cart: @1 / @2", e._redalert_charge, redalert.CART_BATTERY) or S("Holding a cart")
+		show(S("Station Rail"), (not wants and S("Waiting for a cart")) or (powered and holding) or S("Waiting for power"))
+	end
+	d.on_rotate = function(pos, _, user)
+		local s = state[hash(pos)]
+		return s ~= nil and s.cart ~= nil and turn(pos, s.cart, user)
 	end
 	d.on_construct = function(pos) core.get_node_timer(pos):start(0.1) end
 	d.on_timer = function(pos) station_tick(pos); core.get_node_timer(pos):start(0.1); return false end
 	d.after_destruct = function(pos) local h = hash(pos); state[h] = nil end
 	core.register_node("redalert:station_rail", d)
 	core.register_lbm({ label = "Restart Station Rail timers", name = "redalert:station_rail_timers", nodenames = { "redalert:station_rail" }, run_at_every_load = true, action = function(pos) core.get_node_timer(pos):start(0.1) end })
+	-- remember where the placer of a cart on a Station Rail was facing
+	local place = mcl_minecarts.place_minecart
+	function mcl_minecarts.place_minecart(itemstack, pointed_thing, placer)
+		local pos
+		if placer and placer:is_player() and pointed_thing.type == "node" then
+			if core.get_node(pointed_thing.under).name == "redalert:station_rail" then pos = pointed_thing.under
+			elseif not mcl_minecarts:is_rail(pointed_thing.under) and core.get_node(pointed_thing.above).name == "redalert:station_rail" then pos = pointed_thing.above end
+		end
+		if not pos then return place(itemstack, pointed_thing, placer) end
+		local before = {}
+		for _, o in ipairs(carts_in_cell(pos)) do before[o] = true end
+		local dir = faced(pos, placer:get_look_horizontal())
+		local result = place(itemstack, pointed_thing, placer)
+		for _, o in ipairs(carts_in_cell(pos)) do
+			if not before[o] then o:get_luaentity()._redalert_dir = dir end
+		end
+		return result
+	end
+	core.register_on_mods_loaded(function()
+		-- save the heading with every kind of cart
+		for name, def in pairs(core.registered_entities) do
+			if name:find("^mcl_minecarts:") and name:find("minecart") then
+				local activate, save = def.on_activate, def.get_staticdata
+				def.on_activate = function(self, staticdata, ...)
+					if activate then activate(self, staticdata, ...) end
+					local data = core.deserialize(staticdata or "")
+					local d = type(data) == "table" and data._redalert_dir
+					if d then self._redalert_dir = vector.new(d.x, d.y, d.z) end
+				end
+				def.get_staticdata = function(self)
+					local old = save and save(self)
+					local data = old and core.deserialize(old) or {}
+					local d = self._redalert_dir
+					data._redalert_dir = d and { x = d.x, y = d.y, z = d.z } or nil
+					return core.serialize(data)
+				end
+			end
+		end
+		-- the screwdriver usually hits the held cart, not the rail under it
+		if rawget(_G, "screwdriver") then
+			local handler = screwdriver.handler
+			function screwdriver.handler(itemstack, user, pointed_thing, mode, uses)
+				if pointed_thing.type == "object" and user then
+					for h, s in pairs(state) do
+						if s.cart == pointed_thing.ref then
+							local pos, name = core.get_position_from_hash(h), user:get_player_name()
+							if core.is_protected(pos, name) then
+								core.record_protection_violation(pos, name)
+							elseif turn(pos, s.cart, user) and not core.is_creative_enabled(name) then
+								itemstack:add_wear_by_uses(mcl_util.calculate_durability(itemstack))
+							end
+							return itemstack
+						end
+					end
+				end
+				return handler(itemstack, user, pointed_thing, mode, uses)
+			end
+		end
+	end)
 	core.register_craft({ type = "shapeless", output = "redalert:station_rail", recipe = { "mcl_minecarts:rail", "redalert:wire", "mcl_redstone:redstone" } })
 end
