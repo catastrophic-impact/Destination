@@ -150,6 +150,10 @@ core.register_chatcommand("hq", {
 
 -- Game mode for the player: Creative or Survival. luanti_fixes sets or removes the mode's privileges (fly, fast, noclip, teleport, give, ...) with it.
 function hq.set_mode(player, mode)
+	if mode == "creative" and rawget(_G, "luanti_fixes") and luanti_fixes.gamemode and luanti_fixes.gamemode.locked() then
+		hq.msg(player:get_player_name(), S("This world's game mode is fixed: Creative is not available."))
+		return
+	end
 	if rawget(_G, "mcl_gamemode") then mcl_gamemode.set_gamemode(player, mode) end
 	hq.msg(player:get_player_name(), mode == "creative" and S("Creative mode on.") or S("Survival mode on."))
 end

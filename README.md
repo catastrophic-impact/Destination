@@ -3,7 +3,7 @@
 **Version 1.0.0** · Linux x86_64 (including Steam Deck)
 
 Destination is a Luanti game: [Mineclonia](https://codeberg.org/mineclonia/mineclonia) with our own mods built in, plus a portable launcher to install and run it.
-It starts from a Minecraft-like base and changes it over time with its own features: dungeons, dimensions, bees, pets, villagers as people, a per-player Creative/Survival mode and more.
+It starts from a Minecraft-like base and changes it over time with its own features: dungeons, dimensions, bees, pets, villagers as people, Creative, Survival and Hardcore worlds and more.
 
 Repository: <https://github.com/catastrophic-impact/Destination>
 
@@ -16,7 +16,7 @@ Destination = Mineclonia (unchanged, at the commit in `patches/BASE.txt`) + `pat
 
 | Mod | What it does |
 | --- | --- |
-| `redalert` | **Red Alert**: redstone gets a price. Signals sent along redstone wire need power from a charged battery; levers and buttons right beside a door stay free. Batteries, coal and solar generators, orange power wire, Power Frames and Junctions, grinder, powered furnace, Power Hopper, Wood and Station Rails. A world feature, on by default and fixed when the world is created. |
+| `redalert` | **Red Alert**: redstone gets a price. Signals sent along redstone wire need power from a charged battery; levers and buttons right beside a door stay free. Batteries, coal and solar generators, orange power wire, Power Frames and Junctions, grinder, powered furnace, Power Hopper, Wood and Station Rails, and powered carts (Forester Cart, Chest Cart). A world feature, on by default and fixed when the world is created. |
 | `dungeoneer` | Linear dungeons in their own dimension: a portal and keys (tiers 1-6), nine dungeon types, monsters placed by hand, a boss with abilities, loot chests and automatic clean-up. |
 | `legendary` | God-themed legendary gear with special effects, found in dungeons or struck by lightning. |
 | `medieval_weapons` | Nine weapon types in six materials, found as dungeon loot. |
@@ -39,17 +39,18 @@ Destination = Mineclonia (unchanged, at the commit in `patches/BASE.txt`) + `pat
 
 The wiki (open it from the launcher's Wiki tab) is in `wiki/`.
 
-#### Game mode: Creative and Survival per player
-- Every player has their own mode, switched in the HQ screen (Game mode dropdown) or with `/gamemode`. It works in any world, whether or not the world was started with Creative.
+#### Game modes: Creative, Survival and Hardcore
+- A world is created as Creative, Survival or Hardcore and the mode never changes (`game_mode` in world.mt; worlds from before count as Creative if their creative_mode was on, else Survival). In Survival and Hardcore worlds Creative is never available. In a Creative world every player can switch between Creative and Survival in the HQ screen (Game mode button) or with `/gamemode`.
+- **Hardcore** = Survival with permanent death: a dead player becomes a spectator for good (flies, invisible, no damage, no interaction, mobs ignore them). In single player the death screen also offers **Delete world**; the game writes a marker file and the launcher deletes the world after Luanti has closed it (and at every launcher start).
 - **Creative** = Mineclonia's creative rules (items, instant breaking, no hunger) plus these privileges: `fly`, `fast`, `noclip`, `teleport`, `bring`, `give`, `maphack`, `settime`, `weather_manager`, `debug`. **Survival** takes them away. `/grant` and `/revoke` cannot change those ten, so the mode always tells the truth.
 - Gameplay commands such as `/xp`, `/effect`, `/kill` and `/gamemode` need Creative mode, not the `server` privilege. Maintenance commands (`/shutdown`, `/set`, `/clearobjects`, ...) still need `server`.
 - `/op <name>` and `/deop <name>` hand out or take back the moderator privileges (`server`, `kick`, `ban`, `password`, `rollback`); they need the `privs` privilege (the world owner).
-- In singleplayer the launcher's Creative checkbox decides the mode every time you join. On a multiplayer server the stored mode is kept and the world's Creative setting only decides the mode of new players.
+- In a Creative world in single player the world decides the mode every time you join. On a multiplayer server the stored mode is kept.
 
 ### Launcher (`launcher/`)
 The Luanti Launcher (Electron), portable: settings live in a `launcher-data` folder next to the program, never in your home folder.
 - **Game box** (top right): pick the current game, like Luanti's main menu; the worlds and mods shown are that game's.
-- **Play**: start Luanti or a world; create (Default or Flat) and delete worlds. New worlds start in the current game. A Creative mode checkbox next to Play is chosen at every start (saved in the world, and copied into Luanti's settings the way its own menu does, so it really takes effect).
+- **Play**: start Luanti or a world; create (Default or Flat, in Survival, Creative or Hardcore mode) and delete worlds. New worlds start in the current game. The mode is chosen when the world is created, shown next to its name, and cannot be changed later. The launcher also deletes Hardcore worlds whose player chose Delete world, once Luanti has closed them.
 - **Games**: the installed games. Destination comes with the launcher in the `games/destination` folder beside it and is installed or updated here; a copy you changed yourself is never overwritten without asking.
 - **Mods**: for games that need extra mods: what is switched on for the selected world, grouped into your own categories (everything else is in "Other") with Enable all / Disable all per category. Mods a game already contains are not listed. Switching a mod on also switches on what it needs.
 - **ContentDB**: search, install, update and remove mods, games and texture packs from content.luanti.org. The tab only appears if ContentDB answers a single small request at start. Family friendly changes are built in and always on.
@@ -63,14 +64,14 @@ The launcher only goes online when you press a button (Check for updates, Search
 - `tools/lt`: the dev tool: `lt buildgame`, `lt sync`, `lt test <mod>` (real server and client), `lt single <mod>` (starts like the launcher does), `lt shots` (screenshots). Set `LT_GAME=destination` to run against the built game.
 - `tools/make_villager_skins.py`: generates the villager skins (`generate`, or `preview OUT.png [boy|girl]`).
 - `tests/`: test and probe mods.
-- `patches/`: patch sets for upstream games (none today) and **`patches/MINECLONIA_CHANGES.md`**, the list of every place our mods wrap, override or depend on Mineclonia internals, with a checklist for after each upstream update. Keep it current.
+- `patches/`: patch sets for upstream games (Mineclonia: none today; Luanti: the recent chat in the bottom left corner) and **`patches/MINECLONIA_CHANGES.md`**, the list of every place our mods wrap, override or depend on Mineclonia internals, with a checklist for after each upstream update. Keep it current.
 - `tui_launcher/`: an older terminal launcher, not maintained.
 
 ## Playing
 1. Download the release and unzip it anywhere you can write to.
 2. Start `LuantiLauncher-1.0.0-x86_64.AppImage` (make it executable first if needed). Systems other than SteamOS need `libfuse2`.
 3. Open the **Games** tab and install Destination.
-4. Create a world on the **Play** tab and press **Play** (tick Creative mode to start in creative).
+4. Create a world on the **Play** tab and press **Play** (choose Survival, Creative or Hardcore when you create it; the mode cannot be changed afterwards).
 
 Luanti is included. Everything, including worlds and settings, stays inside the unzipped folder.
 

@@ -178,3 +178,4 @@ function redalert.register_cart(spec)
 end
 
 dofile(core.get_modpath("redalert") .. "/forester.lua")
+dofile(core.get_modpath("redalert") .. "/chestcart.lua")

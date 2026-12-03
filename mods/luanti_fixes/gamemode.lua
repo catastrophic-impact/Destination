@@ -5,7 +5,25 @@
 -- Calls without a player (name nil or "": explosions, fire, arrows, villages, hudbars...) keep asking the world default.
 local previous = core.is_creative_enabled
 
+-- The world's game mode, chosen when the world was made (launcher: world.mt game_mode = creative|survival|hardcore) and never changed.
+-- Survival and Hardcore worlds are locked: nobody can switch to Creative. A world without the key (older worlds) is Creative when its
+-- creative_mode setting is on, else Survival.
+local function read_explicit_mode()
+	local f = io.open(core.get_worldpath() .. "/world.mt", "r")
+	local text = f and f:read("*a") or ""
+	if f then f:close() end
+	local mode = text:match("\ngame_mode%s*=%s*(%a+)") or text:match("^game_mode%s*=%s*(%a+)")
+	if mode == "creative" or mode == "survival" or mode == "hardcore" then return mode end
+end
+local explicit_mode = read_explicit_mode()
+-- (looked up when asked, not at load: the engine applies the world's creative_mode setting only after the mods are loaded)
+local function world_mode()
+	return explicit_mode or (previous("") and "creative" or "survival")
+end
+local function locked() return world_mode() ~= "creative" end
+
 function core.is_creative_enabled(name)
+	if locked() then return false end
 	if type(name) == "string" and name ~= "" then
 		local player = core.get_player_by_name(name)
 		if player then
@@ -22,7 +40,14 @@ end
 local PRESET = { "fly", "fast", "noclip", "teleport", "bring", "give", "maphack", "settime", "weather_manager", "debug" }
 
 luanti_fixes = luanti_fixes or {}
-luanti_fixes.gamemode = { preset = PRESET }
+luanti_fixes.gamemode = { preset = PRESET, world_mode = world_mode, locked = locked }  -- both are functions
+
+-- Survival and Hardcore worlds never allow Creative: every way in (/gamemode, HQ, stored player data) goes through this.
+local set_gamemode = mcl_gamemode.set_gamemode
+function mcl_gamemode.set_gamemode(player, mode)
+	if locked() and mode == "creative" then return false end
+	return set_gamemode(player, mode)
+end
 
 function luanti_fixes.gamemode.apply_preset(player, mode)
 	local name = player:get_player_name()
@@ -48,7 +73,7 @@ end)
 
 -- A new player starts in the world's mode (Creative checkbox) with the matching privileges.
 core.register_on_newplayer(function(player)
-	local mode = previous("") and "creative" or "survival"
+	local mode = (not locked() and previous("")) and "creative" or "survival"
 	player:get_meta():set_string("gamemode", mode)
 	luanti_fixes.gamemode.apply_preset(player, mode)
 end)
@@ -56,9 +81,9 @@ end)
 -- Singleplayer (the launcher): the world's Creative setting (the launcher's checkbox, chosen at every start) decides the mode every time you join, so the
 -- checkbox and the game always agree. A mode you switch to in game lasts for the session. On a multiplayer server the stored per-player mode stays.
 function luanti_fixes.gamemode.on_join(player)
-	if not core.is_singleplayer() then return end
+	if not core.is_singleplayer() and not locked() then return end
 	luanti_fixes.gamemode.stored_at_join = player:get_meta():get_string("gamemode")   -- what the last session left (test hook)
-	local want = previous("") and "creative" or "survival"
+	local want = (not locked() and previous("")) and "creative" or "survival"
 	if mcl_gamemode.get_gamemode(player) ~= want then
 		mcl_gamemode.set_gamemode(player, want)   -- stores the mode, runs Mineclonia's change callbacks and applies the privileges
 	else
@@ -101,6 +126,9 @@ core.register_on_mods_loaded(function()
 		gm.func = function(caller, param)
 			local mode = param:split(" ")[1]
 			local target = param:split(" ")[2]
+			if locked() and (mode == "creative" or mode == "c" or mode == "1") and (not target or target == caller) then
+				return false, "This world is " .. world_mode() .. ": the game mode cannot be changed to Creative."
+			end
 			if (not target or target == caller) and (mode == "survival" or mode == "s" or mode == "0" or mode == "creative" or mode == "c" or mode == "1") then
 				local player = core.get_player_by_name(caller)
 				local m = ({ s = "survival", ["0"] = "survival", c = "creative", ["1"] = "creative" })[mode] or mode

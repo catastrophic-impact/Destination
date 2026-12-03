@@ -3,7 +3,7 @@
 Two patch sets use the same workflow: `patches/mineclonia/` and `patches/luanti/`, each against its pristine clone in `reference/<project>`.
 Add the project name to the commands below (default mineclonia): `lt patchwork luanti`, `lt mkpatch <name> luanti`, `lt upstream luanti`.
 BASE: `patches/BASE.txt` (mineclonia), `patches/luanti/BASE.txt` (luanti). After pulling upstream run `lt upstream <project>`: it lists changed upstream files and the ones our patches touch (conflict candidates).
-Luanti rules: new code in NEW files, hooks in existing files stay tiny, every feature behind a setting that defaults to off. Reference clone: Luanti 5.18.0 + the backport-5 fixes (bd73d58, pin in patches/luanti/BASE.txt).
+Luanti rules: new code in NEW files, hooks in existing files stay tiny, every feature behind a setting that defaults to off. Reference clone: Luanti 5.18.1 (d4692a5, pin in patches/luanti/BASE.txt).
 
 ## Mineclonia
 
@@ -29,7 +29,7 @@ When all patches apply and tests pass, `BASE.txt` is refreshed by the next `lt m
 The complete list of everything our mods wrap, override or depend on in Mineclonia (and what to re-check after an upstream update) is **MINECLONIA_CHANGES.md** in this folder: keep it current.
 
 ## Patch list (why each exists)
-(none yet)
+- luanti/0001-chat-bottom-left: the recent chat is drawn in the bottom left corner (like Minecraft) at a fraction of the window width instead of across the top. Settings chat_bottom_left (default true in our build), chat_width_percent (40), chat_bottom_margin (100 px). Touches client/gameui.cpp/.h, defaultsettings.cpp, builtin/settingtypes.txt.
 
 ## Fixes that are NOT patches (live in our own mods, so a Mineclonia update does not undo them)
 - `mods/luanti_fixes/textures/mcl_poplar_poplar_shelf.png`: upstream (checked at BASE 238f5bc) references this texture but does not ship it, which prints a red

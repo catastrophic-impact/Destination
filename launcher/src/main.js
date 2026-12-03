@@ -64,6 +64,13 @@ const handle = (name, fn) => ipcMain.handle(name, async (_e, ...args) => {
 handle('state', () => state());
 // Which worlds are running right now (processes of our engine, also ones started before the launcher was reopened).
 handle('running', () => running(state().install));
+// Hardcore worlds whose player chose "Delete world" after dying: removed here, after Luanti has closed them (the renderer asks every few seconds and at start).
+handle('purgeDead', () => {
+  const st = state();
+  if (!st.install || !st.install.dataDir) return [];
+  const run = running(st.install);
+  return worlds.purgeDeadWorlds(st.install.dataDir, (p) => run.some((r) => r.world === p));
+});
 
 handle('mods', (worldPath) => {
   const st = state();
@@ -284,7 +291,7 @@ handle('createWorld', (opts) => {
     for (const m of infos) if (of[m.name] === opts.category) for (const x of worlds.resolveEnable(infos, m.name, game).enable) on.add(x);
     mods = [...on];
   }
-  return worlds.createWorld(st.install.dataDir, { name: opts.name, gameid: opts.gameid, creative: !!opts.creative, flat: !!opts.flat, mods, features: opts.features });
+  return worlds.createWorld(st.install.dataDir, { name: opts.name, gameid: opts.gameid, mode: opts.mode, flat: !!opts.flat, mods, features: opts.features });
 });
 // World features: the game's list, with a world's values when a world path is given (else the defaults for a new world).
 handle('features', (gameid, worldPath) => {
@@ -322,7 +329,7 @@ handle('saveSettings', (cfg) => {
 });
 
 // Launch Luanti detached (it keeps running if the launcher closes).
-handle('launch', (worldPath, creative) => {
+handle('launch', (worldPath) => {
   const st = state();
   if (!st.install) throw new Error('Luanti was not found: the "luanti" folder must be next to the launcher.');
   const args = [...st.install.cmd.slice(1)];
@@ -330,8 +337,10 @@ handle('launch', (worldPath, creative) => {
   if (worldPath) {
     const w = worldByPath(worldPath);
     if (running(st.install).some((r) => r.world === w.path)) throw new Error('This world is already running.');
-    // Creative is chosen at every start (Play tab checkbox) and written into the world before Luanti reads it.
-    if (typeof creative === 'boolean') { const mt = WorldMT.read(w.path); mt.set('creative_mode', creative ? 'true' : 'false'); mt.save(); }
+    // The game mode is fixed for the life of a world. An older world gets its mode written down on its first start here,
+    // and creative_mode follows it (the engine reads that one).
+    { const mt = WorldMT.read(w.path); const mode = worlds.modeOf(mt); const cm = mode === 'creative' ? 'true' : 'false';
+      if (mt.get('game_mode') !== mode || mt.get('creative_mode') !== cm) { mt.set('game_mode', mode); mt.set('creative_mode', cm); mt.save(); } }
     if (st.install.dataDir) worlds.applyWorldSettings(st.install.dataDir, w.path);
     if (st.install.dataDir) worlds.enableMusicForWorld(st.install.dataDir, w.path);
     // luanti_fixes ships textures upstream Mineclonia lacks (red "Could not load image" errors): always on when installed,

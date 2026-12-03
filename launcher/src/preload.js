@@ -6,6 +6,7 @@ const call = (name) => (...args) => ipcRenderer.invoke(name, ...args).then((r) =
 contextBridge.exposeInMainWorld('api', {
   state: call('state'),
   running: call('running'),
+  purgeDead: call('purgeDead'),
   mods: call('mods'),
   setMod: call('setMod'),
   setAllMods: call('setAllMods'),

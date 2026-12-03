@@ -6934,12 +6934,12 @@ WIKI.mod({
 });
 WIKI.mod({
   id: "luanti_fixes", name: "Luanti Fixes", group: "Utility", icon: "F", hue: 120,
-  summary: "Fixes for upstream Mineclonia problems, the per-player Creative and Survival mode, and the world feature switches.",
+  summary: "Fixes for upstream Mineclonia problems, the Creative, Survival and Hardcore world modes, and the world feature switches.",
   page: {
     requires: "Mineclonia",
     install: "Server (part of the game)",
     modid: "luanti_fixes",
-    intro: "A small mod that fixes things in upstream Mineclonia and holds the rules every other mod relies on: the per-player game mode and the list of features a world can switch.",
+    intro: "A small mod that fixes things in upstream Mineclonia and holds the rules every other mod relies on: the world's game mode and the list of features a world can switch.",
     sections: [
       { id: "fixes", title: "Fixes", blocks: [
         { ul: [
@@ -6949,12 +6949,19 @@ WIKI.mod({
           "**Mending is inert**, so Unbreaking is how gear lasts (see Legendary)."
         ] }
       ] },
-      { id: "mode", title: "Creative and Survival", blocks: [
+      { id: "mode", title: "Game modes", blocks: [
         { ul: [
-          "Every player has their own mode, in any world. Creative is Mineclonia's creative rules plus the privileges fly, fast, noclip, teleport, bring, give, maphack, settime, weather_manager and debug. Survival removes them.",
+          "A world's mode (Creative, Survival or Hardcore) is chosen when it is created and never changes (`game_mode` in the world's world.mt). In Survival and Hardcore worlds nobody can switch to Creative: HQ, `/gamemode` and old saved player data are refused. A world without the setting counts as Creative if its creative_mode setting is on, otherwise as Survival.",
+          "In a Creative world every player has their own mode and can switch. Creative is Mineclonia's creative rules plus the privileges fly, fast, noclip, teleport, bring, give, maphack, settime, weather_manager and debug. Survival removes them.",
           "`/grant` and `/revoke` cannot change those ten privileges, so the mode always tells the truth.",
           "Gameplay commands such as `/xp`, `/effect` and `/kill` need Creative mode instead of the server privilege. Maintenance commands still need the server privilege.",
-          "In single player the launcher's Creative checkbox decides your mode every time you join. On a multiplayer server your stored mode is kept."
+          "In a Creative world in single player the world decides your mode every time you join. On a multiplayer server your stored mode is kept."
+        ] }
+      ] },
+      { id: "hardcore", title: "Hardcore", blocks: [
+        { ul: [
+          "Hardcore is Survival with permanent death. The death is saved at once in `hardcore_dead.json` in the world folder. The death screen has one way on: **Become a spectator**. You come back where you died. A spectator flies and passes through blocks, is invisible, takes no damage, cannot dig, place, hit, use, pick up items or gain experience, and mobs never target them. It lasts across restarts.",
+          "Single player only: the death screen also has **Delete world**, which asks to confirm. Confirming writes a marker file (`hardcore_delete`), closes the game and refuses any join. The launcher then deletes the world once Luanti has closed it, and checks at every start, so closing the launcher in between does not matter. The marker only counts in a Hardcore world."
         ] }
       ] },
       { id: "features", title: "World features", blocks: [
@@ -7284,7 +7291,8 @@ WIKI.mod({
           "**Golden rails need power** (a lever or button right beside one is free). Without power they stay off.",
           "**Wood Rail:** cheap (6 sticks + 1 planks makes 8), slower than a normal rail, and joins normal rails.",
           "**Station Rail:** a powered stop. A cart rolling onto it stops in the middle, waits at least 3 seconds and until every Power Hopper touching the rail has finished, then is pushed on the way it came (a cart you set down on it leaves the way you were facing; facing straight across the track picks one way by default). A screwdriver on a waiting cart or its rail turns it to the next way out. The direction is kept across restarts. A cart that arrived any other way without a direction is pushed away from a block, lever, button or power part at one end of the rail; with neither it stays. Touch it to a power wire, a battery or a Power Hopper. Without power it is an ordinary rail; a cart it is already holding waits until power returns. Craft an iron rail + power wire + redstone dust. Costs 1 power per second while it holds a cart.",
-          "**Forester Cart:** a red forestry cart with 27 slots of storage, a battery for 200 power and a motor. Craft a minecart + Redstone Battery + iron axe + chest. With charge the motor keeps it rolling (1 power per 5 blocks); empty, it is an ordinary cart you can punch along. A powered Station Rail charges it (up to 5 power per second; when power is short it shares with the machines) and holds it until it is full and the Power Hoppers beside it are done. Power Hoppers and ordinary hoppers load and unload it. Lights on its sides are green, yellow when low and dark when empty. Right-click opens the storage; sneak and punch picks it up with its charge. While charged and rolling it stops at a tree directly beside the track (either side), chops it (2 power per log, 180 at most), stores the logs and what the leaves drop (saplings, sticks, apples), replants from its own saplings and drives on. While charged and working it also picks up any item lying within 2 blocks of the track. Only trees with natural leaves are chopped, so wood you built is left alone. It skips a tree it cannot pay for or store. Hoppers leave it up to 16 saplings; you can load saplings in by hand. Large 2x2 trees will not regrow right beside a rail."
+          "**Forester Cart:** a red forestry cart with 27 slots of storage, a battery for 200 power and a motor. Craft a minecart + Redstone Battery + iron axe + chest. With charge the motor keeps it rolling (1 power per 5 blocks); empty, it is an ordinary cart you can punch along. A powered Station Rail charges it (up to 5 power per second; when power is short it shares with the machines) and holds it until it is full and the Power Hoppers beside it are done. Power Hoppers and ordinary hoppers load and unload it. Lights on its sides are green, yellow when low and dark when empty. Right-click opens the storage; sneak and punch picks it up with its charge. While charged and rolling it stops at a tree directly beside the track (either side), chops it (2 power per log, 180 at most), stores the logs and what the leaves drop (saplings, sticks, apples), replants from its own saplings and drives on. While charged and working it also picks up any item lying within 2 blocks of the track. Only trees with natural leaves are chopped, so wood you built is left alone. It skips a tree it cannot pay for or store. Hoppers leave it up to 16 saplings; you can load saplings in by hand. Large 2x2 trees will not regrow right beside a rail.",
+          "**Chest Cart:** a red cart with 27 slots of storage, a battery for 200 power and a motor. Craft a minecart + Redstone Battery + chest. Charging, hoppers, lights, right-click and sneak-punch work like the Forester Cart. While charged and rolling it picks up any item lying within 2 blocks of the track; what does not fit stays."
         ] },
         { shots: [ { img: "img/shots/redalert/station.jpg", cap: "A Station Rail with a Power Hopper on top, between normal rails" } ] },
         { note: "Carts do not move by themselves: a player or a golden rail starts them." }
@@ -7667,7 +7675,13 @@ WIKI.changes=[
   "2026-12-03: Red Alert: a minecart set down on a Station Rail leaves the way you face, a screwdriver turns a waiting cart, and the direction is kept across restarts.",
   "2026-12-03: Red Alert: Forester Cart (first red cart): battery, motor, 27 slots, charged at powered Station Rails, works with Power Hoppers and ordinary hoppers. Tree chopping comes next.",
   "2026-12-03: Red Alert: the Forester Cart chops natural trees beside the track, stores the wood, replants and drives on.",
-  "2026-12-03: Red Alert: the Forester Cart also stores sticks and picks up items lying beside the track."
+  "2026-12-03: Red Alert: the Forester Cart also stores sticks and picks up items lying beside the track.",
+  "2026-12-03: Red Alert: Chest Cart (battery, motor, 27 slots) that sweeps up items beside the track like the Forester.",
+  "2026-12-03: Game modes: a world is made as Creative, Survival or Hardcore and the mode never changes. Survival and Hardcore worlds cannot switch to Creative (HQ, /gamemode); Creative worlds still switch in game. The Play tab shows each world's mode. (Hardcore death rules come next.)",
+  "2026-12-03: Hardcore worlds: when you die you become a spectator for good (flies, invisible, no damage, mobs ignore you, nothing picked up); your death is saved at once.",
+  "2026-12-03: Hardcore, solo: the death screen offers Delete world (asks to confirm); the launcher deletes the world after Luanti closes, also at its next start.",
+  "2026-12-03: Launcher: the Play row no longer wraps; a long world name is cut with an ellipsis on the Play button.",
+  "2026-12-03: Engine: Luanti updated to 5.18.1; the recent chat is now in the bottom left corner at 40% of the window width (settings chat_bottom_left, chat_width_percent, chat_bottom_margin)."
 ]
 ;
 WIKI.credits="# Credits and licenses\n\n## This project\nUnless a file or folder says otherwise, the code and original assets in this repository are licensed\nunder the GNU General Public License, version 3 or (at your option) any later version. See `LICENSE`.\n\n## Exceptions\n- **Wave Matrix music** (`mods/wavematrix/music/`): all rights reserved. Bundled only for use with this\n  project's Wave Matrix mod. See `mods/wavematrix/music/LICENSE`.\n- **Bee model, textures and sounds** (`mods/bees/models/`, `mods/bees/textures/`, `mods/bees/sounds/`): from the X Farming mod by SaKeL (https://content.luanti.org/packages/SaKeL/x_farming/), CC BY-SA 4.0, renamed only, see `LICENSE.txt` there. `bees_bee_features_angry.png` is our recolour of the eyes (`tools/make_bee_angry_eyes.py`), same license.\n- **Villager skins** (`mods/populations/textures/`): generated from Mineclonia's mcl_skins layers (MrRar; \"Pixel Perfection\" by XSSheep), CC BY-SA 4.0, attribution in `LICENSE.txt` there.\n- **Skindependence player models** (`mods/skindependence/models/skindependence_character*.b3d`): generated by `tools/make_skin_model.py` from Mineclonia's player models (mcl_armor; Mineclonia credits its 3D models to 22i, tobyplowy, epCode and pixelzone), with a 64x64 skin layout and extra outer-layer geometry. They keep the license of the Mineclonia models they come from.\n\n- **Medieval weapon textures** (`mods/medieval_weapons/textures/`): from the Medival Combat mod by jawmer (https://github.com/JustJawmer/Medival-Combat), CC BY 4.0, copied and recoloured (`tools/make_medieval_textures.py`); the weapon types follow that mod's ideas, the code is ours. See `LICENSE.txt` there.\n\n- **Fonts** (`launcher/assets/fonts/`, `wiki/fonts/`): Arimo and Cousine, SIL Open Font License 1.1, the copies that ship with Luanti. License texts beside the files.\n\n## Built on\n- **Luanti** (https://www.luanti.org), LGPL-2.1-or-later.\n- **Mineclonia** (https://codeberg.org/mineclonia/mineclonia), GPL-3.0-or-later. These mods run on top of it\n  and are not part of it.\n- The launcher is an Electron app (MIT) and bundles Electron/Chromium and their dependencies under their own licenses.\n\n## Not affiliated\nThis is a fan project, not made or endorsed by Mojang AB or Microsoft. It contains no Minecraft assets.\n"
@@ -7700,15 +7714,18 @@ WIKI.page({
     ] },
     { id: "world", title: "Your first world", blocks: [
       { ul: [
-        "**New world** asks for a name and a type: Default or Flat. The world starts in the game you picked in the box at the top right.",
+        "**New world** asks for a name, a game mode and a type: Default or Flat. The world starts in the game you picked in the box at the top right.",
         "The **features list** in the dialog switches whole mods on and off for that world. **Free** features can be changed later in the Play tab's World settings, while the game is not running. **Locked** features are chosen when the world is created and are fixed afterwards. Everything else is always on. The mod pages say which kind each one is.",
         "**Red Alert** is on by default and Locked: redstone wire signals then need a charged battery. Switch it off when you create the world if you want plain redstone.",
-        "The **Creative mode** checkbox next to Play is chosen at every start. On a multiplayer server your stored mode is kept, and the setting only decides the mode of new players."
+        "The **game mode** (Survival, Creative or Hardcore) is chosen when the world is created and can never be changed. The Play tab shows each world's mode next to its name."
       ] }
     ] },
-    { id: "mode", title: "Creative and Survival", blocks: [
+    { id: "mode", title: "Game modes", blocks: [
       { ul: [
-        "Every player has their own mode, switched with the **Game mode** button in HQ or with `/gamemode`. It works in any world.",
+        "**Survival:** normal survival. Creative is never available in this world (HQ, `/gamemode` and old saved settings are all refused).",
+        "**Creative:** every player can switch between Creative and Survival in the game, with the **Game mode** button in HQ or with `/gamemode`.",
+        "**Hardcore:** Survival with permanent death. When you die you become a spectator for good: you fly through everything, nobody sees you, you take no damage and mobs ignore you, but you cannot touch or pick up anything. Playing alone, the death screen also offers **Delete world**: after a confirmation the launcher deletes the world as soon as Luanti has closed it (even if the launcher was closed meanwhile), and nobody can join it before that. With friends there is no delete button; the owner can delete the world in the launcher.",
+        "Worlds from before the modes existed count as Creative if they were started with Creative, otherwise as Survival.",
         "**Creative** is Mineclonia's creative rules plus the privileges fly, fast, noclip, teleport, bring, give, maphack, settime, weather_manager and debug. **Survival** takes them away.",
         "Gameplay commands such as `/xp`, `/effect` and `/kill` need Creative mode. Maintenance commands (`/shutdown`, `/set`) still need the server privilege.",
         "The world owner can hand out or take back moderator rights with `/op <name>` and `/deop <name>`."

@@ -65,30 +65,27 @@ async function renderPlay() {
   const st = S.st;
   const runningNow = new Set((await run(() => api.running()) || []).map((r) => r.world)); // worlds Luanti has open right now
   const list = h('div', { class: 'list' });
-  const cb = h('input', { type: 'checkbox' }); // creative for this start (remembered per world in its world.mt)
   for (const w of curWorlds()) {
-    list.append(h('div', { class: 'world' + (w.path === S.world ? ' sel' : ''), ondblclick: S.other ? null : () => launch(w.path, w.path === S.world ? cb.checked : w.creative), onclick: () => { S.world = w.path; renderPlay(); } },
-      h('div', { class: 'ic' }), h('div', {}, h('div', { class: 't' }, w.name), h('div', { class: 'd' }, w.path))));
+    list.append(h('div', { class: 'world' + (w.path === S.world ? ' sel' : ''), ondblclick: S.other ? null : () => launch(w.path), onclick: () => { S.world = w.path; renderPlay(); } },
+      h('div', { class: 'ic' }), h('div', {}, h('div', { class: 't' }, w.name, ' ', h('span', { class: 'tag' }, MODE_LABEL[w.mode] || w.mode)), h('div', { class: 'd' }, w.path))));
   }
   const cur = curWorlds().find((w) => w.path === S.world);
   const curRunning = !!(cur && runningNow.has(cur.path));
-  cb.checked = !!(cur && cur.creative);
-  cb.disabled = !cur || S.other;
   view.replaceChildren(
     h('h2', {}, 'Your worlds'),
     h('p', { class: 'sub' }, S.other ? 'These worlds belong to a game that is not installed, so they cannot be played. You can only delete them.' : 'Pick a world and press Play. Double-click a world to start it right away.'),
     curWorlds().length ? list : h('div', { class: 'empty' }, st.install ? 'No worlds for this game yet. Press "New world" to create one.' : 'Luanti was not found: the "luanti" folder must be next to the launcher.'),
-    h('div', { class: 'row' },
-      h('button', { class: 'btn primary big', disabled: !cur || S.other || curRunning, title: curRunning ? 'This world is running' : '', onclick: () => launch(cur.path, cb.checked) }, curRunning ? 'RUNNING' : cur ? `►  PLAY  ${cur.name}` : '►  PLAY'),
-      h('label', { class: 'check' }, cb, ' Creative mode'),
+    h('div', { class: 'row actions' },
+      h('button', { class: 'btn primary big', disabled: !cur || S.other || curRunning, title: curRunning ? 'This world is running' : '', onclick: () => launch(cur.path) }, curRunning ? 'RUNNING' : cur ? `►  PLAY  ${cur.name}` : '►  PLAY'),
       h('button', { class: 'btn', disabled: !st.install || S.other, onclick: () => launch(null) }, 'Open Luanti menu'),
       h('span', { class: 'spacer' }),
       h('button', { class: 'btn', disabled: !st.install || !st.games.length || S.other, onclick: newWorldDialog }, '+ New world'),
       h('button', { class: 'btn', disabled: !cur || S.other || curRunning, title: curRunning ? 'Close the world in Luanti first' : '', onclick: () => worldSettingsDialog(cur) }, 'World settings'),
       h('button', { class: 'btn danger', disabled: !cur || curRunning, title: curRunning ? 'Close the world in Luanti first' : '', onclick: () => deleteWorldDialog(cur) }, 'Delete world')));
 }
-async function launch(worldPath, creative) {
-  await run(() => api.launch(worldPath, creative),'Luanti is starting...');
+const MODE_LABEL = { creative: 'Creative', survival: 'Survival', hardcore: 'Hardcore' };
+async function launch(worldPath) {
+  await run(() => api.launch(worldPath), 'Luanti is starting...');
 }
 
 // ---- dialogs ----------------------------------------------------------------------------------
@@ -134,17 +131,24 @@ async function newWorldDialog() {
   const st = S.st;
   const name = h('input', { type: 'text', placeholder: 'My world', maxlength: '64' });
   const gameTitle = (st.games.find((g) => g.id === st.game) || {}).title || st.game;
+  const mode = h('select', {}, h('option', { value: 'survival' }, 'Survival'), h('option', { value: 'creative' }, 'Creative'), h('option', { value: 'hardcore' }, 'Hardcore'));
+  const modeNote = h('div', { class: 'sub', style: 'margin:4px 0 0' });
+  const MODE_NOTE = { survival: 'Normal survival. The mode cannot be changed later and Creative is never available.',
+    creative: 'Creative, and you can switch between Creative and Survival in the game. The mode of the world cannot be changed later.',
+    hardcore: 'Survival with permanent death: when you die you become a spectator. The mode cannot be changed later and Creative is never available.' };
+  mode.addEventListener('change', () => { modeNote.textContent = MODE_NOTE[mode.value]; });
+  modeNote.textContent = MODE_NOTE[mode.value];
   const type = h('select', {}, h('option', { value: 'default' }, 'Default'), h('option', { value: 'flat' }, 'Flat (for testing and building)'));
   const fs_ = featureList(featList, false);
   const field = (label, el) => h('div', { class: 'field' }, h('label', {}, label), el);
   const check = (el, text) => h('label', { class: 'check' }, el, ' ', text);
   const m = modal('New world', h('div', {},
-    field('Name', name), field('Game', h('div', { class: 'sub', style: 'margin:0' }, gameTitle + ' (change it in the Game box at the top)')), field('World type', type),
+    field('Name', name), field('Game mode (cannot be changed after the world is made)', h('div', {}, mode, modeNote)), field('Game', h('div', { class: 'sub', style: 'margin:0' }, gameTitle + ' (change it in the Game box at the top)')), field('World type', type),
     featList.length ? field('Game features (switch them on or off for this world)', fs_.el) : null),
   (close) => [
     h('button', { class: 'btn', onclick: close }, 'Cancel'),
     h('button', { class: 'btn primary', onclick: async () => {
-      const r = await run(() => api.createWorld({ name: name.value, gameid: st.game, flat: type.value === 'flat', features: fs_.values() }), (w) => `Created "${w.name}"`);
+      const r = await run(() => api.createWorld({ name: name.value, gameid: st.game, mode: mode.value, flat: type.value === 'flat', features: fs_.values() }), (w) => `Created "${w.name}"`);
       if (r) { close(); await refresh(); S.world = r.path; renderPlay(); }
     } }, 'Create')]);
   name.focus();
@@ -454,6 +458,16 @@ async function renderWiki() {
     w.dir ? h('span', { class: 'hint' }, 'Showing ', h('span', { class: 'paths' }, w.dir), '. Pressing the button again reloads it.') : h('span', { class: 'hint' }, 'The "wiki" folder was not found next to the launcher.'));
 }
 
+// A Hardcore world whose player chose "Delete world" is removed by the launcher once Luanti has closed it (also after the launcher was closed meanwhile).
+async function purgeDead() {
+  let gone;
+  try { gone = await api.purgeDead(); } catch { return; }
+  if (!gone || !gone.length) return;
+  toast(`Hardcore world${gone.length > 1 ? 's' : ''} deleted: ${gone.join(', ')}`);
+  if (S.world && !curWorlds().some((w) => w.path === S.world)) S.world = null;
+  await refresh();
+  if (S.tab === 'play') await renderPlay();
+}
 const RENDER = { wiki: renderWiki, play: renderPlay, games: renderGames, mods: renderMods, contentdb: renderContentDB, folders: renderFolders, settings: renderSettings };
 async function show(tab) {
   S.tab = tab;
@@ -471,7 +485,9 @@ $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('.tab')
       if (gs && gs.available) await run(() => api.gameInstall(false), 'Destination installed');
     }
   } catch { /* the Games tab still offers the install button */ }
+  await purgeDead();
   show('play');
+  setInterval(purgeDead, 5000);
 })();
 // "Hello, are you there?": the ContentDB tab only appears when content.luanti.org answers (one tiny request at start).
 api.cdbReachable().then((ok) => { if (ok) document.querySelector('[data-tab="contentdb"]').hidden = false; }).catch(() => {});

@@ -142,9 +142,10 @@ local function drive_on(e, job)
 	mcl_minecarts:set_velocity(e, d, 3)
 end
 
--- dropped items within PICK blocks to either side (sticks from decaying leaves, anything else lying there); what does not fit stays
+-- dropped items within PICK blocks to either side (sticks from decaying leaves, anything else lying there); what does not fit stays.
+-- Shared by every red cart that sweeps (Forester, Chest Cart).
 local PICK = 2
-local function pick_up(e, pos)
+function redalert.cart_sweep(e, pos)
 	local inv, took
 	for obj in core.objects_inside_radius(pos, PICK * 2) do
 		local item = obj:get_luaentity()
@@ -213,7 +214,7 @@ local function work(e, dtime)
 	e._redalert_look = (e._redalert_look or 0) + dtime
 	if e._redalert_look >= 0.2 then
 		e._redalert_look = 0
-		if e._redalert_charge > 0 and (e._redalert_job or vector.length(e.object:get_velocity()) > 0.3) then pick_up(e, e.object:get_pos()) end
+		if e._redalert_charge > 0 and (e._redalert_job or vector.length(e.object:get_velocity()) > 0.3) then redalert.cart_sweep(e, e.object:get_pos()) end
 	end
 	return chop(e, dtime)
 end

@@ -1,0 +1,71 @@
+diff -ruN a/builtin/settingtypes.txt b/builtin/settingtypes.txt
+--- a/builtin/settingtypes.txt	2026-11-24 06:04:30.372668727 -0700
++++ b/builtin/settingtypes.txt	2026-12-03 15:41:24.232865906 -0700
+@@ -942,6 +942,15 @@
+ #    Maximum number of recent chat messages to show
+ recent_chat_messages (Recent Chat Messages) int 6 2 20
+ 
++#    Show the recent chat in the bottom left corner instead of across the top of the screen.
++chat_bottom_left (Recent chat in the bottom left) bool true
++
++#    Width of the recent chat in percent of the window (only with the chat in the bottom left).
++chat_width_percent (Recent chat width) int 40 10 100
++
++#    Distance of the recent chat from the bottom edge in pixels, so it clears the hotbar (only with the chat in the bottom left).
++chat_bottom_margin (Recent chat bottom margin) int 100 0 4000
++
+ #    In-game chat console height, between 0.1 (10%) and 1.0 (100%).
+ console_height (Console height) float 0.6 0.1 1.0
+ 
+diff -ruN a/src/client/gameui.cpp b/src/client/gameui.cpp
+--- a/src/client/gameui.cpp	2026-11-24 06:04:30.565710755 -0700
++++ b/src/client/gameui.cpp	2026-12-03 15:41:24.230789671 -0700
+@@ -207,6 +207,24 @@
+ 	const v2u32 window_size = RenderingEngine::getWindowSize();
+ 
+ 	core::rect<s32> chat_size(10, chat_y, window_size.X - 20, 0);
++	if (g_settings->getBool("chat_bottom_left")) {
++		// Recent chat in the bottom left corner, a fraction of the window wide. The text wraps at the
++		// width, so the width is set first and the height read after it; the text grows upwards.
++		s32 percent = rangelim(g_settings->getS32("chat_width_percent"), 10, 100);
++		s32 bottom = (s32)window_size.Y - rangelim(g_settings->getS32("chat_bottom_margin"), 0, 4000);
++		core::rect<s32> wide(10, 0, 10 + (s32)window_size.X * percent / 100 - 20, std::max(bottom, 1));
++		if (wide != m_current_chat_wide) {
++			m_current_chat_wide = wide;
++			m_guitext_chat->setRelativePosition(wide);
++		}
++		s32 top = std::max(0, bottom - m_guitext_chat->getTextHeight());
++		chat_size = core::rect<s32>(wide.UpperLeftCorner.X, top, wide.LowerRightCorner.X, std::max(bottom, top));
++		if (chat_size == m_current_chat_size)
++			return;
++		m_current_chat_size = chat_size;
++		m_guitext_chat->setRelativePosition(chat_size);
++		return;
++	}
+ 	chat_size.LowerRightCorner.Y = std::min((s32)window_size.Y,
+ 			m_guitext_chat->getTextHeight() + chat_y);
+ 
+diff -ruN a/src/client/gameui.h b/src/client/gameui.h
+--- a/src/client/gameui.h	2026-11-24 06:04:30.565789056 -0700
++++ b/src/client/gameui.h	2026-12-03 15:41:24.231001455 -0700
+@@ -102,6 +102,7 @@
+ 	gui::IGUIStaticText *m_guitext_chat = nullptr; // Chat text
+ 	u32 m_recent_chat_count = 0;
+ 	core::rect<s32> m_current_chat_size{0, 0, 0, 0};
++	core::rect<s32> m_current_chat_wide{0, 0, 0, 0}; // chat_bottom_left: the box used to wrap the text
+ 
+ 	gui::IGUIStaticText *m_guitext_profiler = nullptr; // Profiler text
+ 	u8 m_profiler_current_page = 0;
+diff -ruN a/src/defaultsettings.cpp b/src/defaultsettings.cpp
+--- a/src/defaultsettings.cpp	2026-11-24 06:04:30.575911528 -0700
++++ b/src/defaultsettings.cpp	2026-12-03 15:41:24.231205498 -0700
+@@ -297,6 +297,9 @@
+ 	settings->setDefault("crosshair_color", "(255,255,255)");
+ 	settings->setDefault("crosshair_alpha", "255");
+ 	settings->setDefault("recent_chat_messages", "6");
++	settings->setDefault("chat_bottom_left", "true");
++	settings->setDefault("chat_width_percent", "40");
++	settings->setDefault("chat_bottom_margin", "100");
+ 	settings->setDefault("hud_scaling", "1.0");
+ 	settings->setDefault("gui_scaling", "1.0");
+ 	settings->setDefault("gui_scaling_filter", "false");

@@ -104,9 +104,9 @@ test('create and delete worlds, with safety checks', () => {
   fs.writeFileSync(path.join(data, 'games', 'mineclonia', 'game.conf'), 'title = Mineclonia\n');
   const w = require('../src/worlds');
   assert.deepStrictEqual(w.listGames(data).map((g) => [g.id, g.title]), [['mineclonia', 'Mineclonia']]);
-  const r = w.createWorld(data, { name: 'Alpha', gameid: 'mineclonia', creative: true, flat: true, mods: ['a', 'b'] });
+  const r = w.createWorld(data, { name: 'Alpha', gameid: 'mineclonia', mode: 'creative', flat: true, mods: ['a', 'b'] });
   const mt = WorldMT.read(r.path);
-  assert.strictEqual(mt.get('gameid'), 'mineclonia'); assert.strictEqual(mt.get('creative_mode'), 'true'); assert.ok(mt.modEnabled('a') && mt.modEnabled('b'));
+  assert.strictEqual(mt.get('gameid'), 'mineclonia'); assert.strictEqual(mt.get('creative_mode'), 'true'); assert.strictEqual(mt.get('game_mode'), 'creative'); assert.ok(mt.modEnabled('a') && mt.modEnabled('b'));
   const meta = fs.readFileSync(path.join(r.path, 'map_meta.txt'), 'utf8');
   assert.match(meta, /mg_name = flat/); assert.match(meta, /^seed = \d+$/m); assert.match(meta, /\[end_of_params\]/);
   assert.strictEqual(w.listWorlds(data).length, 1);
@@ -159,12 +159,46 @@ test('categories: built-in groups, assign, rename, delete', () => {
   assert.strictEqual(categories.overview(data, ['theirs']).of.theirs, categories.OTHER);
 });
 
+test('game modes: chosen at creation, old worlds map from creative_mode', () => {
+  const data = tmp();
+  fs.mkdirSync(path.join(data, 'games', 'mineclonia'), { recursive: true });
+  fs.writeFileSync(path.join(data, 'games', 'mineclonia', 'game.conf'), 'title = Mineclonia\n');
+  const w = require('../src/worlds');
+  assert.throws(() => w.createWorld(data, { name: 'NoMode', gameid: 'mineclonia' }), /game mode/i);
+  assert.throws(() => w.createWorld(data, { name: 'Bad', gameid: 'mineclonia', mode: 'peaceful' }), /game mode/i);
+  for (const mode of ['creative', 'survival', 'hardcore']) {
+    const r = w.createWorld(data, { name: mode, gameid: 'mineclonia', mode });
+    const mt = WorldMT.read(r.path);
+    assert.strictEqual(mt.get('game_mode'), mode); assert.strictEqual(mt.get('creative_mode'), mode === 'creative' ? 'true' : 'false'); assert.strictEqual(mt.get('enable_damage'), 'true');
+  }
+  const old = path.join(data, 'worlds', 'old'); fs.mkdirSync(old, { recursive: true });
+  fs.writeFileSync(path.join(old, 'world.mt'), 'gameid = mineclonia\ncreative_mode = true\n');
+  const old2 = path.join(data, 'worlds', 'old2'); fs.mkdirSync(old2, { recursive: true });
+  fs.writeFileSync(path.join(old2, 'world.mt'), 'gameid = mineclonia\ncreative_mode = false\n');
+  const by = Object.fromEntries(w.listWorlds(data).map((x) => [x.name, x.mode]));
+  assert.deepStrictEqual(by, { creative: 'creative', survival: 'survival', hardcore: 'hardcore', old: 'creative', old2: 'survival' });
+});
+
+test('hardcore worlds marked for deletion are removed once Luanti has closed them', () => {
+  const data = tmp();
+  fs.mkdirSync(path.join(data, 'games', 'mineclonia'), { recursive: true });
+  fs.writeFileSync(path.join(data, 'games', 'mineclonia', 'game.conf'), 'title = Mineclonia\n');
+  const w = require('../src/worlds');
+  const mk = (name, mode) => { const r = w.createWorld(data, { name, gameid: 'mineclonia', mode }); fs.writeFileSync(path.join(r.path, w.DELETE_MARKER), ''); return r.path; };
+  const hc = mk('HC', 'hardcore'), busy = mk('Busy', 'hardcore'), sv = mk('SV', 'survival'), cr = mk('CR', 'creative');
+  const clean = w.createWorld(data, { name: 'Clean', gameid: 'mineclonia', mode: 'hardcore' });
+  assert.deepStrictEqual(w.purgeDeadWorlds(data, (p) => p === busy), ['HC']);
+  assert.ok(!fs.existsSync(hc)); assert.ok(fs.existsSync(busy) && fs.existsSync(sv) && fs.existsSync(cr) && fs.existsSync(clean.path)); // running, other modes and unmarked worlds stay
+  assert.deepStrictEqual(w.purgeDeadWorlds(data, () => false), ['Busy']); // closed now
+  assert.deepStrictEqual(w.purgeDeadWorlds(data, () => false), []);
+});
+
 test('starting a world copies its creative_mode and enable_damage into minetest.conf (the menu is skipped)', () => {
   const data = tmp();
   fs.mkdirSync(path.join(data, 'games', 'mineclonia'), { recursive: true });
   fs.writeFileSync(path.join(data, 'games', 'mineclonia', 'game.conf'), 'title = Mineclonia\n');
   const w = require('../src/worlds');
-  const r = w.createWorld(data, { name: 'Beta', gameid: 'mineclonia' });
+  const r = w.createWorld(data, { name: 'Beta', gameid: 'mineclonia', mode: 'survival' });
   fs.writeFileSync(path.join(data, 'minetest.conf'), 'enable_damage = false\ncreative_mode = true\nname = tester\n');
   w.applyWorldSettings(data, r.path);
   const conf = fs.readFileSync(path.join(data, 'minetest.conf'), 'utf8');
@@ -194,7 +228,7 @@ test('world features: manifest from the game, written at creation, locked ones n
   assert.ok(list.length >= 8);
   assert.ok(list.some((x) => x.id === 'nosleep' && x.type === 'free') && list.some((x) => x.id === 'dungeoneer' && x.type === 'locked'));
   assert.deepStrictEqual(f.manifest(data, 'mineclonia'), []); // a game without a manifest has no features
-  const r = w.createWorld(data, { name: 'Feat', gameid: 'destination', features: { nosleep: false, dungeoneer: false } });
+  const r = w.createWorld(data, { name: 'Feat', gameid: 'destination', mode: 'survival', features: { nosleep: false, dungeoneer: false } });
   const mt = WorldMT.read(r.path);
   assert.strictEqual(mt.get('mc_feature_nosleep'), 'false'); assert.strictEqual(mt.get('mc_feature_dungeoneer'), 'false'); assert.strictEqual(mt.get('mc_feature_effects'), 'true');
   // free: changeable; locked: refused, and nothing is written when it is refused
@@ -207,7 +241,7 @@ test('world features: manifest from the game, written at creation, locked ones n
   // the same value for a locked feature is not a change
   f.applyToWorld(list, again, { dungeoneer: false });
   // a world without lines (made before features existed) reads as defaults (on)
-  const old = w.createWorld(data, { name: 'Old', gameid: 'mineclonia' });
+  const old = w.createWorld(data, { name: 'Old', gameid: 'mineclonia', mode: 'survival' });
   assert.ok(f.worldFeatures(list, WorldMT.read(old.path)).every((x) => x.enabled));
 });
 
@@ -222,8 +256,8 @@ test('the shared music mod is switched on for worlds whose game has Wave Matrix 
   };
   mk('destination', true); mk('plain', false);
   const wm = path.join(data, 'mods', 'wm_music'); fs.mkdirSync(wm, { recursive: true });
-  const a = w.createWorld(data, { name: 'A', gameid: 'destination' });
-  const b = w.createWorld(data, { name: 'B', gameid: 'plain' });
+  const a = w.createWorld(data, { name: 'A', gameid: 'destination', mode: 'survival' });
+  const b = w.createWorld(data, { name: 'B', gameid: 'plain', mode: 'survival' });
   assert.strictEqual(w.enableMusicForWorld(data, a.path), false);           // no wm_music mod installed yet: nothing to do
   fs.writeFileSync(path.join(wm, 'mod.conf'), 'name = wm_music\n');
   assert.strictEqual(w.enableMusicForWorld(data, a.path), true);            // Destination has Wave Matrix: switched on

@@ -1,11 +1,11 @@
 WIKI.mod({
   id: "luanti_fixes", name: "Luanti Fixes", group: "Utility", icon: "F", hue: 120,
-  summary: "Fixes for upstream Mineclonia problems, the per-player Creative and Survival mode, and the world feature switches.",
+  summary: "Fixes for upstream Mineclonia problems, the Creative, Survival and Hardcore world modes, and the world feature switches.",
   page: {
     requires: "Mineclonia",
     install: "Server (part of the game)",
     modid: "luanti_fixes",
-    intro: "A small mod that fixes things in upstream Mineclonia and holds the rules every other mod relies on: the per-player game mode and the list of features a world can switch.",
+    intro: "A small mod that fixes things in upstream Mineclonia and holds the rules every other mod relies on: the world's game mode and the list of features a world can switch.",
     sections: [
       { id: "fixes", title: "Fixes", blocks: [
         { ul: [
@@ -15,12 +15,19 @@ WIKI.mod({
           "**Mending is inert**, so Unbreaking is how gear lasts (see Legendary)."
         ] }
       ] },
-      { id: "mode", title: "Creative and Survival", blocks: [
+      { id: "mode", title: "Game modes", blocks: [
         { ul: [
-          "Every player has their own mode, in any world. Creative is Mineclonia's creative rules plus the privileges fly, fast, noclip, teleport, bring, give, maphack, settime, weather_manager and debug. Survival removes them.",
+          "A world's mode (Creative, Survival or Hardcore) is chosen when it is created and never changes (`game_mode` in the world's world.mt). In Survival and Hardcore worlds nobody can switch to Creative: HQ, `/gamemode` and old saved player data are refused. A world without the setting counts as Creative if its creative_mode setting is on, otherwise as Survival.",
+          "In a Creative world every player has their own mode and can switch. Creative is Mineclonia's creative rules plus the privileges fly, fast, noclip, teleport, bring, give, maphack, settime, weather_manager and debug. Survival removes them.",
           "`/grant` and `/revoke` cannot change those ten privileges, so the mode always tells the truth.",
           "Gameplay commands such as `/xp`, `/effect` and `/kill` need Creative mode instead of the server privilege. Maintenance commands still need the server privilege.",
-          "In single player the launcher's Creative checkbox decides your mode every time you join. On a multiplayer server your stored mode is kept."
+          "In a Creative world in single player the world decides your mode every time you join. On a multiplayer server your stored mode is kept."
+        ] }
+      ] },
+      { id: "hardcore", title: "Hardcore", blocks: [
+        { ul: [
+          "Hardcore is Survival with permanent death. The death is saved at once in `hardcore_dead.json` in the world folder. The death screen has one way on: **Become a spectator**. You come back where you died. A spectator flies and passes through blocks, is invisible, takes no damage, cannot dig, place, hit, use, pick up items or gain experience, and mobs never target them. It lasts across restarts.",
+          "Single player only: the death screen also has **Delete world**, which asks to confirm. Confirming writes a marker file (`hardcore_delete`), closes the game and refuses any join. The launcher then deletes the world once Luanti has closed it, and checks at every start, so closing the launcher in between does not matter. The marker only counts in a Hardcore world."
         ] }
       ] },
       { id: "features", title: "World features", blocks: [

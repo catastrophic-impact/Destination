@@ -13,9 +13,9 @@ function listWorlds(dataDir) {
     .sort((a, b) => a.localeCompare(b))
     .map((n) => {
       const p = path.join(root, n);
-      let creative = false, gameid = '';
-      try { const mt = WorldMT.read(p); creative = mt.get('creative_mode') === 'true'; gameid = mt.get('gameid') || ''; } catch { /* unreadable */ }
-      return { name: n, path: p, creative, gameid };
+      let mode = 'survival', gameid = '';
+      try { const mt = WorldMT.read(p); mode = modeOf(mt); gameid = mt.get('gameid') || ''; } catch { /* unreadable */ }
+      return { name: n, path: p, mode, creative: mode === 'creative', gameid };
     });
 }
 
@@ -186,19 +186,27 @@ function currentGame(games, saved) {
   return (games.find((g) => g.id === 'destination') || games[0] || { id: '' }).id;
 }
 
+// A world's game mode is chosen when it is created and never changes. Worlds from before the modes existed: creative_mode true = Creative, else Survival.
+const MODES = ['creative', 'survival', 'hardcore'];
+function modeOf(mt) {
+  const m = mt.get('game_mode');
+  return MODES.includes(m) ? m : (mt.get('creative_mode') === 'true' ? 'creative' : 'survival');
+}
+
 const WORLD_NAME_RE = /^[^\\/:*?"<>|\x00-\x1f.][^\\/:*?"<>|\x00-\x1f]{0,63}$/;
 
-// opts: { name, gameid, creative, flat, mods: [names to switch on] }
+// opts: { name, gameid, mode (creative|survival|hardcore), flat, mods: [names to switch on] }
 function createWorld(dataDir, opts) {
   const name = (opts.name || '').trim();
   if (!WORLD_NAME_RE.test(name)) throw new Error('Pick a world name: up to 64 characters, no slashes or special characters, not starting with a dot.');
   if (!listGames(dataDir).some((g) => g.id === opts.gameid)) throw new Error('Unknown game: ' + opts.gameid);
   const dir = path.join(dataDir, 'worlds', name);
   if (exists(dir)) { let g = ""; try { g = WorldMT.read(dir).get("gameid"); } catch { /* no world.mt */ } throw new Error(`A world called "${name}" already exists${g ? ` (game: ${g})` : ""}.`); }
+  if (!MODES.includes(opts.mode)) throw new Error('Pick a game mode: Creative, Survival or Hardcore.');
   fs.mkdirSync(dir, { recursive: true });
   const lines = [
     `gameid = ${opts.gameid}`, 'backend = sqlite3', 'player_backend = sqlite3', 'auth_backend = sqlite3', 'mod_storage_backend = sqlite3',
-    `world_name = ${name}`, `creative_mode = ${opts.creative ? 'true' : 'false'}`, 'enable_damage = true', 'server_announce = false',
+    `world_name = ${name}`, `game_mode = ${opts.mode}`, `creative_mode = ${opts.mode === 'creative' ? 'true' : 'false'}`, 'enable_damage = true', 'server_announce = false',
   ];
   for (const m of opts.mods || []) lines.push(`load_mod_${m} = true`);
   lines.push(...require('./features').initialLines(require('./features').manifest(dataDir, opts.gameid), opts.features));
@@ -208,6 +216,19 @@ function createWorld(dataDir, opts) {
   if (opts.flat) fs.writeFileSync(path.join(dir, 'map_meta.txt'),
     `mg_name = flat\nseed = ${require('crypto').randomInt(1, 2 ** 48)}\nwater_level = 1\nmgflat_spflags = nolakes,nohills\nmgflat_ground_level = 8\nmgflat_lake_threshold = 0\nmgflat_lake_steepness = 48\nmgflat_hill_threshold = 0.45\nmgflat_hill_steepness = 64\n[end_of_params]\n`);
   return { name, path: dir };
+}
+
+// Hardcore worlds that asked to be deleted (the game writes <world>/hardcore_delete when the player picks "Delete world" after dying):
+// removed once Luanti is no longer running them. The marker counts only in a world whose mode is Hardcore, and only for a folder that is a
+// world directly inside <dataDir>/worlds; a stray file of that name in any other world does nothing. Returns the names removed.
+const DELETE_MARKER = 'hardcore_delete';
+function purgeDeadWorlds(dataDir, isRunning) {
+  const removed = [];
+  for (const w of listWorlds(dataDir)) {
+    if (!exists(path.join(w.path, DELETE_MARKER)) || w.mode !== 'hardcore' || isRunning(w.path)) continue;
+    try { deleteWorld(dataDir, w.path); removed.push(w.name); } catch { /* try again at the next look */ }
+  }
+  return removed;
 }
 
 // Deletes a world for good. Only a folder directly inside <dataDir>/worlds that holds a world.mt is ever removed.
@@ -244,4 +265,4 @@ function enableMusicForWorld(dataDir, worldPath) {
 }
 
 module.exports = {
-  enableMusicForWorld, applyWorldSettings, listWorlds, WorldMT, listMods, isMod, exists, parseModConf, listModsInfo, gameModNames, resolveEnable, dependentsOf, listGames, currentGame, createWorld, deleteWorld };
+  MODES, modeOf, purgeDeadWorlds, DELETE_MARKER, enableMusicForWorld, applyWorldSettings, listWorlds, WorldMT, listMods, isMod, exists, parseModConf, listModsInfo, gameModNames, resolveEnable, dependentsOf, listGames, currentGame, createWorld, deleteWorld };

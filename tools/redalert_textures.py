@@ -160,3 +160,11 @@ rect(i, 3, 0, 12, 8, GREEN); rect(i, 4, 0, 11, 8, BLACK); axe(i, 4, 0)
 rect(i, 1, 8, 14, 9, BRIGHT); rect(i, 2, 10, 13, 12, RED); rect(i, 2, 13, 13, 13, DARK); rect(i, 7, 10, 8, 11, (60, 230, 80, A))
 rect(i, 3, 14, 4, 15, BLACK); rect(i, 11, 14, 12, 15, BLACK)
 save('redalert_cart_forester_item', i)
+
+# item icon of the Chest Cart: red cart carrying a chest
+CHEST = (160, 110, 50, A); CHEST_D = (110, 70, 30, A); LATCH = (210, 210, 220, A)
+i = img(CLEAR)
+rect(i, 3, 1, 12, 8, CHEST_D); rect(i, 4, 2, 11, 8, CHEST); rect(i, 3, 4, 12, 4, CHEST_D); rect(i, 7, 4, 8, 6, LATCH)
+rect(i, 1, 8, 14, 9, BRIGHT); rect(i, 2, 10, 13, 12, RED); rect(i, 2, 13, 13, 13, DARK); rect(i, 7, 10, 8, 11, (60, 230, 80, A))
+rect(i, 3, 14, 4, 15, BLACK); rect(i, 11, 14, 12, 15, BLACK)
+save('redalert_cart_chest_item', i)

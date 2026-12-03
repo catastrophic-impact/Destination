@@ -12,15 +12,18 @@ WIKI.page({
     ] },
     { id: "world", title: "Your first world", blocks: [
       { ul: [
-        "**New world** asks for a name and a type: Default or Flat. The world starts in the game you picked in the box at the top right.",
+        "**New world** asks for a name, a game mode and a type: Default or Flat. The world starts in the game you picked in the box at the top right.",
         "The **features list** in the dialog switches whole mods on and off for that world. **Free** features can be changed later in the Play tab's World settings, while the game is not running. **Locked** features are chosen when the world is created and are fixed afterwards. Everything else is always on. The mod pages say which kind each one is.",
         "**Red Alert** is on by default and Locked: redstone wire signals then need a charged battery. Switch it off when you create the world if you want plain redstone.",
-        "The **Creative mode** checkbox next to Play is chosen at every start. On a multiplayer server your stored mode is kept, and the setting only decides the mode of new players."
+        "The **game mode** (Survival, Creative or Hardcore) is chosen when the world is created and can never be changed. The Play tab shows each world's mode next to its name."
       ] }
     ] },
-    { id: "mode", title: "Creative and Survival", blocks: [
+    { id: "mode", title: "Game modes", blocks: [
       { ul: [
-        "Every player has their own mode, switched with the **Game mode** button in HQ or with `/gamemode`. It works in any world.",
+        "**Survival:** normal survival. Creative is never available in this world (HQ, `/gamemode` and old saved settings are all refused).",
+        "**Creative:** every player can switch between Creative and Survival in the game, with the **Game mode** button in HQ or with `/gamemode`.",
+        "**Hardcore:** Survival with permanent death. When you die you become a spectator for good: you fly through everything, nobody sees you, you take no damage and mobs ignore you, but you cannot touch or pick up anything. Playing alone, the death screen also offers **Delete world**: after a confirmation the launcher deletes the world as soon as Luanti has closed it (even if the launcher was closed meanwhile), and nobody can join it before that. With friends there is no delete button; the owner can delete the world in the launcher.",
+        "Worlds from before the modes existed count as Creative if they were started with Creative, otherwise as Survival.",
         "**Creative** is Mineclonia's creative rules plus the privileges fly, fast, noclip, teleport, bring, give, maphack, settime, weather_manager and debug. **Survival** takes them away.",
         "Gameplay commands such as `/xp`, `/effect` and `/kill` need Creative mode. Maintenance commands (`/shutdown`, `/set`) still need the server privilege.",
         "The world owner can hand out or take back moderator rights with `/op <name>` and `/deop <name>`."

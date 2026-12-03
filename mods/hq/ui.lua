@@ -56,7 +56,7 @@ local function formspec(player)
 	local y = 0.9                     -- same top line as the right column's header
 	local gm = rawget(_G, "mcl_gamemode") and mcl_gamemode.get_gamemode(player) or "survival"
 	-- (the engine's dropdown cannot be themed: one button that switches the mode, like the toggles elsewhere)
-	t[#t + 1] = string.format("button[%.2f,%.2f;%.2f,%.2f;hq_mode;%s]", LX, y - 0.3, LW, H, esc(S("Game mode") .. ": " .. (gm == "creative" and S("Creative") or S("Survival"))))
+	t[#t + 1] = string.format("button[%.2f,%.2f;%.2f,%.2f;hq_mode;%s]", LX, y - 0.3, LW, H, esc(S("Game mode") .. ": " .. (gm == "creative" and S("Creative") or S("Survival")) .. ((rawget(_G, "luanti_fixes") and luanti_fixes.gamemode and luanti_fixes.gamemode.locked()) and (" (" .. S("fixed") .. ")") or "")))
 	y = y + H + 0.2
 	local rows = quick_rows(player)
 	if #rows > 0 then

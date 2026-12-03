@@ -59,6 +59,7 @@ end
 
 dofile(core.get_modpath("luanti_fixes") .. "/features.lua") -- first: other mods ask it whether they are switched on
 dofile(core.get_modpath("luanti_fixes") .. "/gamemode.lua")
+dofile(core.get_modpath("luanti_fixes") .. "/hardcore.lua")
 dofile(core.get_modpath("luanti_fixes") .. "/op.lua")
 dofile(core.get_modpath("luanti_fixes") .. "/creative_swap.lua")
 

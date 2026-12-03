@@ -139,9 +139,9 @@ cmd_status() { ps -eo pid,etime,args | grep -E "[p]ort $PORT" | cut -c1-140; }
 cmd_log() { f="${1:-server1}"; tail -n "${2:-60}" "$TMP/$f.log"; }
 cmd_test() {
   T="$1"; shift
-  keep=0; client=1; restart=1; to=240; verbose=0; only=; conf=
+  keep=0; client=1; restart=1; to=240; verbose=0; only=; conf=; mtline=
   while [ $# -gt 0 ]; do case "$1" in
-    --keep) keep=1;; -v|--verbose) verbose=1;; --no-client) client=0;; --no-restart) restart=0;; --timeout) to="$2"; shift;; --only) only="$2"; shift;; --conf) conf="$2"; shift;; esac; shift; done
+    --keep) keep=1;; -v|--verbose) verbose=1;; --no-client) client=0;; --no-restart) restart=0;; --timeout) to="$2"; shift;; --only) only="$2"; shift;; --conf) conf="$2"; shift;; --mt) mtline="$2"; shift;; esac; shift; done
   [ -d "$ROOT/tests/$T" ] || { echo "no such test mod: tests/$T"; exit 2; }
   TEST_TO_RUN="$T"
   cmd_stop; cmd_sync >/dev/null
@@ -150,6 +150,7 @@ cmd_test() {
   [ $keep = 1 ] || cmd_newworld
   [ $keep = 1 ] && sync_tests "$T"
   echo "load_mod_$T = true" >> "$WORLD/world.mt"
+  if [ -n "$mtline" ]; then printf "$mtline\n" >> "$WORLD/world.mt"; fi   # extra world.mt line(s) for this run, e.g. --mt "game_mode = survival"
   if [ -n "$only" ]; then echo "$only" > "$WORLD/test_only.txt"; fi
   rm -f "$TMP"/server1.log "$TMP"/server2.log "$TMP"/client.log
   $LUANTI --server --gameid $GAME --world "$WORLD" --config $CFG --port $PORT > "$TMP/server1.log" 2>&1 &
@@ -174,12 +175,13 @@ cmd_test() {
 }
 # lt single <testmod> [--conf "k = v"] : like the launcher starts a world (--go --world, real singleplayer, no separate server); fresh world, waits for SCENARIO_DONE, prints the test's lines.
 cmd_single() {
-  T="$1"; shift; conf=; keep=0
-  while [ $# -gt 0 ]; do case "$1" in --conf) conf="$2"; shift;; --keep) keep=1;; esac; shift; done
+  T="$1"; shift; conf=; keep=0; mtline=
+  while [ $# -gt 0 ]; do case "$1" in --conf) conf="$2"; shift;; --mt) mtline="$2"; shift;; --keep) keep=1;; esac; shift; done
   [ -d "$ROOT/tests/$T" ] || { echo "no such test mod: tests/$T"; exit 2; }
   TEST_TO_RUN="$T"; cmd_stop; cmd_sync >/dev/null
   if [ $keep = 1 ]; then sync_tests "$T"; else cmd_newworld; fi   # --keep: same world as the last run (persistence checks)
   grep -q "^load_mod_$T = true" "$WORLD/world.mt" || echo "load_mod_$T = true" >> "$WORLD/world.mt"
+  if [ -n "$mtline" ]; then printf "$mtline\n" >> "$WORLD/world.mt"; fi   # extra world.mt line(s), e.g. --mt "game_mode = hardcore"
   CFG="$DATA/dev.conf"; if [ -n "$conf" ]; then CFG="$DATA/test.conf"; cp "$DATA/dev.conf" "$CFG"; printf "\n$conf\n" >> "$CFG"; fi
   rm -f "$TMP"/single.log
   $LUANTI --go --world "$WORLD" --gameid $GAME --config $CFG > "$TMP/single.log" 2>&1 &

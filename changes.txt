@@ -37,3 +37,9 @@ CHANGES
 - 2026-12-03: Red Alert: Forester Cart (first red cart): battery, motor, 27 slots, charged at powered Station Rails, works with Power Hoppers and ordinary hoppers. Tree chopping comes next.
 - 2026-12-03: Red Alert: the Forester Cart chops natural trees beside the track, stores the wood, replants and drives on.
 - 2026-12-03: Red Alert: the Forester Cart also stores sticks and picks up items lying beside the track.
+- 2026-12-03: Red Alert: Chest Cart (battery, motor, 27 slots) that sweeps up items beside the track like the Forester.
+- 2026-12-03: Game modes: a world is made as Creative, Survival or Hardcore and the mode never changes. Survival and Hardcore worlds cannot switch to Creative (HQ, /gamemode); Creative worlds still switch in game. The Play tab shows each world's mode. (Hardcore death rules come next.)
+- 2026-12-03: Hardcore worlds: when you die you become a spectator for good (flies, invisible, no damage, mobs ignore you, nothing picked up); your death is saved at once.
+- 2026-12-03: Hardcore, solo: the death screen offers Delete world (asks to confirm); the launcher deletes the world after Luanti closes, also at its next start.
+- 2026-12-03: Launcher: the Play row no longer wraps; a long world name is cut with an ellipsis on the Play button.
+- 2026-12-03: Engine: Luanti updated to 5.18.1; the recent chat is now in the bottom left corner at 40% of the window width (settings chat_bottom_left, chat_width_percent, chat_bottom_margin).
