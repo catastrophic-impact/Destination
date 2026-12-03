@@ -62,18 +62,6 @@ dofile(core.get_modpath("luanti_fixes") .. "/gamemode.lua")
 dofile(core.get_modpath("luanti_fixes") .. "/op.lua")
 dofile(core.get_modpath("luanti_fixes") .. "/creative_swap.lua")
 
--- Creative catalog search with no result: Mineclonia's scrolling catalog builds "list[detached:creative_<name>;main;0,0;9,0;]" (height = ceil(0 / 9) = 0),
--- which the client rejects with "Invalid list element" (red error at the top of the screen). Wrap: a zero-height list becomes one row high.
-if core.get_modpath("mcl_player") and mcl_player.set_inventory_formspec then
-	local orig = mcl_player.set_inventory_formspec
-	mcl_player.set_inventory_formspec = function(player, formspec, priority)
-		if type(formspec) == "string" then
-			formspec = formspec:gsub("(list%[detached:creative_[^;]*;main;0,0;9,)0(;%])", "%11%2")
-		end
-		return orig(player, formspec, priority)
-	end
-end
-
 -- Mending is removed from the game (design decision: no XP repair; repair is anvil/grindstone only).
 -- The registration cannot be deleted (mcl_shields, loaded later, indexes mcl_enchanting.enchantments.mending), so it is made inert instead:
 -- no item type supports it (secondary = {}), it is out of the creative catalog, never tradable, and mcl_enchanting.enchant() ignores it

@@ -1,5 +1,8 @@
--- Red Alert Power Hopper: a hopper that works on a powered network. Its big end (the front, facing the player who placed it) and the block above it
--- are pulled from; it pushes out of its back (the direction the player looked). 5 slots. Hoppers' own item moves are reused (mcl_util.move_item_container).
+-- Red Alert Power Hopper: a hopper that works on a powered network. Shaped and placed like a stock hopper: it takes in through the top only
+-- and puts out through its tube, which points down (placed on a block or ceiling) or sideways (placed against a block's side).
+-- The Horizontal Power Hopper is a straight funnel: mouth on one end, tube on the other, takes in at the mouth. The screwdriver turns it
+-- any way, also mouth down (lifting items). Stock hoppers are left alone.
+-- 5 slots. Hoppers' own item moves are reused (mcl_util.move_item_container).
 local S = core.get_translator("redalert")
 local F = core.formspec_escape
 local C = core.colorize
@@ -46,15 +49,15 @@ local function push(pos, to_pos)
 	return ok
 end
 
--- Chest and hopper minecarts: same inventory path as Mineclonia's hopper (mcl_entity_invs). Pull from a cart above or in front,
--- push into a cart behind or below. One item per call.
+-- Chest and hopper minecarts: same inventory path as Mineclonia's hopper (mcl_entity_invs). Pull from a cart at the mouth,
+-- push into a cart where the tube points. One item per call.
 local function cart_cell(obj)
 	local p = obj:get_pos()
 	return vector.new(math.floor(p.x + 0.5), math.floor(p.y), math.floor(p.z + 0.5))
 end
-local function cart_move(pos, dir, dry)
-	local pull_cells = { vector.offset(pos, 0, 1, 0), vector.subtract(pos, dir) }
-	local push_cells = { vector.add(pos, dir), vector.offset(pos, 0, -1, 0) }
+local function cart_move(pos, mouth, dir, dry)
+	local pull_cells = { mouth }
+	local push_cells = { vector.add(pos, dir) }
 	for obj in core.objects_inside_radius(pos, 3) do
 		local e = obj:get_luaentity()
 		if e and (e.name == "mcl_minecarts:chest_minecart" or e.name == "mcl_minecarts:hopper_minecart") and (e._inv_size or 0) > 0 then
@@ -112,43 +115,85 @@ local function can_push(to_pos, hinv)
 	end
 	return false
 end
+-- where the tube points, and the cell the mouth takes from (above, except for the horizontal one: opposite the tube)
+local function ends(pos)
+	local node = core.get_node(pos)
+	if node.name:find("^redalert:power_hopper_flat") then
+		local dir = core.facedir_to_dir(node.param2)
+		return dir, vector.subtract(pos, dir)
+	end
+	local dir = node.name:find("^redalert:power_hopper_side") and core.facedir_to_dir(node.param2) or vector.new(0, -1, 0)
+	return dir, vector.offset(pos, 0, 1, 0)
+end
 local function has_work(pos)
-	local dir = core.facedir_to_dir(core.get_node(pos).param2)
+	local dir, mouth = ends(pos)
 	local hinv = core.get_meta(pos):get_inventory()
-	return can_push(vector.add(pos, dir), hinv) or can_pull(vector.subtract(pos, dir), hinv) or can_pull(vector.offset(pos, 0, 1, 0), hinv) or cart_move(pos, dir, true)
+	return can_push(vector.add(pos, dir), hinv) or can_pull(mouth, hinv) or cart_move(pos, mouth, dir, true)
 end
 
 local function on_timer(pos)
 	local h = core.hash_node_position(pos)
 	if has_work(pos) and redalert.request(pos) then
-		local dir = core.facedir_to_dir(core.get_node(pos).param2)
+		local dir, mouth = ends(pos)
 		local did = push(pos, vector.add(pos, dir))
-		did = pull(vector.subtract(pos, dir), pos) or did
-		did = pull(vector.offset(pos, 0, 1, 0), pos) or did
-		did = cart_move(pos, dir) or did
+		did = pull(mouth, pos) or did
+		did = cart_move(pos, mouth, dir) or did
 		if did then last[h] = core.get_gametime(); lastmove[h] = core.get_us_time() end
 	end
 	if last[h] and core.get_gametime() - last[h] >= DONE_AFTER then
 		last[h] = nil
 		local node = core.get_node(pos)
-		mcl_redstone.swap_node(pos, { name = "redalert:power_hopper_on", param2 = node.param2 })
+		local off = node.name:gsub("_on$", "")
+		mcl_redstone.swap_node(pos, { name = off .. "_on", param2 = node.param2 })
 		core.after(PULSE, function()
 			local n = core.get_node(pos)
-			if n.name == "redalert:power_hopper_on" then mcl_redstone.swap_node(pos, { name = "redalert:power_hopper", param2 = n.param2 }) end
+			if n.name == off .. "_on" then mcl_redstone.swap_node(pos, { name = off, param2 = n.param2 }) end
 		end)
 	end
 	core.get_node_timer(pos):start(INTERVAL)
 	return false
 end
 
+-- the shapes of the stock hoppers; the sideways tube points to +Z (facedir 0)
+local function shape(tube)
+	return {
+		{ -0.5, 0.0, 0.4, 0.5, 0.5, 0.5 }, { 0.4, 0.0, -0.5, 0.5, 0.5, 0.5 }, { -0.5, 0.0, -0.5, -0.4, 0.5, 0.5 }, { -0.5, 0.0, -0.5, 0.5, 0.5, -0.4 }, -- funnel walls
+		{ -0.5, 0.0, -0.5, 0.5, 0.1, 0.5 }, { -0.3, -0.3, -0.3, 0.3, 0.0, 0.3 }, tube,
+	}
+end
+local down, side = shape({ -0.1, -0.5, -0.1, 0.1, -0.3, 0.1 }), shape({ -0.1, -0.3, -0.1, 0.1, -0.1, 0.5 })
+local function selection(boxes) return { type = "fixed", fixed = { { -0.5, 0.0, -0.5, 0.5, 0.5, 0.5 }, boxes[6], boxes[7] } } end
+-- the down shape tipped over: mouth towards -Z, tube towards +Z
+local function tip(b) return { b[1], b[3], -b[5], b[4], b[6], -b[2] } end
+local flat = {}
+for i, b in ipairs(down) do flat[i] = tip(b) end
+
 local def = {
 	description = S("Power Hopper"),
-	_tt_help = S("A hopper for a powered network: pulls from its front and from above, pushes out of its back"),
-	_doc_items_longdesc = S("Works like a hopper, but only on a powered network (1 power per second while it moves items). It pulls from the container in front of it (the big end faces you when you place it) and from the container above it, and pushes into the container behind it. Rotate it with a screwdriver."),
+	_tt_help = S("A hopper for a powered network: takes in from the top, puts out through its tube"),
+	_doc_items_longdesc = S("Works like a hopper, but only on a powered network (1 power per second while it moves items). It takes in from the container or minecart above it and puts out where its tube points: down when placed on a block, sideways when placed against the side of a block."),
 	inventory_image = "redalert_powerhopper_item.png",
 	wield_image = "redalert_powerhopper_item.png",
-	tiles = { "redalert_powerhopper_top.png", "redalert_powerhopper_side.png", "redalert_powerhopper_side.png", "redalert_powerhopper_side.png", "redalert_powerhopper_back.png", "redalert_powerhopper_front.png" },
-	paramtype2 = "facedir",
+	tiles = { "redalert_powerhopper_top.png", "redalert_powerhopper_side.png" },
+	drawtype = "nodebox",
+	node_box = { type = "fixed", fixed = down },
+	selection_box = selection(down),
+	paramtype = "light",
+	-- placed like a stock hopper: against a side face the tube points into that block
+	on_place = function(itemstack, placer, pointed_thing)
+		if pointed_thing.type ~= "node" then return itemstack end
+		local rc = mcl_util.call_on_rightclick(itemstack, placer, pointed_thing)
+		if rc then return rc end
+		local face = vector.subtract(pointed_thing.above, pointed_thing.under)
+		local fake, param2 = ItemStack(itemstack), nil
+		if face.y == 0 then
+			fake:set_name("redalert:power_hopper_side")
+			param2 = core.dir_to_facedir(vector.multiply(face, -1))
+		end
+		local left = core.item_place_node(fake, placer, pointed_thing, param2)
+		left:set_name("redalert:power_hopper")
+		return left
+	end,
 	groups = { pickaxey = 1, container = 2, unmovable_by_piston = 1 },
 	is_ground_content = false,
 	sounds = mcl_sounds.node_sound_metal_defaults(),
@@ -182,18 +227,48 @@ local def = {
 		return stack:get_count()
 	end,
 }
-core.register_node("redalert:power_hopper", def)
--- the "done" pulse: 1 s of full power on every side (drives a golden rail so a loaded/emptied cart rolls on)
-core.register_node("redalert:power_hopper_on", table.merge(def, {
+local sideways = table.merge(def, {
+	node_box = { type = "fixed", fixed = side }, selection_box = selection(side), paramtype2 = "facedir",
 	groups = table.merge(def.groups, { not_in_creative_inventory = 1 }),
-	drop = "redalert:power_hopper",
-	_mcl_redstone = { connects_to = function() return true end, get_power = function() return 15, false end },
-}))
+	on_rotate = rawget(_G, "screwdriver") and screwdriver.rotate_simple,
+	_doc_items_create_entry = false,
+})
+local horizontal = table.merge(def, {
+	description = S("Horizontal Power Hopper"),
+	_tt_help = S("Takes in at its mouth, puts out through the tube on the other end. Turn it with a screwdriver"),
+	_doc_items_longdesc = S("A Power Hopper lying on its side: it takes in from the container or minecart at its mouth and puts out into whatever the tube on the other end points at. Placed against a block's side, the tube points into that block. A screwdriver turns it any way, also with the mouth down, which lifts items."),
+	inventory_image = "redalert_powerhopper_item.png^[transformR90",
+	wield_image = "redalert_powerhopper_item.png^[transformR90",
+	-- top, bottom, right, left, back, front (the mouth)
+	tiles = { "redalert_powerhopper_side.png", "redalert_powerhopper_side.png", "redalert_powerhopper_side.png", "redalert_powerhopper_side.png", "redalert_powerhopper_side.png", "redalert_powerhopper_top.png" },
+	node_box = { type = "fixed", fixed = flat },
+	selection_box = { type = "fixed", fixed = { tip({ -0.5, 0.0, -0.5, 0.5, 0.5, 0.5 }), flat[6], flat[7] } },
+	paramtype2 = "facedir",
+	drop = "redalert:power_hopper_flat",
+	on_place = function(itemstack, placer, pointed_thing)
+		if pointed_thing.type ~= "node" then return itemstack end
+		local rc = mcl_util.call_on_rightclick(itemstack, placer, pointed_thing)
+		if rc then return rc end
+		local face = vector.subtract(pointed_thing.above, pointed_thing.under)
+		local look = placer and placer:get_look_dir() or vector.new(0, 0, 1)
+		local tube = face.y == 0 and vector.multiply(face, -1) or vector.new(look.x, 0, look.z)
+		return core.item_place_node(itemstack, placer, pointed_thing, core.dir_to_facedir(tube))
+	end,
+})
+for name, d in pairs({ ["redalert:power_hopper"] = def, ["redalert:power_hopper_side"] = sideways, ["redalert:power_hopper_flat"] = horizontal }) do
+	core.register_node(name, d)
+	-- the "done" pulse: 1 s of full power on every side (drives a golden rail so a loaded/emptied cart rolls on)
+	core.register_node(name .. "_on", table.merge(d, {
+		groups = table.merge(d.groups, { not_in_creative_inventory = 1 }),
+		_doc_items_create_entry = false,
+		_mcl_redstone = { connects_to = function() return true end, get_power = function() return 15, false end },
+	}))
+end
 
 core.register_lbm({
 	label = "Restart Power Hopper timers",
 	name = "redalert:power_hopper_timers",
-	nodenames = { "redalert:power_hopper", "redalert:power_hopper_on" },
+	nodenames = { "redalert:power_hopper", "redalert:power_hopper_on", "redalert:power_hopper_side", "redalert:power_hopper_side_on", "redalert:power_hopper_flat", "redalert:power_hopper_flat_on" },
 	run_at_every_load = true,
 	action = function(pos) core.get_node_timer(pos):start(INTERVAL) end,
 })
@@ -203,3 +278,6 @@ core.register_craft({
 	output = "redalert:power_hopper",
 	recipe = { "mcl_hoppers:hopper", "mcl_redstone:redstone", "mcl_core:iron_ingot" },
 })
+-- the two Power Hoppers turn into each other
+core.register_craft({ type = "shapeless", output = "redalert:power_hopper_flat", recipe = { "redalert:power_hopper" } })
+core.register_craft({ type = "shapeless", output = "redalert:power_hopper", recipe = { "redalert:power_hopper_flat" } })

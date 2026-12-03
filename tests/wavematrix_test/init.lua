@@ -74,7 +74,7 @@ core.register_on_joinplayer(function(player)
 			wait(function() return wm.state(n).handle ~= nil end, 20, function()
 				wm.state(n).length = 1
 				wait(function() return wm.state(n).handle == nil and wm.state(n).wait_until ~= nil end, 10, function(ok3)
-					local w = ok3 and (wm.state(n).wait_until - core.get_us_time() / 1e6) or 0
+					local w = ok3 and (wm.state(n).wait_until - wm.now()) or 0
 					check("natural: pause of 3-8 minutes after a song", ok3 and w > 170 and w < 485, tostring(w))
 					c.continuous = true
 					wm.play(n, "b:track3.ogg")

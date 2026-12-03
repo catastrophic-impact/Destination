@@ -95,12 +95,8 @@ def load(n):
 inside, top_, outside = load('mcl_hoppers_hopper_inside'), load('mcl_hoppers_hopper_top'), load('mcl_hoppers_hopper_outside')
 funnel = [[red(top_[y][x] if top_[y][x][3] else inside[y][x]) for x in range(16)] for y in range(16)]
 side = [[red(outside[y][x]) for x in range(16)] for y in range(16)]
-back = [row[:] for row in side]
-rect(back, 4, 4, 11, 11, (30, 6, 8, A)); rect(back, 5, 5, 10, 10, (12, 2, 3, A))
 pnglib.write(os.path.join(OUT, 'redalert_powerhopper_top.png'), 16, 16, funnel)
-pnglib.write(os.path.join(OUT, 'redalert_powerhopper_front.png'), 16, 16, funnel)
 pnglib.write(os.path.join(OUT, 'redalert_powerhopper_side.png'), 16, 16, side)
-pnglib.write(os.path.join(OUT, 'redalert_powerhopper_back.png'), 16, 16, back)
 item = load('mcl_hoppers_item')
 pnglib.write(os.path.join(OUT, 'redalert_powerhopper_item.png'), 16, 16, [[red(item[y][x]) for x in range(16)] for y in range(16)])
 # power wire: greyscale shapes (coloured by the palette: index 0 = dead dim orange, 1 = alive bright orange, 2 = alive highlight)

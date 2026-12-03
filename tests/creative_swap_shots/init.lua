@@ -26,3 +26,20 @@ core.register_on_joinplayer(function(player)
 		log("SHOT_READY open")
 	end)
 end)
+
+-- probe: every allow/action step of a click, and every field the screen sends
+core.register_on_mods_loaded(function()
+	core.register_allow_player_inventory_action(function(_, action, _, i) log(("player allow %s %s %s %s"):format(action, i.listname or i.from_list, tostring(i.index or i.from_index), i.stack and i.stack:to_string() or "")) end)
+end)
+core.register_on_player_receive_fields(function(_, formname, f) log("fields '" .. formname .. "' " .. core.serialize(f)) end)
+core.register_on_joinplayer(function(player)
+	core.after(13, function() log("formspec bytes " .. #player:get_inventory_formspec() .. " catalog size " .. core.get_inventory({ type = "detached", name = "creative_tester" }):get_size("main")) end)
+end)
+-- the mouse tool cannot type: clicking the combat tab runs a search for "copper ing" (one result)
+core.register_on_player_receive_fields(function(player, formname, f)
+	if formname ~= "" or not f.combat then return end
+	core.after(0.5, function()
+		for _, fn in ipairs(core.registered_on_player_receive_fields) do fn(player, "", { search = "copper ing", key_enter = "true", key_enter_field = "search" }) end
+		log("searched, catalog size " .. core.get_inventory({ type = "detached", name = "creative_tester" }):get_size("main"))
+	end)
+end)

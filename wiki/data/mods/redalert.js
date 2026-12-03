@@ -30,7 +30,7 @@ WIKI.mod({
           ["Power Wire", "Carries power; climbs one step like redstone; orange = enough power, yellow = short, dim = no power", "Copper ingot + redstone dust (shapeless) = 6"],
           ["Redstone Battery", "Optional storage: 500 power, lights up while charging. Keeps its charge when you pick it up and carry it", "Iron ingots in the corners, redstone dust on the edges, a redstone lamp in the middle"],
           ["Redstone Generator", "Burns coal or wood: up to 5 power per second, and only as fast as something needs it or a battery has room", "Iron ingots around a furnace, redstone dust below it"],
-          ["Solar Generator", "1 power per second in daylight; what is not used charges batteries or is lost", "Glass row, redstone dust row, iron ingot row"],
+          ["Solar Generator", "1 power per second in daylight (nothing while rain or snow falls on it); what is not used charges batteries or is lost", "Glass row, redstone dust row, iron ingot row"],
           ["Lever or button", "A hand crank: turning a lever on or pushing a button gives the network it touches +1 power. A lever that is on (or a button being held) in a power line closes it: a gate", "Mineclonia's own"]
         ] } },
         { p: "Looking at a power part shows the whole network in the Identifiable panel: generation, demand, stored power and whether it is short. Without Identifiable the batteries, generators and machines show it as pointing text. Power works only in loaded areas." }
@@ -48,12 +48,13 @@ WIKI.mod({
         { ul: [
           "**Redstone Grinder:** iron, gold or copper ore (also deepslate and raw ore) becomes 2 dust in 4 seconds. Dust smelts to an ingot in a furnace.",
           "**Redstone Furnace:** smelts anything a furnace smelts, in half the time.",
-          "**Power Hopper:** a hopper for a network. The big end pulls (and the block above it); the back pushes. It also loads and unloads chest and hopper minecarts above, below, in front and behind it. Rotate it with a screwdriver. It sends a short redstone pulse 2 seconds after its last move, which can drive a golden rail. Stock hoppers cost nothing unless a redstone signal switches them."
+          "**Power Hopper:** a hopper for a network, shaped and placed like a normal one. It takes in through the top (a container or minecart above it) and puts out through its tube: down when placed on a block, sideways when placed against a block's side. The **Horizontal Power Hopper** lies on its side: it takes in at its mouth (a container or minecart there) and puts out through the tube on the other end, so a cart can be unloaded on the same level. A screwdriver turns it any way, also mouth down to lift items. Rotate it with a screwdriver. It sends a short redstone pulse 2 seconds after its last move, which can drive a golden rail. Stock hoppers cost nothing unless a redstone signal switches them."
         ] },
         { table: { head: ["Machine", "Recipe (rows from top to bottom)"], rows: [
           ["Redstone Grinder", "Iron ingot, flint, iron ingot / iron ingot, redstone dust, iron ingot / three cobblestone"],
           ["Redstone Furnace", "Three iron ingots / iron ingot, furnace, iron ingot / three redstone dust"],
-          ["Power Hopper", "Hopper + redstone dust + iron ingot (shapeless)"]
+          ["Power Hopper", "Hopper + redstone dust + iron ingot (shapeless)"],
+          ["Horizontal Power Hopper", "A Power Hopper in the crafting grid (and back)"]
         ] } },
         { p: "Hoppers can feed and empty the grinder and the furnace, and feed fuel to the generator, so a whole chest-to-chest line runs by itself." }
       ] },
@@ -61,7 +62,7 @@ WIKI.mod({
         { ul: [
           "**Golden rails need power** (a lever or button right beside one is free). Without power they stay off.",
           "**Wood Rail:** cheap (6 sticks + 1 planks makes 8), slower than a normal rail, and joins normal rails.",
-          "**Station Rail:** a powered stop. A cart rolling onto it stops in the middle, waits at least 3 seconds and until every Power Hopper touching the rail has finished, then is pushed on the way it came. Touch it to a power wire, a battery or a Power Hopper. Without power it is an ordinary rail; a cart it is already holding waits until power returns. Craft an iron rail + power wire + redstone dust. Costs 1 power per second while it holds a cart."
+          "**Station Rail:** a powered stop. A cart rolling onto it stops in the middle, waits at least 3 seconds and until every Power Hopper touching the rail has finished, then is pushed on the way it came (a cart set down on it is pushed away from a block, lever, button or power part at one end of the rail; with neither it stays). Touch it to a power wire, a battery or a Power Hopper. Without power it is an ordinary rail; a cart it is already holding waits until power returns. Craft an iron rail + power wire + redstone dust. Costs 1 power per second while it holds a cart."
         ] },
         { shots: [ { img: "img/shots/redalert/station.jpg", cap: "A Station Rail with a Power Hopper on top, between normal rails" } ] },
         { note: "Carts do not move by themselves: a player or a golden rail starts them." }

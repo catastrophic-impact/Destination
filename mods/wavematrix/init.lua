@@ -5,7 +5,12 @@ wavematrix = {}
 local S = core.get_translator("wavematrix")
 local modpath = core.get_modpath("wavematrix")
 local KEY = "wavematrix:cfg"
-local now = function() return core.get_us_time() / 1e6 end
+-- Song and pause times run on game time (the sum of server steps), not the wall clock: the singleplayer pause menu stops both the
+-- sound and the server, so a wall clock would count the pause as played and end the song early.
+local clock = 0
+local function now() return clock end
+wavematrix.now = now
+core.register_globalstep(function(dtime) clock = clock + dtime end) -- registered before the playback step below
 
 dofile(modpath .. "/ogg.lua")
 dofile(modpath .. "/library.lua")

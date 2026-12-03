@@ -81,7 +81,7 @@ local function formspec(name)
 	local barcol = "#7CFC7C"
 	local WAITCOL = "#6FA8DC" -- the pause between songs fills in blue, so the bar always moves
 	local function waitfrac(s, t) return s.wait_from and s.wait_until > s.wait_from and (t - s.wait_from) / (s.wait_until - s.wait_from) or 0 end
-	local now = core.get_us_time() / 1e6
+	local now = wavematrix.now()
 	if song then
 		line = song.name
 		local e = wavematrix.elapsed(name)

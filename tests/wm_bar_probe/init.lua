@@ -17,7 +17,7 @@ core.register_on_joinplayer(function(player)
 		wavematrix.play(n, id)
 		core.after(3, function()
 			local st = wavematrix.state(n)
-			local t0 = core.get_us_time() / 1e6
+			local t0 = wavematrix.now()
 			st.handle = nil; st.wait_from, st.wait_until = t0 - 10, t0 + 30
 			local fs = wavematrix._formspec(n)
 			log("WAIT bar=" .. tostring(fs:match("box%[[%d%.]+,2%.6;([%d%.]+),0%.22;(#%x+)%]", 1)) .. " " .. tostring(select(2, fs:match("box%[[%d%.]+,2%.6;([%d%.]+),0%.22;(#%x+)%]", 200))))

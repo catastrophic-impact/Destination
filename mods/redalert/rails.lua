@@ -55,6 +55,37 @@ local function hoppers_idle(pos)
 	return true
 end
 
+-- is there track leading away in this direction (level, or one up or down)?
+local function track(pos, dir)
+	for dy = -1, 1 do
+		if core.get_item_group(core.get_node(vector.offset(pos, dir.x, dy, dir.z)).name, "rail") > 0 then return true end
+	end
+	return false
+end
+
+-- away from the block or redstone/power part sitting where one end of the rail would continue: first an activator (lever, button,
+-- redstone, power part), else a solid block; nil when neither end has one
+local function away(pos)
+	local block
+	for _, d in ipairs({ nbr[1], nbr[2], nbr[5], nbr[6] }) do
+		local name = core.get_node(vector.add(pos, d)).name
+		local def = core.registered_nodes[name]
+		local back = vector.multiply(d, -1)
+		if def and core.get_item_group(name, "rail") == 0 and track(pos, back) then
+			if def._redalert or def._mcl_redstone then return back end
+			if core.get_item_group(name, "solid") == 1 and core.get_item_group(name, "opaque") == 1 then block = block or back end
+		end
+	end
+	return block
+end
+
+-- where to send the held cart: on the way it came; one that was set down standing, or rolled to the end of the line, goes away
+-- from the block or activator. Without either it stays.
+local function heading(pos, rolled)
+	if rolled and track(pos, rolled) then return rolled end
+	return away(pos)
+end
+
 local function station_tick(pos)
 	local h, now = hash(pos), core.get_us_time() / 1e6
 	local s = state[h]
@@ -69,10 +100,12 @@ local function station_tick(pos)
 		local still = false
 		for _, o in ipairs(carts) do if o == s.cart then still = true end end
 		if not still then state[h] = nil; return end
-		if s.dir and redalert.request(pos) and now - s.since >= DWELL and hoppers_idle(pos) then
-			local e = s.cart:get_luaentity()
-			if e then mcl_minecarts:set_velocity(e, s.dir, PUSH) end
-			state[h] = { leaving = s.cart }
+		if redalert.request(pos) and now - s.since >= DWELL and hoppers_idle(pos) then
+			local dir, e = heading(pos, s.dir), s.cart:get_luaentity()
+			if e and dir then
+				mcl_minecarts:set_velocity(e, dir, PUSH)
+				state[h] = { leaving = s.cart }
+			end
 		end
 		return
 	end
@@ -85,8 +118,6 @@ local function station_tick(pos)
 			local l = math.sqrt(v.x * v.x + v.z * v.z)
 			dir = vector.new(v.x / l, 0, v.z / l)
 			if math.abs(dir.x) >= math.abs(dir.z) then dir = vector.new(dir.x > 0 and 1 or -1, 0, 0) else dir = vector.new(0, 0, dir.z > 0 and 1 or -1) end
-		else
-			dir = mcl_minecarts:get_start_direction(pos)
 		end
 		e._velocity = vector.zero(); e._old_pos = nil
 		o:set_velocity(vector.zero()); o:set_acceleration(vector.zero())
@@ -101,7 +132,7 @@ if base then
 	d.name = nil
 	d.description = S("Station Rail")
 	d._tt_help = S("Powered stop: holds a cart until the Power Hoppers beside it are done, then sends it on")
-	d._doc_items_longdesc = S("A powered rail that stops a minecart rolling onto it, waits at least three seconds and until every Power Hopper touching it has finished moving items, then pushes the cart on the way it came. It needs power: touch it to a power wire, a battery or a Power Hopper. Without power it is an ordinary rail. Costs 1 power per second while it holds a cart.")
+	d._doc_items_longdesc = S("A powered rail that stops a minecart rolling onto it, waits at least three seconds and until every Power Hopper touching it has finished moving items, then pushes the cart on the way it came (a cart set down on it is pushed away from a block, lever, button or power part at one end of the rail; with neither it stays). It needs power: touch it to a power wire, a battery or a Power Hopper. Without power it is an ordinary rail. Costs 1 power per second while it holds a cart.")
 	d._doc_items_usagehelp = nil
 	d.tiles = { "redalert_woodrail.png^redalert_plug.png", "redalert_woodrail_curved.png", "redalert_woodrail_t_junction.png", "redalert_woodrail_crossing.png" }
 	d.inventory_image = "redalert_woodrail.png^redalert_plug.png"

@@ -322,7 +322,14 @@ local function gen_draw(pos, amount)
 	meta:set_string("formspec", gen_formspec(have, total))
 	gen_set_active(pos, amount > 0)
 end
-local function sunlit(pos) return (core.get_natural_light(vector.add(pos, UP)) or 0) >= SOLAR_LIGHT end
+-- rain or snow falling on the panel (not in dry biomes, where Mineclonia shows none)
+local function precipitation(pos)
+	local state = mcl_weather and mcl_weather.get_weather()
+	local above = vector.add(pos, UP)
+	if state == "rain" or state == "thunder" then return mcl_weather.has_rain(above) or mcl_weather.has_snow(above) end
+	return state == "snow" and mcl_weather.has_snow(above)
+end
+local function sunlit(pos) return (core.get_natural_light(vector.add(pos, UP)) or 0) >= SOLAR_LIGHT and not precipitation(pos) end
 
 ---------------------------------------------------------------- what a network tells the player
 local function status_lines(net)
@@ -498,7 +505,7 @@ local function run_net(net, new_on)
 		set_state(net, g.pos, S("Redstone Generator"), (take > 0 and S("Burning: @1 power this second", take)) or (g.can > 0 and S("Standing by: nothing needs power")) or S("Out of fuel"))
 	end
 	for _, p in ipairs(solars) do
-		set_state(net, p.pos, S("Solar Generator"), p.lit and S("In daylight: +@1 per second", SOLAR_RATE) or S("Needs daylight"))
+		set_state(net, p.pos, S("Solar Generator"), p.lit and S("In daylight: +@1 per second", SOLAR_RATE) or (precipitation(p.pos) and S("No power in rain or snow")) or S("Needs daylight"))
 	end
 	share_charge(net, total, total > start)
 	for _, d in ipairs(devices) do d.def._redalert_step(d.pos, served[d.h] == true, d.wants, function(title, state) set_state(net, d.pos, title, state) end) end

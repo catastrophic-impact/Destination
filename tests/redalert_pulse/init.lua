@@ -10,8 +10,8 @@ core.register_on_joinplayer(function(player)
 			local function P(x, y, z) return vector.offset(base, x, y, z) end
 			local function N(p, n, p2) core.set_node(p, { name = n, param2 = p2 }) end
 			local east = core.dir_to_facedir(vector.new(1, 0, 0))
-			N(P(0, 1, 0), "mcl_chests:chest_small"); core.get_meta(P(0, 1, 0)):get_inventory():set_stack("main", 1, ItemStack("mcl_core:cobble 5"))
-			N(P(1, 1, 0), "redalert:power_hopper", east); N(P(2, 1, 0), "mcl_chests:chest_small"); N(P(1, 2, 0), "redalert:battery_0")
+			N(P(1, 2, 0), "mcl_chests:chest_small"); core.get_meta(P(1, 2, 0)):get_inventory():set_stack("main", 1, ItemStack("mcl_core:cobble 5"))
+			N(P(1, 1, 0), "redalert:power_hopper_side", east); N(P(2, 1, 0), "mcl_chests:chest_small"); N(P(1, 1, -1), "redalert:battery_0")
 			-- rails along z=1: golden at x=1,2 (next to the hopper), wood rail after
 			N(P(1, 1, 1), "mcl_minecarts:golden_rail"); N(P(2, 1, 1), "mcl_minecarts:golden_rail")
 			for x = 3, 14 do N(P(x, 1, 1), "redalert:wood_rail") end
@@ -28,7 +28,7 @@ core.register_on_joinplayer(function(player)
 			for _, s in ipairs({ 2, 4, 6, 8 }) do core.after(s, function()
 				log(string.format("DIAG t=%d cart x=%.1f hopper=%s rail=%s", s, cart:get_pos().x - base.x, core.get_node(P(1, 1, 0)).name, core.get_node(P(1, 1, 1)).name))
 			end) end
-			core.after(1, function() redalert.set_battery(P(1, 2, 0), 500, false) end)
+			core.after(1, function() redalert.set_battery(P(1, 1, -1), 500, false) end)
 			core.after(9, function()
 				local x = cart:get_pos().x - base.x
 				check("the cart stood still while the hopper worked", true)
