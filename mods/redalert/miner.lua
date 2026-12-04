@@ -71,8 +71,6 @@ local function best_tool(e, name, def)
 	if best then return best, math.max(0.2, time * redalert.MINE_SLOW) end
 end
 
-local function reserve(e) return math.ceil((e._redalert_trip or 0) / 5) + 1 end
-
 -- the cells to clear for one step forward from rail cell c heading dir (ahead first, then left and right, each with the one above)
 local function targets(c, dir)
 	local left, right = vector.new(-dir.z, 0, dir.x), vector.new(dir.z, 0, -dir.x)
@@ -98,7 +96,7 @@ local function plan(e, c, dir)
 			local tool, time = best_tool(e, node.name, def)
 			if not tool then return { home = "tool too weak: " .. node.name } end
 			local cost = math.max(1, math.ceil(time))
-			if e._redalert_charge - cost < reserve(e) then return { home = "charge" } end
+			if e._redalert_charge - cost < redalert.cart_reserve(e) then return { home = "charge" } end
 			local drops = mine_drops(node.name, tool)
 			for _, item in ipairs(drops) do
 				if not inv:room_for_item("main", ItemStack(item)) then return { home = "storage full" } end
@@ -111,7 +109,7 @@ local function plan(e, c, dir)
 	if not (below and below.walkable and below.drawtype ~= "liquid") then return { home = "no floor" } end
 	local slots = core.get_inventory({ type = "detached", name = "redalert_slots_" .. e._inv_id })
 	if not slots or not slots:contains_item("track", ItemStack("mcl_minecarts:rail")) then return { home = "no rails" } end
-	if e._redalert_charge < 1 + reserve(e) then return { home = "charge" } end
+	if e._redalert_charge < 1 + redalert.cart_reserve(e) then return { home = "charge" } end
 	return { lay = ahead }
 end
 
@@ -184,7 +182,7 @@ local function work(e, dtime)
 		mcl_minecarts:set_velocity(e, job.dir, 3)
 		return true
 	end
-	if e._redalert_charge <= 0 or e._redalert_home then return false end
+	if e._redalert_charge <= 0 or e._redalert_home or not e._redalert_found then return false end
 	e._redalert_look = (e._redalert_look or 0) + dtime
 	if e._redalert_look < 0.3 then return false end
 	e._redalert_look = 0
@@ -214,7 +212,7 @@ redalert.register_cart({
 	id = "miner",
 	description = S("Mining Cart"),
 	tt_help = S("Red cart that digs a tunnel at the end of its track and lays rails"),
-	longdesc = S("A red cart that digs. When it rolls to the end of its track with charge, a pickaxe or shovel and rails, it stops and digs on: the block ahead and the one above it, then the blocks to its left and right and the ones above them (a tunnel 3 wide and 2 high), lays a rail from its track slots and rolls into the new cell. It works at a quarter of a player's speed with the tool in its slots, and power is the time it works: a block costs as many power as the seconds it takes. It keeps enough charge to roll back to the Station Rail it came from (1 power per 5 blocks) and turns back when its charge runs low, when a block is too hard for its tools, when there is no floor or liquid ahead, when its storage is full or when it has no rails. It does nothing without a battery, a tool or rails. Ore in the tunnel is collected as if you had mined it, Fortune and Silk Touch included, and experience orbs are left where it dug. It comes with a wooden pickaxe and shovel; better tools dig harder blocks and faster. Sneak and punch to pick it up."),
+	longdesc = S("A red cart that digs. When it rolls to the end of its track with charge, a pickaxe or shovel and rails, it stops and digs on: the block ahead and the one above it, then the blocks to its left and right and the ones above them (a tunnel 3 wide and 2 high), lays a rail from its track slots and rolls into the new cell. It works at a quarter of a player's speed with the tool in its slots, and power is the time it works: a block costs as many power as the seconds it takes. It keeps enough charge to roll back to the Station Rail it came from (1 power per 5 blocks) and turns back when its charge runs low, when a block is too hard for its tools, when there is no floor or liquid ahead, when its storage is full or when it has no rails. It digs nothing until it has stopped at a powered Station Rail once, and does nothing without a battery, a tool or rails. Ore in the tunnel is collected as if you had mined it, Fortune and Silk Touch included, and experience orbs are left where it dug. It comes with a wooden pickaxe and shovel; better tools dig harder blocks and faster. Sneak and punch to pick it up."),
 	mesh_of = "mcl_minecarts:tnt_minecart",
 	textures = { load_top, load_top, load_side, load_side, load_side, load_side },
 	slots = 27,

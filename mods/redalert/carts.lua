@@ -209,6 +209,11 @@ function redalert.cart_pick_up(e, player)
 	e.object:remove()
 end
 
+-- Tool carts do no work until they have stopped at a powered Station Rail; from then on they count the blocks driven since the last one.
+function redalert.cart_at_station(e) e._redalert_found, e._redalert_trip, e._redalert_home = true, 0, nil end
+-- charge to hold back for the way to that station
+function redalert.cart_reserve(e) return math.ceil((e._redalert_trip or 0) / 5) + 1 end
+
 local function motor(e, dtime)
 	if e._redalert_charge <= 0 then return end
 	local v = e.object:get_velocity()
@@ -219,7 +224,7 @@ local function motor(e, dtime)
 		mcl_minecarts:set_velocity(e, vector.new(v.x / speed, 0, v.z / speed), CRUISE - speed)
 	end
 	e._redalert_way = (e._redalert_way or 0) + speed * dtime
-	e._redalert_trip = (e._redalert_trip or 0) + speed * dtime -- blocks since the last Station Rail (a Mining Cart keeps enough charge to get back)
+	e._redalert_trip = (e._redalert_trip or 0) + speed * dtime -- blocks since the last Station Rail (see cart_reserve)
 	if e._redalert_way >= BLOCKS then
 		e._redalert_way = e._redalert_way - BLOCKS
 		redalert.cart_set_charge(e, e._redalert_charge - 1)
@@ -362,6 +367,7 @@ function redalert.register_cart(spec)
 		self._redalert_opts = type(data) == "table" and data._redalert_opts or {}
 		self._redalert_trip = type(data) == "table" and data._redalert_trip or 0
 		self._redalert_home = type(data) == "table" and data._redalert_home or nil
+		self._redalert_found = type(data) == "table" and data._redalert_found or nil
 		local d = type(data) == "table" and data._redalert_working
 		if d then self._redalert_job = { dir = vector.new(d.x, d.y, d.z), tree = data._redalert_tree, time = 0 } end -- was working: go on
 	end
@@ -369,7 +375,7 @@ function redalert.register_cart(spec)
 		local data = core.deserialize(save(self)) or {}
 		local inv = slot_inv(self)
 		data._redalert_opts = self._redalert_opts
-		data._redalert_trip, data._redalert_home = self._redalert_trip, self._redalert_home
+		data._redalert_trip, data._redalert_home, data._redalert_found = self._redalert_trip, self._redalert_home, self._redalert_found
 		data._redalert_slots = inv and slots_table(inv, spec) or self._redalert_slots
 		local d = self._redalert_job and self._redalert_job.dir
 		data._redalert_working = d and { x = d.x, y = d.y, z = d.z } or nil

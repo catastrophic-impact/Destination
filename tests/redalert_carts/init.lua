@@ -69,9 +69,8 @@ core.register_on_joinplayer(function(player)
 					mcl_minecarts:set_velocity(le, vector.new(1, 0, 0), 3)
 					mcl_minecarts:set_velocity(pe, vector.new(1, 0, 0), 3)
 				end)
-				local released
-				core.after(4.5, function()
-					check("station holds a cart that is not full", math.abs(st:get_pos().x - base.x - 20) < 0.3, "charge " .. se._redalert_charge)
+				core.after(1, function()
+					check("station holds a cart that is not full", math.abs(st:get_pos().x - base.x - 20) < 0.3 and se._redalert_charge < 200, "charge " .. se._redalert_charge)
 				end)
 				core.after(14, function()
 					local x = st:get_pos().x - base.x

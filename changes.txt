@@ -56,3 +56,4 @@ CHANGES
 - 2026-12-04: The recipe book shows the Redstone Grinder recipes for the dusts.
 - 2026-12-04: Recipe book: "Used in" button and category tabs. Red Alert Mining Cart leaves experience orbs.
 - 2026-12-04: Typed text is visible again in the recipe book search box (and other old-style screens).
+- 2026-12-04: Red Alert tool carts (Forester, Harvest, Mining) do no work until they have stopped at a powered Station Rail; the Forester keeps enough charge for the way back before it starts a tree.

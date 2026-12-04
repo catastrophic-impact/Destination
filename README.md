@@ -16,7 +16,7 @@ Destination = Mineclonia (unchanged, at the commit in `patches/BASE.txt`) + `pat
 
 | Mod | What it does |
 | --- | --- |
-| `redalert` | **Red Alert**: redstone signals, power lets things act. Doors and pistons pay when they move, lamps while lit; a lever, button or pressure plate worked by hand makes a little power of its own. Batteries, coal and solar generators, orange power wire for floors, walls and ceilings, Power Frames and Junctions, grinder, powered furnace, Power Hopper, Wood and Station Rails, cart batteries (copper to netherite), and powered carts with a battery slot and tools: Forester, Harvest, Mining and Chest Cart. A world feature, on by default and fixed when the world is created. |
+| `redalert` | **Red Alert**: redstone signals, power lets things act. Doors and pistons pay when they move, lamps while lit; a lever, button or pressure plate worked by hand makes a little power of its own. Batteries, coal and solar generators, orange power wire for floors, walls and ceilings, Power Frames and Junctions, grinder, powered furnace, Power Hopper, Wood and Station Rails, cart batteries (copper to netherite), and powered carts with a battery slot and tools: Forester, Harvest, Mining and Chest Cart. Tool carts start working once they have stopped at a powered Station Rail. A world feature, on by default and fixed when the world is created. |
 | `dungeoneer` | Linear dungeons in their own dimension: a portal and keys (tiers 1-6), nine dungeon types, monsters placed by hand, a boss with abilities, loot chests and automatic clean-up. |
 | `legendary` | God-themed legendary gear with special effects, found in dungeons or struck by lightning. |
 | `medieval_weapons` | Nine weapon types in six materials, found as dungeon loot. |

@@ -145,7 +145,7 @@ local function work(e, dtime)
 		drive_on(e, job)
 		return true
 	end
-	if e._redalert_charge <= 0 then return false end
+	if e._redalert_charge <= 0 or not e._redalert_found then return false end
 	local cell = hash(rail)
 	if cell == e._redalert_cell then return false end
 	local v = e.object:get_velocity()
@@ -170,7 +170,7 @@ redalert.register_cart({
 	id = "harvest",
 	description = S("Harvest Cart"),
 	tt_help = S("Red cart that harvests and replants crops beside the track, and can till"),
-	longdesc = S("A red cart that works as a farmer. While it has charge and rolls, it stops where there is work directly to the left or right of the track and does it one task at a time: it harvests full-grown wheat, carrots, potatoes and beetroot and replants the same spot from its own seeds, cuts sugar cane and cactus from the second block up (they regrow by themselves), and breaks melons and pumpkins that grow beside their stem. With the Tilling switch on it also turns dirt, grass and path into farmland, but only where water is close enough to keep it wet. It never plants on land it did not just harvest. The hoe in its hoe slot sets how long it pauses after each task: wood 10 s, stone 7, copper 5, iron 4, gold 3, diamond 2, netherite 1. Power is the time it works: each task costs as many power as the seconds of its pause, driving with its motor 1 power per 5 blocks. It needs a cart battery and a hoe; it comes with a wooden hoe. Without charge it is an ordinary cart you can punch along. Sneak and punch to pick it up."),
+	longdesc = S("A red cart that works as a farmer. While it has charge and rolls, it stops where there is work directly to the left or right of the track and does it one task at a time: it harvests full-grown wheat, carrots, potatoes and beetroot and replants the same spot from its own seeds, cuts sugar cane and cactus from the second block up (they regrow by themselves), and breaks melons and pumpkins that grow beside their stem. With the Tilling switch on it also turns dirt, grass and path into farmland, but only where water is close enough to keep it wet. It never plants on land it did not just harvest. It does no work until it has stopped at a powered Station Rail once. The hoe in its hoe slot sets how long it pauses after each task: wood 10 s, stone 7, copper 5, iron 4, gold 3, diamond 2, netherite 1. Power is the time it works: each task costs as many power as the seconds of its pause, driving with its motor 1 power per 5 blocks. It needs a cart battery and a hoe; it comes with a wooden hoe. Without charge it is an ordinary cart you can punch along. Sneak and punch to pick it up."),
 	mesh_of = "mcl_minecarts:tnt_minecart",
 	textures = { load_top, load_top, load_side, load_side, load_side, load_side },
 	slots = 27,

@@ -67,12 +67,12 @@ end
 local function log_cost(e, log) local t = log_time(e, log); return t and math.max(1, math.ceil(t)) end
 local function cost_of(e, tree) local c = log_cost(e, tree.log); return c and c * #tree.logs or math.huge end
 
--- the next tree beside the rail cell that the cart can pay for and store
+-- the next tree beside the rail cell that the cart can store and pay for with charge left over for the way to its station
 local function next_tree(e, rail)
 	for _, d in ipairs(sides) do
 		local q = vector.add(rail, d)
 		local tree = find_tree(q)
-		if tree and e._redalert_charge >= cost_of(e, tree) and room_for(cargo(e), tree.log, #tree.logs) then tree.at = q; return tree end
+		if tree and e._redalert_charge - cost_of(e, tree) >= redalert.cart_reserve(e) and room_for(cargo(e), tree.log, #tree.logs) then tree.at = q; return tree end
 	end
 end
 
@@ -234,7 +234,7 @@ local function chop(e, dtime)
 		end
 		return true
 	end
-	if e._redalert_charge <= 0 then return false end
+	if e._redalert_charge <= 0 or not e._redalert_found then return false end
 	local cell = hash(rail)
 	if cell == e._redalert_cell then return false end
 	local v = e.object:get_velocity()
@@ -266,7 +266,7 @@ redalert.register_cart({
 	id = "forester",
 	description = S("Forester Cart"),
 	tt_help = S("Red cart that chops trees beside the track and replants them"),
-	longdesc = S("A red cart that works as a forester. While it has charge and rolls, it stops at a tree standing directly beside the track, chops it down log by log, stores the logs and what the leaves drop, plants a new sapling from its storage and drives on. While charged and working it also picks up anything lying within 2 blocks of the track. It leaves wood you built alone: only trees with natural leaves are chopped. It needs a cart battery in its battery slot and an axe in its axe slot (it comes with a wooden one; swap in a better axe to chop faster). It chops at a quarter of the speed a player would have with that axe. Power is the time it works: a log costs as many power as the seconds the cart needs to chop it, so a better axe is cheaper to run. Driving with its motor 1 power per 5 blocks. It skips a tree it cannot pay for or store. Hoppers leave it up to 16 saplings. A powered Station Rail charges the battery and holds the cart until it is full and the Power Hoppers beside it are done. Without charge it is an ordinary cart you can punch along. Sneak and punch to pick it up."),
+	longdesc = S("A red cart that works as a forester. While it has charge and rolls, it stops at a tree standing directly beside the track, chops it down log by log, stores the logs and what the leaves drop, plants a new sapling from its storage and drives on. While charged and working it also picks up anything lying within 2 blocks of the track. It leaves wood you built alone: only trees with natural leaves are chopped. It needs a cart battery in its battery slot and an axe in its axe slot (it comes with a wooden one; swap in a better axe to chop faster). It chops at a quarter of the speed a player would have with that axe. Power is the time it works: a log costs as many power as the seconds the cart needs to chop it, so a better axe is cheaper to run. Driving with its motor 1 power per 5 blocks. It chops nothing until it has stopped at a powered Station Rail once. It skips a tree it cannot store, or cannot pay for and still keep enough charge to get back to a station (1 power per 5 blocks driven since the last one). Hoppers leave it up to 16 saplings. A powered Station Rail charges the battery and holds the cart until it is full and the Power Hoppers beside it are done. Without charge it is an ordinary cart you can punch along. Sneak and punch to pick it up."),
 	mesh_of = "mcl_minecarts:tnt_minecart", -- the model that carries a block
 	textures = { load_top, load_top, load_side, load_side, load_side, load_side },
 	slots = 27,

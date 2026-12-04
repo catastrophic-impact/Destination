@@ -34,7 +34,7 @@ core.register_on_joinplayer(function(player)
 				N(P(8, h + 1, z + 1), "mcl_trees:leaves_oak")
 				local obj = core.add_entity(P(1, 1, z), ENT); local e = obj:get_luaentity()
 				e._railtype = core.get_item_group("mcl_minecarts:rail", "connect_to_raillike")
-				redalert.cart_give_battery(e, "copper", charge); redalert.cart_give_tool(e, "axe", "mcl_tools:axe_netherite")
+				e._redalert_found = true; redalert.cart_give_battery(e, "copper", charge); redalert.cart_give_tool(e, "axe", "mcl_tools:axe_netherite")
 				if fill then local inv = mcl_entity_invs.load_inv(e, 27); for i = 1, 27 do inv:set_stack("main", i, "mcl_core:cobble 64") end; mcl_entity_invs.save_inv(e) end
 				mcl_minecarts:set_velocity(e, vector.new(1, 0, 0), 3)
 				return obj, e
