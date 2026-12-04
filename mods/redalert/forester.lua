@@ -3,9 +3,8 @@
 -- logs and leaf drops, picks up items lying near, replants from its own saplings and drives on. A tree counts as natural when at
 -- least MIN_LEAVES leaves that no player placed touch it.
 local S = core.get_translator("redalert")
-local COST, MIN_LEAVES, MAX_LOGS = 2, 4, 200
-local MAX_COST = 180            -- a giant tree never asks for more than this, so a full cart can take it
-local PER_LOG = 0.4             -- seconds per log
+local MIN_LEAVES, MAX_LOGS = 4, 200
+redalert.CHOP_SLOW = 4          -- the cart chops at 1/4 of a player's speed with the same axe (tests lower it)
 local LEAF_REACH = 6
 local sides = { vector.new(1, 0, 0), vector.new(-1, 0, 0), vector.new(0, 0, 1), vector.new(0, 0, -1) }
 local touching = { sides[1], sides[2], sides[3], sides[4], vector.new(0, 1, 0), vector.new(0, -1, 0) }
@@ -45,6 +44,15 @@ local function find_tree(start)
 	return { species = species, log = name, logs = logs }
 end
 
+-- seconds per log with the axe in the cart (nil: no axe, or it cannot break this log)
+local function log_time(e, log)
+	local tool = redalert.cart_tool(e, "axe")
+	if not tool then return nil end
+	local dp = core.get_dig_params(core.registered_nodes[log].groups, tool:get_tool_capabilities())
+	if not dp.diggable then return nil end
+	return math.max(0.2, dp.time * redalert.CHOP_SLOW)
+end
+
 local function cargo(e) return mcl_entity_invs.load_inv(e, e._inv_size) end
 
 local function room_for(inv, item, count)
@@ -55,14 +63,16 @@ local function room_for(inv, item, count)
 	return room >= count
 end
 
-local function cost_of(tree) return math.min(MAX_COST, COST * #tree.logs) end
+-- power = seconds of work: every log costs as many power as the seconds the cart needs for it (at least 1)
+local function log_cost(e, log) local t = log_time(e, log); return t and math.max(1, math.ceil(t)) end
+local function cost_of(e, tree) local c = log_cost(e, tree.log); return c and c * #tree.logs or math.huge end
 
 -- the next tree beside the rail cell that the cart can pay for and store
 local function next_tree(e, rail)
 	for _, d in ipairs(sides) do
 		local q = vector.add(rail, d)
 		local tree = find_tree(q)
-		if tree and e._redalert_charge >= cost_of(tree) and room_for(cargo(e), tree.log, #tree.logs) then tree.at = q; return tree end
+		if tree and e._redalert_charge >= cost_of(e, tree) and room_for(cargo(e), tree.log, #tree.logs) then tree.at = q; return tree end
 	end
 end
 
@@ -114,6 +124,7 @@ local function harvest_leaves(e, tree, lo, hi, at)
 	for _, p in ipairs(found) do
 		for _, item in ipairs(core.get_node_drops(core.get_node(p).name)) do store(e, ItemStack(item), at) end
 		core.remove_node(p)
+		core.check_for_falling(p)
 	end
 end
 
@@ -144,10 +155,9 @@ local function break_log(e, tree, show)
 					minexptime = 0.3, maxexptime = 0.8, minsize = 0.7, maxsize = 1.4, node = node, collisiondetection = true })
 			end
 			core.remove_node(p)
+			core.check_for_falling(p) -- vines and other things that hung on this log let go, as when a player digs it
 			store(e, ItemStack(tree.log), tree.at)
-			local pay = math.min(COST, MAX_COST - tree.paid)
-			tree.paid = tree.paid + pay
-			redalert.cart_set_charge(e, e._redalert_charge - pay)
+			redalert.cart_set_charge(e, e._redalert_charge - (log_cost(e, tree.log) or 1))
 			return true
 		end
 	end
@@ -214,11 +224,12 @@ local function chop(e, dtime)
 		if not job.tree then
 			local tree = next_tree(e, rail)
 			if not tree then drive_on(e, job); return true end
-			job.tree, job.time = begin(tree), PER_LOG
+			job.tree, job.time = begin(tree), log_time(e, tree.log) or 1
 		end
 		job.time = job.time - dtime
-		if job.time <= 0 then
-			job.time = PER_LOG
+		local per = log_time(e, job.tree.log)
+		if job.time <= 0 and per then -- without its axe the cart waits
+			job.time = per
 			if not break_log(e, job.tree, true) or job.tree.next > #job.tree.logs then finish(e, job.tree); job.tree = nil end
 		end
 		return true
@@ -232,7 +243,7 @@ local function chop(e, dtime)
 	local name = core.get_node(rail).name
 	if core.get_item_group(name, "rail") == 0 or name == "redalert:station_rail" then return false end
 	local tree = next_tree(e, rail)
-	if not tree then return false end
+	if not tree or not log_time(e, tree.log) then return false end
 	local dir = math.abs(v.x) >= math.abs(v.z) and vector.new(v.x > 0 and 1 or -1, 0, 0) or vector.new(0, 0, v.z > 0 and 1 or -1)
 	e._velocity = vector.zero(); e._old_pos = nil; e._punched = false
 	e.object:set_velocity(vector.zero()); e.object:set_acceleration(vector.zero())
@@ -255,11 +266,12 @@ redalert.register_cart({
 	id = "forester",
 	description = S("Forester Cart"),
 	tt_help = S("Red cart that chops trees beside the track and replants them"),
-	longdesc = S("A red cart that works as a forester. While it has charge and rolls, it stops at a tree standing directly beside the track, chops it down log by log, stores the logs and what the leaves drop, plants a new sapling from its storage and drives on. While charged and working it also picks up anything lying within 2 blocks of the track. It leaves wood you built alone: only trees with natural leaves are chopped. Chopping costs 2 power per log (180 at most), driving with its motor 1 power per 5 blocks. It skips a tree it cannot pay for or store. Hoppers leave it up to 16 saplings. A powered Station Rail charges its 200 battery and holds it until it is full and the Power Hoppers beside it are done. Empty, it is an ordinary cart you can punch along. Sneak and punch to pick it up."),
+	longdesc = S("A red cart that works as a forester. While it has charge and rolls, it stops at a tree standing directly beside the track, chops it down log by log, stores the logs and what the leaves drop, plants a new sapling from its storage and drives on. While charged and working it also picks up anything lying within 2 blocks of the track. It leaves wood you built alone: only trees with natural leaves are chopped. It needs a cart battery in its battery slot and an axe in its axe slot (it comes with a wooden one; swap in a better axe to chop faster). It chops at a quarter of the speed a player would have with that axe. Power is the time it works: a log costs as many power as the seconds the cart needs to chop it, so a better axe is cheaper to run. Driving with its motor 1 power per 5 blocks. It skips a tree it cannot pay for or store. Hoppers leave it up to 16 saplings. A powered Station Rail charges the battery and holds the cart until it is full and the Power Hoppers beside it are done. Without charge it is an ordinary cart you can punch along. Sneak and punch to pick it up."),
 	mesh_of = "mcl_minecarts:tnt_minecart", -- the model that carries a block
 	textures = { load_top, load_top, load_side, load_side, load_side, load_side },
 	slots = 27,
-	recipe = { "mcl_minecarts:minecart", "redalert:battery_0", "mcl_tools:axe_iron", "mcl_chests:chest" },
+	recipe = { "mcl_minecarts:minecart", "mcl_chests:chest", "mcl_redstone:redstone", "mcl_tools:axe_wood" },
+	tools = { { list = "axe", group = "axe", label = S("Axe"), start = "mcl_tools:axe_wood" } },
 	work = work,
 	interrupt = interrupt,
 	keep = { group = "sapling", count = 16 }, -- hoppers leave these in the cart

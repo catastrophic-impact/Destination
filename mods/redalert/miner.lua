@@ -1,0 +1,185 @@
+-- Mining Cart: a charged, rolling cart that reaches the END of its track stops there and digs on. It breaks a tunnel 3 wide and 2 high: the block
+-- ahead and the one above it, then the blocks to its left and right and the ones above them, lays a rail from its track slots in the cell ahead
+-- and rolls into it. It does this one block at a time at 1/4 of a player's speed with the pickaxe or shovel in its slots (whichever is faster on
+-- that block). Power is the time it works: a block costs as many power as the seconds the cart needs for it (at least 1). It digs only while its
+-- charge also covers the trip back to the last Station Rail (1 power per 5 blocks); then it turns round and rolls back along its track.
+-- It also turns back when a block is too hard for its tools, when the cell ahead has no floor or has liquid, when its storage is full or when it
+-- has no more rails. Without a pickaxe/shovel, a battery or rails it does nothing.
+local S = core.get_translator("redalert")
+redalert.MINE_SLOW = 4 -- the cart works at 1/4 of a player's speed (tests lower it)
+local hash = core.hash_node_position
+local SETTLE = 0.4
+local sides = { vector.new(1, 0, 0), vector.new(-1, 0, 0), vector.new(0, 0, 1), vector.new(0, 0, -1) }
+local UP = vector.new(0, 1, 0)
+
+local function is_rail(pos) return core.get_item_group(core.get_node(pos).name, "rail") > 0 end
+local function track_ahead(rail, dir)
+	for dy = -1, 1 do if is_rail(vector.offset(rail, dir.x, dy, dir.z)) then return true end end
+	return false
+end
+
+-- the best tool for a node: its stack and the seconds it needs; nil when neither tool can break it
+local function best_tool(e, name, def)
+	local best, time
+	for _, list in ipairs({ "pick", "shovel" }) do
+		local tool = redalert.cart_tool(e, list)
+		if tool and mcl_autogroup.can_harvest(name, tool:get_name()) then -- Mineclonia's own rule for which tool breaks what
+			local dp = core.get_dig_params(def.groups, tool:get_tool_capabilities())
+			if dp.diggable and (not time or dp.time < time) then best, time = tool, dp.time end
+		end
+	end
+	if best then return best, math.max(0.2, time * redalert.MINE_SLOW) end
+end
+
+local function reserve(e) return math.ceil((e._redalert_trip or 0) / 5) + 1 end
+
+-- the cells to clear for one step forward from rail cell c heading dir (ahead first, then left and right, each with the one above)
+local function targets(c, dir)
+	local left, right = vector.new(-dir.z, 0, dir.x), vector.new(dir.z, 0, -dir.x)
+	local list = {}
+	for _, d in ipairs({ dir, left, right }) do
+		local p = vector.add(c, d)
+		list[#list + 1] = p
+		list[#list + 1] = vector.add(p, UP)
+	end
+	return list
+end
+
+-- what to do next: { dig = {pos, time, cost, tool} } | { lay = pos } | { home = reason }
+local function plan(e, c, dir)
+	local inv = mcl_entity_invs.load_inv(e, e._inv_size)
+	for _, p in ipairs(targets(c, dir)) do
+		local node = core.get_node(p)
+		if node.name ~= "air" then
+			local def = core.registered_nodes[node.name]
+			if not def then return { home = "unknown block" } end
+			if def.liquidtype and def.liquidtype ~= "none" then return { home = "liquid" } end
+			if core.is_protected(p, "") then return { home = "protected" } end
+			local tool, time = best_tool(e, node.name, def)
+			if not tool then return { home = "tool too weak: " .. node.name } end
+			local cost = math.max(1, math.ceil(time))
+			if e._redalert_charge - cost < reserve(e) then return { home = "charge" } end
+			local drops = core.get_node_drops(node.name, tool:get_name())
+			for _, item in ipairs(drops) do
+				if not inv:room_for_item("main", ItemStack(item)) then return { home = "storage full" } end
+			end
+			return { dig = { pos = p, name = node.name, time = time, cost = cost, tool = tool:get_name() } }
+		end
+	end
+	local ahead = vector.add(c, dir)
+	local below = core.registered_nodes[core.get_node(vector.offset(ahead, 0, -1, 0)).name]
+	if not (below and below.walkable and below.drawtype ~= "liquid") then return { home = "no floor" } end
+	local slots = core.get_inventory({ type = "detached", name = "redalert_slots_" .. e._inv_id })
+	if not slots or not slots:contains_item("track", ItemStack("mcl_minecarts:rail")) then return { home = "no rails" } end
+	if e._redalert_charge < 1 + reserve(e) then return { home = "charge" } end
+	return { lay = ahead }
+end
+
+local function go_home(e, dir, why)
+	e._redalert_job = nil
+	e._redalert_home = true
+	e._redalert_why = why
+	mcl_minecarts:set_velocity(e, vector.multiply(dir, -1), 3)
+end
+
+local function stop_at(e, rail)
+	local pos = e.object:get_pos()
+	e._velocity = vector.zero(); e._old_pos = nil; e._punched = false
+	e.object:set_velocity(vector.zero()); e.object:set_acceleration(vector.zero())
+	e.object:set_pos(vector.new(rail.x, pos.y, rail.z))
+end
+
+local function dig(e, d)
+	local node = core.get_node(d.pos)
+	if node.name ~= d.name then return end -- changed meanwhile: plan again, nothing paid
+	local def = core.registered_nodes[node.name]
+	local inv = mcl_entity_invs.load_inv(e, e._inv_size)
+	local drops = core.get_node_drops(node.name, d.tool)
+	if def.sounds and def.sounds.dug then core.sound_play(def.sounds.dug, { pos = d.pos, max_hear_distance = 16 }, true) end
+	core.remove_node(d.pos)
+	core.check_for_falling(d.pos)
+	for _, item in ipairs(drops) do
+		local left = inv:add_item("main", ItemStack(item))
+		if not left:is_empty() then core.add_item(d.pos, left) end
+	end
+	mcl_entity_invs.save_inv(e)
+	redalert.cart_set_charge(e, e._redalert_charge - d.cost)
+end
+
+-- returns true while the cart is busy (the motor stays off then)
+local function work(e, dtime)
+	local pos = e.object:get_pos()
+	local rail = vector.round(pos)
+	local job = e._redalert_job
+	if job then
+		if e._punched then e._redalert_job = nil; return false end
+		job.wait = (job.wait or 0) - dtime
+		if job.moving then -- rolling into the cell it just laid
+			if hash(rail) == job.moving then
+				stop_at(e, rail); job.moving = nil; job.wait = SETTLE
+				e._redalert_trip = (e._redalert_trip or 0) + 1
+			elseif job.wait < -3 then job.moving = nil end -- never arrived: look again
+			return true
+		end
+		if job.wait > 0 then return true end
+		if not (redalert.cart_tool(e, "pick") or redalert.cart_tool(e, "shovel")) or e._redalert_charge <= 0 then return true end
+		if job.dig then
+			local d = job.dig
+			job.dig = nil
+			dig(e, d)
+			job.wait = SETTLE
+			return true
+		end
+		local step = plan(e, rail, job.dir)
+		if step.home then go_home(e, job.dir, step.home); return false end
+		if step.dig then job.dig, job.wait = step.dig, step.dig.time; return true end
+		-- lay the rail ahead and roll into it
+		local slots = core.get_inventory({ type = "detached", name = "redalert_slots_" .. e._inv_id })
+		slots:remove_item("track", ItemStack("mcl_minecarts:rail"))
+		core.set_node(step.lay, { name = "mcl_minecarts:rail" })
+		job.moving, job.wait = hash(step.lay), 0
+		mcl_minecarts:set_velocity(e, job.dir, 3)
+		return true
+	end
+	if e._redalert_charge <= 0 or e._redalert_home then return false end
+	e._redalert_look = (e._redalert_look or 0) + dtime
+	if e._redalert_look < 0.3 then return false end
+	e._redalert_look = 0
+	local name = core.get_node(rail).name
+	if core.get_item_group(name, "rail") == 0 or name == "redalert:station_rail" then return false end
+	local v = e.object:get_velocity()
+	local dir
+	if math.sqrt(v.x * v.x + v.z * v.z) > 0.1 then
+		dir = math.abs(v.x) >= math.abs(v.z) and vector.new(v.x > 0 and 1 or -1, 0, 0) or vector.new(0, 0, v.z > 0 and 1 or -1)
+	else -- at rest: the end of a line is where track comes from exactly one side
+		local from
+		for _, sd in ipairs(sides) do if track_ahead(rail, sd) then if from then return false end from = sd end end
+		dir = from and vector.multiply(from, -1)
+	end
+	if not dir or track_ahead(rail, dir) then return false end -- not the end of the track
+	if math.abs(pos.x - rail.x) > 0.6 or math.abs(pos.z - rail.z) > 0.6 then return false end
+	if not (redalert.cart_tool(e, "pick") or redalert.cart_tool(e, "shovel")) then return false end
+	local slots = core.get_inventory({ type = "detached", name = "redalert_slots_" .. e._inv_id })
+	if not slots or not slots:contains_item("track", ItemStack("mcl_minecarts:rail")) then return false end
+	stop_at(e, rail)
+	e._redalert_job = { dir = dir, wait = 0 }
+	return true
+end
+
+local load_side, load_top = "redalert_cart_miner_side.png", "redalert_cart_miner_top.png"
+redalert.register_cart({
+	id = "miner",
+	description = S("Mining Cart"),
+	tt_help = S("Red cart that digs a tunnel at the end of its track and lays rails"),
+	longdesc = S("A red cart that digs. When it rolls to the end of its track with charge, a pickaxe or shovel and rails, it stops and digs on: the block ahead and the one above it, then the blocks to its left and right and the ones above them (a tunnel 3 wide and 2 high), lays a rail from its track slots and rolls into the new cell. It works at a quarter of a player's speed with the tool in its slots, and power is the time it works: a block costs as many power as the seconds it takes. It keeps enough charge to roll back to the Station Rail it came from (1 power per 5 blocks) and turns back when its charge runs low, when a block is too hard for its tools, when there is no floor or liquid ahead, when its storage is full or when it has no rails. It does nothing without a battery, a tool or rails. It comes with a wooden pickaxe and shovel; better tools dig harder blocks and faster. Sneak and punch to pick it up."),
+	mesh_of = "mcl_minecarts:tnt_minecart",
+	textures = { load_top, load_top, load_side, load_side, load_side, load_side },
+	slots = 27,
+	recipe = { "mcl_minecarts:minecart", "mcl_chests:chest", "mcl_redstone:redstone", "mcl_tools:pick_wood", "mcl_tools:shovel_wood" },
+	tools = {
+		{ list = "pick", group = "pickaxe", label = S("Pickaxe"), start = "mcl_tools:pick_wood" },
+		{ list = "shovel", group = "shovel", label = S("Shovel"), start = "mcl_tools:shovel_wood" },
+		{ list = "track", item = "mcl_minecarts:rail", size = 3, label = S("Track") },
+	},
+	work = work,
+})

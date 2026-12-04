@@ -168,3 +168,65 @@ rect(i, 3, 1, 12, 8, CHEST_D); rect(i, 4, 2, 11, 8, CHEST); rect(i, 3, 4, 12, 4,
 rect(i, 1, 8, 14, 9, BRIGHT); rect(i, 2, 10, 13, 12, RED); rect(i, 2, 13, 13, 13, DARK); rect(i, 7, 10, 8, 11, (60, 230, 80, A))
 rect(i, 3, 14, 4, 15, BLACK); rect(i, 11, 14, 12, 15, BLACK)
 save('redalert_cart_chest_item', i)
+
+# cart batteries: a small cell, the band and cap in the metal's colour, a red charge window
+for tier, col, hi in (('copper', (190, 100, 62, A), (235, 150, 105, A)), ('iron', (200, 200, 208, A), (240, 240, 245, A)), ('gold', (240, 200, 50, A), (255, 240, 130, A)),
+                      ('diamond', (70, 220, 215, A), (170, 255, 250, A)), ('netherite', (74, 62, 68, A), (120, 105, 112, A))):
+    c = img(CLEAR)
+    rect(c, 6, 1, 9, 2, col); rect(c, 4, 3, 11, 14, DARK); rect(c, 5, 4, 10, 13, BLACK)
+    rect(c, 4, 3, 11, 4, col); rect(c, 4, 13, 11, 14, col); c[3][4] = hi; c[1][6] = hi
+    rect(c, 6, 6, 9, 11, RED); rect(c, 7, 7, 8, 10, BRIGHT); c[7][7] = GLOW
+    save('redalert_cell_' + tier, c)
+
+# Harvest Cart: a load of wheat with a hoe, same cart as the Forester
+WH = (214, 178, 62, A); WH_D = (150, 118, 34, A); WH_L = (240, 214, 110, A); SOIL = (96, 64, 40, A)
+def hoe(im, x, y):  # vertical handle, a flat blade turned to the left at the top: 8 wide, 8 high
+    rect(im, x + 5, y, x + 6, y + 7, HANDLE)
+    rect(im, x + 1, y, x + 6, y + 1, STEEL); rect(im, x + 1, y + 2, x + 2, y + 3, STEEL); im[y][x + 1] = WHITE; rect(im, x + 3, y + 1, x + 6, y + 1, STEEL_D)
+s = img(WH_D)
+for ox, w in ((0, 5), (5, 6), (11, 5)):
+    rect(s, ox, 11, ox + w - 1, 15, WH); rect(s, ox + 1, 12, ox + w - 2, 14, WH_L); rect(s, ox + 2, 13, ox + w - 3, 13, WH_D)
+rect(s, 0, 0, 15, 9, SOIL); rect(s, 0, 10, 15, 10, (60, 40, 24, A)); rect(s, 3, 0, 12, 9, BLACK); hoe(s, 4, 1)
+save('redalert_cart_harvest_side', s)
+t = img(WH)
+for x in (0, 4, 8, 12, 15): rect(t, x, 0, x, 15, WH_D)
+for y in range(16):
+    for x in range(16):
+        r = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+        if r <= 5.2 or (r <= 6.6 and (x + y) % 2 == 0): t[y][x] = STEEL
+        if 3.2 < r <= 4.0: t[y][x] = STEEL_D
+        if r <= 2.2: t[y][x] = (230, 190, 60, A)
+        if r <= 0.9: t[y][x] = BLACK
+save('redalert_cart_harvest_top', t)
+i = img(CLEAR)
+rect(i, 3, 0, 12, 8, SOIL); rect(i, 4, 0, 11, 8, BLACK); hoe(i, 4, 0)
+rect(i, 1, 8, 14, 9, BRIGHT); rect(i, 2, 10, 13, 12, RED); rect(i, 2, 13, 13, 13, DARK); rect(i, 7, 10, 8, 11, (60, 230, 80, A))
+rect(i, 3, 14, 4, 15, BLACK); rect(i, 11, 14, 12, 15, BLACK)
+save('redalert_cart_harvest_item', i)
+
+# Mining Cart: a load of stone with a pickaxe
+STONE = (128, 128, 134, A); STONE_D = (84, 84, 92, A); STONE_L = (170, 170, 176, A)
+def pick(im, x, y):  # vertical handle, an arched head across the top: 8 wide, 8 high
+    rect(im, x + 3, y + 1, x + 4, y + 7, HANDLE)
+    rect(im, x + 1, y, x + 6, y, STEEL); rect(im, x, y + 1, x + 1, y + 2, STEEL); rect(im, x + 6, y + 1, x + 7, y + 2, STEEL)
+    im[y][x + 1] = WHITE; im[y + 1][x] = WHITE; rect(im, x + 2, y + 1, x + 5, y + 1, STEEL_D)
+s = img(STONE_D)
+for ox, w in ((0, 5), (5, 6), (11, 5)):
+    rect(s, ox, 11, ox + w - 1, 15, STONE); rect(s, ox + 1, 12, ox + w - 2, 14, STONE_L); rect(s, ox + 2, 13, ox + w - 3, 13, STONE_D)
+rect(s, 0, 0, 15, 9, (50, 70, 110, A)); rect(s, 0, 10, 15, 10, (30, 44, 70, A)); rect(s, 3, 0, 12, 9, BLACK); pick(s, 4, 1)
+save('redalert_cart_miner_side', s)
+t = img(STONE)
+for x in (0, 4, 8, 12, 15): rect(t, x, 0, x, 15, STONE_D)
+for y in range(16):
+    for x in range(16):
+        r = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+        if r <= 5.2 or (r <= 6.6 and (x + y) % 2 == 0): t[y][x] = STEEL
+        if 3.2 < r <= 4.0: t[y][x] = STEEL_D
+        if r <= 2.2: t[y][x] = (60, 90, 150, A)
+        if r <= 0.9: t[y][x] = BLACK
+save('redalert_cart_miner_top', t)
+i = img(CLEAR)
+rect(i, 3, 0, 12, 8, (50, 70, 110, A)); rect(i, 4, 0, 11, 8, BLACK); pick(i, 4, 0)
+rect(i, 1, 8, 14, 9, BRIGHT); rect(i, 2, 10, 13, 12, RED); rect(i, 2, 13, 13, 13, DARK); rect(i, 7, 10, 8, 11, (60, 230, 80, A))
+rect(i, 3, 14, 4, 15, BLACK); rect(i, 11, 14, 12, 15, BLACK)
+save('redalert_cart_miner_item', i)

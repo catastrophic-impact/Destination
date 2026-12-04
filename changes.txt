@@ -48,3 +48,5 @@ CHANGES
 - 2026-12-03: Red Alert: switching off an ordinary hopper with a signal is free and needs no power.
 - 2026-12-03: Red Alert: every new step on a pressure plate makes hand power, also right after stepping off; standing on it counts once.
 - 2026-12-03: Recipe book: shows all recipes (no more unlocking); new button to list only what you can craft from your inventory.
+- 2026-12-04: Red Alert: cart batteries (copper 200 to netherite 1000) in a battery slot, tool slots on carts, new Harvest Cart (harvest, replant, cane, cactus, melons, tilling), Forester chops at 1/4 player speed and vines let go.
+- 2026-12-04: Red Alert Mining Cart (tunnel 3x2, lays rails, turns back when low), power = seconds of work for all tool carts, wiki updated.

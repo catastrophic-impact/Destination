@@ -3,6 +3,7 @@ local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. nam
 local ENT = "mcl_minecarts:redalert_forester_minecart"
 local store = core.get_mod_storage()
 local function count(e, match) local n = 0; for _, s in ipairs(mcl_entity_invs.load_inv(e, 27):get_list("main")) do if s:get_name():find(match) then n = n + s:get_count() end end return n end
+redalert.CHOP_SLOW = 0.01
 core.register_on_joinplayer(function(player)
 	if player:get_player_name() ~= "tester" then return end
 	local saved = core.deserialize(store:get_string("base"))
@@ -13,7 +14,7 @@ core.register_on_joinplayer(function(player)
 			local e
 			for _, o in pairs(core.luaentities) do if o.name == ENT and o.object:get_pos() and math.abs(o.object:get_pos().z - saved.z - 60) < 1 then e = o end end
 			check("after a restart the cart finishes its tree", logs == 0 and e ~= nil and count(e, "tree_oak$") == 40, "left " .. logs .. " stored " .. (e and count(e, "tree_oak$") or -1))
-			check("it paid for the whole tree and drove on", e ~= nil and e._redalert_charge <= 120 and e.object:get_pos().x - saved.x > 12, e and (e._redalert_charge .. " x=" .. string.format("%.1f", e.object:get_pos().x - saved.x)) or "gone")
+			check("it paid for the whole tree and drove on", e ~= nil and e._redalert_charge <= 165 and e.object:get_pos().x - saved.x > 12, e and (e._redalert_charge .. " x=" .. string.format("%.1f", e.object:get_pos().x - saved.x)) or "gone")
 			log("PERSIST_DONE"); core.request_shutdown()
 		end)
 		return
@@ -33,7 +34,7 @@ core.register_on_joinplayer(function(player)
 				N(P(8, h + 1, z + 1), "mcl_trees:leaves_oak")
 				local obj = core.add_entity(P(1, 1, z), ENT); local e = obj:get_luaentity()
 				e._railtype = core.get_item_group("mcl_minecarts:rail", "connect_to_raillike")
-				redalert.cart_set_charge(e, charge)
+				redalert.cart_give_battery(e, "copper", charge); redalert.cart_give_tool(e, "axe", "mcl_tools:axe_netherite")
 				if fill then local inv = mcl_entity_invs.load_inv(e, 27); for i = 1, 27 do inv:set_stack("main", i, "mcl_core:cobble 64") end; mcl_entity_invs.save_inv(e) end
 				mcl_minecarts:set_velocity(e, vector.new(1, 0, 0), 3)
 				return obj, e
@@ -57,7 +58,7 @@ core.register_on_joinplayer(function(player)
 					end)
 				end)
 				core.after(14, function()
-					check("a log a player took is skipped and not paid", took and logs(0) == 0 and count(a, "tree_oak$") == 14 and a._redalert_charge >= 200 - 28 - 6 and a._redalert_charge <= 200 - 28, "stored " .. count(a, "tree_oak$") .. " charge " .. a._redalert_charge)
+					check("a log a player took is skipped and not paid", took and logs(0) == 0 and count(a, "tree_oak$") == 14 and a._redalert_charge >= 200 - 14 - 6 and a._redalert_charge <= 200 - 14, "stored " .. count(a, "tree_oak$") .. " charge " .. a._redalert_charge)
 					check("too little charge: the tree stays and the cart drives past", logs(24) == 15 and oc:get_pos().x - base.x > 12, "left " .. logs(24))
 					check("full storage: the tree stays and the cart drives past", logs(36) == 6 and od:get_pos().x - base.x > 12, "left " .. logs(36))
 					check("an empty cart passes a tree", logs(48) == 6, "left " .. logs(48))

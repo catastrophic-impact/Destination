@@ -20,7 +20,7 @@ core.register_on_joinplayer(function(player)
 				local function progress() return core.get_meta(g1):get_float("progress"), core.get_meta(g2):get_float("progress") end
 				-- one network step with exactly `power` in the battery
 				local function one(power)
-					redalert.cart_set_charge(e, 0)
+					redalert.cart_give_battery(e, "copper", 0)
 					redalert.set_battery(batt, power, false)
 					local a, b = progress(); redalert.step(); local c, d = progress()
 					return e._redalert_charge, (c ~= a and 1 or 0), (d ~= b and 1 or 0), core.get_meta(batt):get_int("charge")

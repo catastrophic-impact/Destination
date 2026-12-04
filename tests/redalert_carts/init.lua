@@ -8,6 +8,7 @@ local function find(pos, r)
 		if e and e.name == ENT then return obj, e end
 	end
 end
+local function slot_charge(stack) local t = core.deserialize(stack:get_meta():get_string("slots")); return t and redalert.cell_charge(ItemStack(t.battery)) or 0 end
 local function cargo(e) local n = 0; for _, s in ipairs(mcl_entity_invs.load_inv(e, 27):get_list("main")) do n = n + s:get_count() end return n end
 local function fill(e, n) mcl_entity_invs.load_inv(e, 27):add_item("main", "mcl_core:cobble " .. n); mcl_entity_invs.save_inv(e) end
 local function inv_count(pos) local n = 0; for _, s in ipairs(core.get_meta(pos):get_inventory():get_list("main") or {}) do n = n + s:get_count() end return n end
@@ -35,8 +36,8 @@ core.register_on_joinplayer(function(player)
 		core.after(1, function()
 			for x = -2, 42 do for y = -1, 4 do for z = -3, 12 do core.set_node(P(x, y, z), { name = y <= 0 and "mcl_core:stone" or "air" }) end end end
 			local function rail(x, z) core.set_node(P(x, 1, z), { name = "mcl_minecarts:rail" }) end
-			local out = core.get_craft_result({ method = "normal", width = 3, items = { ItemStack("mcl_minecarts:minecart"), ItemStack("redalert:battery_0"), ItemStack("mcl_tools:axe_iron"), ItemStack("mcl_chests:chest") } })
-			check("recipe: minecart + battery + iron axe + chest", out.item:get_name() == ITEM, out.item:get_name())
+			local out = core.get_craft_result({ method = "normal", width = 3, items = { ItemStack("mcl_minecarts:minecart"), ItemStack("mcl_chests:chest"), ItemStack("mcl_redstone:redstone"), ItemStack("mcl_tools:axe_wood") } })
+			check("recipe: minecart + chest + redstone + wooden axe", out.item:get_name() == ITEM, out.item:get_name())
 			-- 1: loop with a charged cart, and an uncharged one on a long straight line
 			for i = 0, 8 do rail(i, 0); rail(i, 8); rail(0, i); rail(8, i) end
 			for x = 12, 40 do rail(x, 0) end
@@ -50,7 +51,7 @@ core.register_on_joinplayer(function(player)
 			core.after(1, function()
 				redalert.set_battery(P(20, 1, 5), 300, false)
 				local function place(pos, charge)
-					local stack = ItemStack(ITEM); if charge > 0 then stack:get_meta():set_int("charge", charge) end
+					local stack = ItemStack(ITEM); if charge > 0 then stack:get_meta():set_string("slots", core.serialize({ battery = redalert.cell_set(ItemStack("redalert:cell_copper"), charge):to_string() })) end
 					player:set_look_horizontal(-math.pi / 2)
 					core.registered_items[ITEM].on_place(stack, player, { type = "node", under = pos, above = vector.offset(pos, 0, 1, 0) })
 					local obj, e = find(pos, 0.8)
@@ -88,11 +89,11 @@ core.register_on_joinplayer(function(player)
 					check("an empty cart rolls out and stops like a standard one", pv < 0.1, string.format("speed %.2f x %.1f", pv, plain:get_pos().x - base.x))
 					local lines = le:_identifiable_lines()
 					check("Identifiable shows charge and storage", #lines == 2 and lines[1].text:find(tostring(le._redalert_charge)) ~= nil)
-					redalert.cart_set_charge(pe, 90)
+					redalert.cart_give_battery(pe, "copper", 90)
 					redalert.cart_pick_up(pe, player)
 					local got
-					for obj in core.objects_inside_radius(P(25, 1, 0), 30) do local e = obj:get_luaentity(); if e and e.name == "__builtin:item" and e.itemstring:find(ITEM, 1, true) then got = ItemStack(e.itemstring):get_meta():get_int("charge") end end
-					for _, s in ipairs(player:get_inventory():get_list("main")) do if s:get_name() == ITEM then got = got or s:get_meta():get_int("charge") end end
+					for obj in core.objects_inside_radius(P(25, 1, 0), 30) do local e = obj:get_luaentity(); if e and e.name == "__builtin:item" and e.itemstring:find(ITEM, 1, true) then got = slot_charge(ItemStack(e.itemstring)) end end
+					for _, s in ipairs(player:get_inventory():get_list("main")) do if s:get_name() == ITEM then got = got or slot_charge(s) end end
 					check("picking it up keeps the charge in the item", got == 90, tostring(got))
 					loop:remove()
 					local _, park = place(P(30, 1, 8), 123)

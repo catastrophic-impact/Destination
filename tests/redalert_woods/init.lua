@@ -2,6 +2,7 @@ local function log(s) core.log("action", "[REDALERT_TEST] " .. s) end
 local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. name .. (extra and (" (" .. extra .. ")") or "")) end
 local ENT = "mcl_minecarts:redalert_forester_minecart"
 local kinds = { { "birch" }, { "spruce" }, { "acacia" }, { "cherry_blossom" }, { "jungle", true }, { "spruce", true }, { "dark_oak", true } }
+redalert.CHOP_SLOW = 0.01
 core.register_on_joinplayer(function(player)
 	if player:get_player_name() ~= "tester" then return end
 	core.after(15, function()
@@ -29,7 +30,7 @@ core.register_on_joinplayer(function(player)
 					if grown then
 						local obj = core.add_entity(P(1, 1, z), ENT); local e = obj:get_luaentity()
 						e._railtype = core.get_item_group("mcl_minecarts:rail", "connect_to_raillike")
-						redalert.cart_set_charge(e, 200)
+						redalert.cart_give_battery(e, "copper", 200); redalert.cart_give_tool(e, "axe", "mcl_tools:axe_netherite")
 						mcl_entity_invs.load_inv(e, 27):add_item("main", sap .. " 4"); mcl_entity_invs.save_inv(e)
 						core.after(10, function() mcl_minecarts:set_velocity(e, vector.new(1, 0, 0), 3) end) -- growing the forest stalls the server
 						lanes[i].obj, lanes[i].e = obj, e

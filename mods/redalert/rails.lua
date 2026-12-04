@@ -164,6 +164,7 @@ local function station_tick(pos)
 		o:set_velocity(vector.zero()); o:set_acceleration(vector.zero())
 		local p = o:get_pos(); o:set_pos(vector.new(pos.x, p.y, pos.z))
 		state[h] = { cart = o, since = now }
+		if e then e._redalert_trip, e._redalert_home = 0, nil end -- a Mining Cart starts a new trip from here
 		return
 	end
 end
@@ -188,10 +189,10 @@ if base then
 		return e and redalert.carts[e.name] and e or nil
 	end
 	d._redalert_charge = function(pos) local e = held(pos); return e and math.min(redalert.CART_CHARGE_RATE, redalert.cart_missing(e)) or 0 end
-	d._redalert_charged = function(pos, n) local e = held(pos); if e then redalert.cart_set_charge(e, e._redalert_charge + n) end end
+	d._redalert_charged = function(pos, n) local e = held(pos); if e then redalert.cart_set_charge(e, e._redalert_charge + n); e._redalert_trip, e._redalert_home = 0, nil end end
 	d._redalert_step = function(pos, powered, wants, show)
 		local e = held(pos)
-		local holding = e and redalert.cart_missing(e) > 0 and S("Charging a cart: @1 / @2", e._redalert_charge, redalert.CART_BATTERY) or S("Holding a cart")
+		local holding = e and redalert.cart_missing(e) > 0 and S("Charging a cart: @1 / @2", e._redalert_charge, (e._redalert_cap or 0)) or S("Holding a cart")
 		show(S("Station Rail"), (not wants and S("Waiting for a cart")) or (powered and holding) or S("Waiting for power"))
 	end
 	d.on_rotate = function(pos, _, user)

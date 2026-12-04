@@ -9,7 +9,7 @@ core.register_on_joinplayer(function(player)
 		for x = -5, 5 do for z = 1, 8 do for y = 0, 4 do core.set_node(vector.offset(base, x, y, z), { name = "air" }) end end end
 		for x = -4, 4 do core.set_node(vector.offset(base, x, 0, 2), { name = "mcl_minecarts:rail" }) end
 		local obj = core.add_entity(vector.offset(base, 0, 0, 2), "mcl_minecarts:redalert_forester_minecart")
-		redalert.cart_set_charge(obj:get_luaentity(), 200)
+		redalert.cart_give_battery(obj:get_luaentity(), "copper", 200)
 		obj:set_yaw(math.rad(40))
 		player:get_inventory():set_stack("main", 2, ItemStack("redalert:forester_cart"))
 		player:set_pos(vector.offset(base, 0, 0.5, 0)); player:set_look_horizontal(0); player:set_look_vertical(0.6)
