@@ -3,7 +3,7 @@
 -- A new cart type is one redalert.register_cart call; hoppers, stations and saving follow from the registry redalert.carts.
 -- The entity names carry the mcl_minecarts: prefix because rails, stations and golden rails recognise carts by it.
 local S = core.get_translator("redalert")
-local BATTERY, RATE, BLOCKS, CRUISE = 200, 5, 5, 3
+local BATTERY, RATE, BLOCKS, CRUISE = 200, 20, 5, 3
 local LOW = BATTERY / 4
 redalert.CART_BATTERY, redalert.CART_CHARGE_RATE = BATTERY, RATE
 
@@ -134,6 +134,7 @@ function redalert.register_cart(spec)
 	end
 	def.on_punch = function(self, puncher, ...)
 		if puncher and puncher:is_player() and puncher:get_player_control().sneak then redalert.cart_pick_up(self, puncher); return end
+		if spec.interrupt then spec.interrupt(self) end
 		self._redalert_job = nil
 		return base.on_punch(self, puncher, ...)
 	end
@@ -143,13 +144,14 @@ function redalert.register_cart(spec)
 		local data = core.deserialize(staticdata or "")
 		self._redalert_charge = type(data) == "table" and data._redalert_charge or 0
 		local d = type(data) == "table" and data._redalert_working
-		if d then self._redalert_job = { dir = vector.new(d.x, d.y, d.z) } end -- was chopping: look again, then drive on
+		if d then self._redalert_job = { dir = vector.new(d.x, d.y, d.z), tree = data._redalert_tree, time = 0 } end -- was working: go on
 	end
 	def.get_staticdata = function(self)
 		local data = core.deserialize(save(self)) or {}
 		data._redalert_charge = self._redalert_charge
 		local d = self._redalert_job and self._redalert_job.dir
 		data._redalert_working = d and { x = d.x, y = d.y, z = d.z } or nil
+		data._redalert_tree = d and self._redalert_job.tree or nil
 		return core.serialize(data)
 	end
 	redalert.carts[spec.entity] = spec

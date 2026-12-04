@@ -21,11 +21,22 @@ core.register_on_joinplayer(function(player)
 				end
 				local _, e = cart(0, 100)
 				local _, empty = cart(9, 0)
+				-- a full cart: 26 slots of cobble and one stick stack with room for 1
+				for x = 0, 24 do core.set_node(P(x, 1, 13), { name = "mcl_minecarts:rail" }) end
+				local over, nofit = drop(P(8, 1, 12), "mcl_core:stick 3"), drop(P(14, 1, 12), "mcl_core:dirt 4")
+				local _, full = cart(13, 100)
+				local inv = mcl_entity_invs.load_inv(full, 27)
+				for i = 1, 26 do inv:set_stack("main", i, "mcl_core:cobble 64") end
+				inv:set_stack("main", 27, "mcl_core:stick 63"); mcl_entity_invs.save_inv(full)
 				core.after(10, function()
 					local function n(ent, item) local c = 0; for _, s in ipairs(mcl_entity_invs.load_inv(ent, 27):get_list("main")) do if s:get_name() == item then c = c + s:get_count() end end return c end
 					check("a charged cart takes items beside the track", n(e, "mcl_core:stick") == 3 and n(e, "mcl_core:cobble") == 5 and not near1:get_pos() and not near2:get_pos(), n(e, "mcl_core:stick") .. " sticks, " .. n(e, "mcl_core:cobble") .. " cobble")
 					check("an item 4 blocks away stays", far:get_pos() ~= nil)
 					check("an empty cart takes nothing", n(empty, "mcl_core:stick") == 0 and idle:get_pos() ~= nil)
+					local left = over:get_pos() and ItemStack(over:get_luaentity().itemstring):get_count() or 0
+					check("a nearly full cart takes only what fits", inv:get_list("main")[27]:get_count() == 64 and left == 2, "left on ground " .. left)
+					check("what does not fit stays on the ground", nofit:get_pos() ~= nil and ItemStack(nofit:get_luaentity().itemstring):get_count() == 4)
+					check("a full cart keeps rolling", full.object:get_pos() and full.object:get_pos().x - base.x > 16, full.object:get_pos() and string.format("x=%.1f", full.object:get_pos().x - base.x) or "gone")
 					log("SCENARIO_DONE"); core.request_shutdown()
 				end)
 			end)

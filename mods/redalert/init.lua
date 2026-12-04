@@ -1,10 +1,8 @@
 -- Red Alert: a power system for redstone.
 -- A network is the conductors that touch each other (power wire, batteries, generators, solar, machines; never plain blocks
--- or redstone wire) plus the consumers (doors, lamps, hoppers ...) that touch a conductor. Only a switch the player works
--- (lever, button, pressure plate) touching a consumer is free; every other signal needs power at the consumer. Repeaters,
--- comparators, torches and Junctions only pass the signal on. A network runs on what its generators and solar generators make,
--- plus its batteries (optional storage, 500 power). Everything that runs costs 1 power per second (at least 1 s per
--- activation). When power is short, as many as fit run: doors and pistons first, then the other redstone things, hoppers and
+-- or redstone wire) plus the consumers (doors, lamps, hoppers ...) that touch a conductor. Redstone only signals; acting costs
+-- power (see "the gate"). A network runs on what its generators and solar generators make, plus its batteries (optional storage,
+-- 500 power). When power is short, as many as fit run: doors and pistons first, then the other redstone things, hoppers and
 -- station rails in a fixed order; grinders, furnaces and charging carts share what is left, taking turns, and keep their progress.
 -- Wraps (listed in patches/MINECLONIA_CHANGES.md): mcl_redstone.get_power. Calls mcl_redstone.update_node.
 if destination_features and not destination_features.enabled("redalert") then return end -- switched off for this world
@@ -29,6 +27,9 @@ local UP, DOWN = vector.new(0, 1, 0), vector.new(0, -1, 0)
 -- signal parts that only pass a signal on: never charged, never blocked, and never a free source
 local function is_relay(name) return name:find("^mcl_repeaters:") ~= nil or name:find("^mcl_comparators:") ~= nil or name:find("^mcl_redstone_torch:") ~= nil or name:find("^redalert:junction") ~= nil end
 
+-- stock hoppers: a signal switches them off, which is rest: always free, they are never asked to pay
+local function is_stock_hopper(name) return name:find("^mcl_hoppers:") ~= nil end
+
 local class_cache = {}
 local function is_switch(name) local d = core.registered_nodes[name]; return name == "mcl_lever:lever_on" or name == "mcl_lever:lever_off" or (d and ((d.groups.button or 0) > 0)) end
 local function classify(name) -- "m" = conductor (power wire, battery, generator, machine ...), "l" = consumer leaf (reacts to redstone, touches a conductor), false = ignored
@@ -39,7 +40,7 @@ local function classify(name) -- "m" = conductor (power wire, battery, generator
 	elseif name == "mcl_lever:lever_on" or (def.groups.button_on or 0) > 0 then c = "m" -- a switched-on lever / held button conducts
 	elseif name == "mcl_lever:lever_off" or (def.groups.button or 0) == 1 then c = "g" -- a switch that is off: does not conduct, but is watched (turning on = hand crank)
 	elseif def._redalert or (def.groups.redalert_wire or 0) > 0 then c = "m"
-	elseif is_relay(name) then c = false
+	elseif is_relay(name) or is_stock_hopper(name) then c = false
 	elseif (def.groups.redstone_wire or 0) == 0 and def._mcl_redstone and def._mcl_redstone.update then c = "l"
 	else c = false end
 	class_cache[name] = c
@@ -116,8 +117,8 @@ local function build_net(start, map)
 			elseif kind == "machine" then net.machines[#net.machines + 1] = p
 			end
 			if net.size < MAX_NET then
-				if is_wire(def) then
-					net.wires[#net.wires + 1] = p
+				if is_wire(def) then net.wires[#net.wires + 1] = p end
+				if is_wire(def) and not def._redalert_face then
 					for _, d in ipairs(hdirs) do -- wires: four sides, climbing one step; up/down only to non-wire parts
 						local q = vector.add(p, d)
 						visit(q)
@@ -128,7 +129,8 @@ local function build_net(start, map)
 					end
 					for _, q in ipairs({ vector.add(p, UP), vector.add(p, DOWN) }) do
 						local n2 = get_node_or_nil(q)
-						if n2 and not is_wire(core.registered_nodes[n2.name]) then visit(q) end
+						local d2 = n2 and core.registered_nodes[n2.name]
+						if n2 and (not is_wire(d2) or d2._redalert_face) then visit(q) end
 					end
 				else
 					for _, d in ipairs(sixdirs) do visit(vector.add(p, d)) end
@@ -238,24 +240,74 @@ local function gen_formspec(left, total)
 	})
 end
 ---------------------------------------------------------------- the gate
--- a switch the player works: lever, button, pressure plate that is on
-local function is_player_source(name)
-	local def = core.registered_nodes[name]
-	return def ~= nil and (name == "mcl_lever:lever_on" or (def.groups.button_on or 0) > 0 or def.groups.pressure_plate == 2)
+-- Redstone signals, power lets things act. Doors, pistons, dispensers and the like pay 1 when they leave rest and then hold free
+-- while the signal stays; returning to rest is free. Lamps and powered/activator rails pay 1 per second while on. A hand action
+-- (lever on, button press, pressure plate step) makes HAND power that travels with its signal; it is used at once or lost.
+local HAND, HAND_TIME = 2, 3
+local function is_continuous(name) return name:find("^mcl_redstone_lamp:") ~= nil or name:find("golden_rail") ~= nil or name:find("activator_rail") ~= nil end
+
+-- a door is two nodes but one thing: the position that stands for it, and its other half
+local function halves(pos, name)
+	if name:find("door") and name:find("_t_%d") then return vector.offset(pos, 0, -1, 0), pos end
+	if name:find("door") and name:find("_b_%d") then return pos, vector.offset(pos, 0, 1, 0) end
+	return pos
 end
--- strongest power from player switches touching pos directly (not through wire or blocks): that is free
-local function free_power(pos, dir)
-	local free = 0
-	for _, d in ipairs(sixdirs) do
-		if not dir or (d.x == dir.x and d.y == dir.y and d.z == dir.z) then
-			local n2 = core.get_node(vector.add(pos, d))
-			if is_player_source(n2.name) then
-				local ok, p2 = pcall(core.registered_nodes[n2.name]._mcl_redstone.get_power, n2, vector.new(-d.x, -d.y, -d.z))
-				if ok and p2 and p2 > free then free = p2 end
+
+-- what has paid and holds (kept across restarts; keyed by position because pistons swap their node)
+local storage = core.get_mod_storage()
+local latched = {}
+for key in pairs(storage:to_table().fields) do
+	local h = tonumber(key:match("^latch_(%d+)$"))
+	if h then latched[h] = true end
+end
+local function set_latch(h, on)
+	if (latched[h] or false) == on then return end
+	latched[h] = on or nil
+	storage:set_string("latch_" .. string.format("%.0f", h), on and "1" or "")
+end
+core.register_on_dignode(function(pos) set_latch(hash(pos), false) end)
+
+-- hand power: a packet remembers every place the switch's signal can reach
+local packets, hand_until = {}, {}
+local function now_s() return core.get_us_time() / 1e6 end
+local function carries(name) return core.get_item_group(name, "redstone_wire") > 0 or is_relay(name) end
+local function reach_of(start)
+	local reach, queue, qi, n = { [hash(start)] = true }, { { pos = start, spread = true } }, 1, 0
+	while qi <= #queue and n < 600 do
+		local at = queue[qi]; qi = qi + 1
+		local wire = core.get_item_group(core.get_node(at.pos).name, "redstone_wire") > 0
+		for _, d in ipairs(sixdirs) do
+			local list = { vector.add(at.pos, d) }
+			if wire and d.y == 0 then list[2], list[3] = vector.offset(list[1], 0, 1, 0), vector.offset(list[1], 0, -1, 0) end
+			for i, q in ipairs(list) do
+				local h, name = hash(q), core.get_node(q).name
+				if i == 1 then reach[h] = true end
+				if carries(name) then
+					if not queue[h] then queue[h] = true; reach[h] = true; n = n + 1; queue[#queue + 1] = { pos = q, spread = true } end
+				elseif i == 1 and at.spread and not queue[h] and core.get_item_group(name, "opaque") == 1 and core.get_item_group(name, "solid") == 1 then
+					queue[h] = true; n = n + 1; queue[#queue + 1] = { pos = q, spread = false } -- a block passes it to its neighbours only
+				end
 			end
 		end
 	end
-	return free
+	return reach
+end
+
+function redalert.hand_action(pos)
+	packets[#packets + 1] = { reach = reach_of(pos), left = HAND, expires = now_s() + HAND_TIME }
+end
+
+local function take_hand(pos, other)
+	local t = now_s()
+	for i = #packets, 1, -1 do
+		local k = packets[i]
+		if k.expires < t or k.left < 1 then table.remove(packets, i)
+		elseif k.reach[hash(pos)] or (other and k.reach[hash(other)]) then
+			k.left = k.left - 1
+			return true
+		end
+	end
+	return false
 end
 
 -- ask for one unit between two steps (a consumer switching on, a station rail catching a cart): granted from what is spare
@@ -270,13 +322,88 @@ function redalert.request(pos)
 end
 
 local orig_get_power = mcl_redstone.get_power
+local function signal_at(pos, other)
+	return orig_get_power(pos) ~= 0 or (other ~= nil and orig_get_power(other) ~= 0)
+end
 mcl_redstone.get_power = function(pos, dir, option)
 	local p = orig_get_power(pos, dir, option)
-	if p == 0 or is_relay(core.get_node(pos).name) then return p end
-	if free_power(pos, dir) >= p then return p end
-	if redalert.request(pos) then return p end
+	local name = core.get_node(pos).name
+	if is_relay(name) or is_stock_hopper(name) then return p end
+	local main, second = halves(pos, name)
+	local other = second and (vector.equals(main, pos) and second or main)
+	local h = hash(main)
+	if p == 0 then
+		if latched[h] and not signal_at(pos, other) then set_latch(h, false) end
+		return 0
+	end
+	if is_continuous(name) then
+		if hand_until[h] then return p end
+		if take_hand(pos) then
+			hand_until[h] = true
+			-- the timer itself ends the unit (a lag spike can fire it early by the clock); then ask again: another unit, or dark
+			core.after(1, function() hand_until[h] = nil; mcl_redstone.update_node(pos) end)
+			return p
+		end
+		if redalert.request(pos) then return p end
+		return 0
+	end
+	if latched[h] then return p end
+	if take_hand(pos, other) or redalert.request(pos) or (other and redalert.request(other)) then
+		set_latch(h, true)
+		return p
+	end
 	return 0
 end
+-- a lamp lit by hand power when the server stopped would never be asked again
+core.register_lbm({ label = "Red Alert: recheck lit lamps", name = "redalert:recheck_lamps", nodenames = { "mcl_redstone_lamp:lamp_on" }, run_at_every_load = true,
+	action = function(pos) core.after(2, function() mcl_redstone.update_node(pos) end) end })
+redalert.latch = { halves = halves, set = set_latch, is = function(h) return latched[h] == true end, continuous = is_continuous }
+
+-- hand switches: Mineclonia places the "on" node with core.set_node, so its on_construct sees every action. A plate that is
+-- stood on is set again and again: that is one step, until we see the plate empty.
+local held = {} -- hash -> pressed plate with something still on it
+local function occupied(pos)
+	local def = core.registered_nodes[core.get_node(pos).name]
+	if not def or (def.groups.pressure_plate or 0) == 0 then return false end
+	local by = def._mcl_pressureplate_activated_by or { any = true }
+	for obj in core.objects_inside_radius(pos, 1) do
+		local e, p, props = obj:get_luaentity(), obj:get_pos(), obj:get_properties()
+		if p and props and not obj:get_attach() and (by.any or (by.mob and e and e.is_mob) or (by.player and obj:is_player())) then
+			local box = props.collisionbox
+			if (obj:is_player() or props.physical or (e and e.name == "__builtin:item")) and p.y + box[2] <= pos.y - 7 / 16
+				and p.x + box[1] < pos.x + 7 / 16 and p.x + box[4] > pos.x - 7 / 16
+				and p.z + box[3] < pos.z + 7 / 16 and p.z + box[6] > pos.z - 7 / 16 then return true end
+		end
+	end
+	return false
+end
+local held_acc = 0
+core.register_globalstep(function(dt)
+	held_acc = held_acc + dt
+	if held_acc < 0.1 then return end
+	held_acc = 0
+	for h, pos in pairs(held) do
+		if not occupied(pos) then held[h] = nil end
+	end
+end)
+core.register_on_mods_loaded(function()
+	for name, def in pairs(core.registered_nodes) do
+		local plate = def.groups.pressure_plate == 2
+		if name == "mcl_lever:lever_on" or (def.groups.button_on or 0) > 0 or plate then
+			local construct = def.on_construct
+			def.on_construct = function(pos, ...)
+				local fresh = true
+				if plate then
+					local h = hash(pos)
+					fresh = not held[h]
+					held[h] = vector.new(pos)
+				end
+				if fresh then redalert.hand_action(pos) end
+				if construct then return construct(pos, ...) end
+			end
+		end
+	end
+end)
 
 ---------------------------------------------------------------- generator and solar supply
 local function fuel_time(stack)
@@ -448,13 +575,21 @@ local function run_net(net, new_on)
 	end
 	-- demand: redstone consumers with a paid signal, hoppers and station rails with work, then machines with work
 	local first, machines, devices = {}, {}, {}
+	local listed, thing = {}, {} -- doors count once; hash -> what to latch when it is served
 	for _, c in ipairs(net.consumers) do
 		local h = hash(c.pos)
 		local n = get_node_or_nil(c.pos)
 		if n and classify(n.name) == "l" then
 			local ok, p = pcall(orig_get_power, c.pos)
-			local signal = ok and p ~= 0 and free_power(c.pos) < p
-			if signal or owed[h] then first[#first + 1] = { h = h, pos = c.pos, rank = rank(n.name), signal = signal } end
+			local signal = ok and p ~= 0
+			local main = redalert.latch.halves(c.pos, n.name)
+			local m, holds = hash(main), not redalert.latch.continuous(n.name)
+			if signal and holds and redalert.latch.is(m) then signal = false end -- paid when it left rest
+			if (signal or owed[h]) and not listed[m] then
+				listed[m] = true
+				if holds then thing[h] = m end
+				first[#first + 1] = { h = h, pos = c.pos, rank = rank(n.name), signal = signal }
+			end
 		end
 	end
 	for _, p in ipairs(net.machines) do
@@ -530,6 +665,7 @@ local function run_net(net, new_on)
 	share_charge(net, total, total > start)
 	for _, d in ipairs(devices) do d.def._redalert_step(d.pos, served[d.h] == true, d.wants, function(title, state) set_state(net, d.pos, title, state) end) end
 	for _, d in ipairs(first) do
+		if served[d.h] and thing[d.h] then redalert.latch.set(thing[d.h], true) end
 		if d.signal then new_on[d.h] = served[d.h] == true end
 	end
 end
@@ -729,6 +865,7 @@ core.register_globalstep(function(dt)
 end)
 
 dofile(core.get_modpath("redalert") .. "/wire.lua")
+dofile(core.get_modpath("redalert") .. "/wallwire.lua")
 dofile(core.get_modpath("redalert") .. "/machines.lua")
 dofile(core.get_modpath("redalert") .. "/rails.lua")
 dofile(core.get_modpath("redalert") .. "/carts.lua")

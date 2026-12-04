@@ -15,6 +15,9 @@ WIKI.mod({
           "**Mending is inert**, so Unbreaking is how gear lasts (see Legendary)."
         ] }
       ] },
+      { id: "recipes", title: "Recipe book", blocks: [
+        { p: "The recipe book lists every recipe from the start, nothing has to be unlocked. The button in its lower left corner switches between **All recipes** and **Can craft**, which lists only what you can craft right now from the items in your inventory." }
+      ] },
       { id: "mode", title: "Game modes", blocks: [
         { ul: [
           "A world's mode (Creative, Survival or Hardcore) is chosen when it is created and never changes (`game_mode` in the world's world.mt). In Survival and Hardcore worlds nobody can switch to Creative: HQ, `/gamemode` and old saved player data are refused. A world without the setting counts as Creative if its creative_mode setting is on, otherwise as Survival.",

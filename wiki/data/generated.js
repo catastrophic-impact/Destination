@@ -2773,7 +2773,7 @@ WIKI.gen={
 		},
 		"redalert:battery_0" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2796,7 +2796,7 @@ WIKI.gen={
 		},
 		"redalert:battery_0_c" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.\nLuminance: 8",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2819,7 +2819,7 @@ WIKI.gen={
 		},
 		"redalert:battery_1" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2842,7 +2842,7 @@ WIKI.gen={
 		},
 		"redalert:battery_1_c" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.\nLuminance: 8",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2865,7 +2865,7 @@ WIKI.gen={
 		},
 		"redalert:battery_2" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2888,7 +2888,7 @@ WIKI.gen={
 		},
 		"redalert:battery_2_c" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.\nLuminance: 8",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2911,7 +2911,7 @@ WIKI.gen={
 		},
 		"redalert:battery_3" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2934,7 +2934,7 @@ WIKI.gen={
 		},
 		"redalert:battery_3_c" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.\nLuminance: 8",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2957,7 +2957,7 @@ WIKI.gen={
 		},
 		"redalert:battery_4" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2980,7 +2980,7 @@ WIKI.gen={
 		},
 		"redalert:battery_4_c" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.\nLuminance: 8",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -3000,6 +3000,18 @@ WIKI.gen={
 			"mod" : "redalert",
 			"texture" : "redalert_battery_top_c.png",
 			"type" : "node"
+		},
+		"redalert:chest_cart" : 
+		{
+			"desc" : "Chest Cart\nRed cart with storage that picks up items beside the track",
+			"groups" : 
+			{
+				"minecart" : 1,
+				"transport" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cart_chest_item.png",
+			"type" : "craft"
 		},
 		"redalert:dust_copper" : 
 		{
@@ -3037,53 +3049,21 @@ WIKI.gen={
 			"texture" : "redalert_dust_iron.png",
 			"type" : "craft"
 		},
-		"redalert:frame_cobble" : 
+		"redalert:forester_cart" : 
 		{
-			"desc" : "Power Frame (Cobblestone)\nPowers every door, lamp or hopper touching it, and links to the power wires touching it",
+			"desc" : "Forester Cart\nRed cart that chops trees beside the track and replants them",
 			"groups" : 
 			{
-				"cobble" : 1,
-				"creative_breakable" : 1,
-				"material_stone" : 1,
-				"opaque" : 1,
-				"pickaxey" : 1,
-				"pickaxey_dig_default" : 13,
-				"pickaxey_dig_diamond" : 13,
-				"pickaxey_dig_gold" : 13,
-				"pickaxey_dig_iron" : 13,
-				"pickaxey_dig_stone" : 13,
-				"pickaxey_dig_wood" : 13,
-				"solid" : 1
+				"minecart" : 1,
+				"transport" : 1
 			},
 			"mod" : "redalert",
-			"texture" : "default_cobble.png^redalert_plug.png",
-			"type" : "node"
+			"texture" : "redalert_cart_forester_item.png",
+			"type" : "craft"
 		},
-		"redalert:frame_planks" : 
+		"redalert:frame" : 
 		{
-			"desc" : "Power Frame (Oak Planks)\nPowers every door, lamp or hopper touching it, and links to the power wires touching it\nFlammable",
-			"groups" : 
-			{
-				"axey" : 1,
-				"axey_dig" : 12,
-				"creative_breakable" : 1,
-				"fire_encouragement" : 5,
-				"fire_flammability" : 20,
-				"flammable" : 3,
-				"handy" : 1,
-				"handy_dig" : 16,
-				"material_wood" : 1,
-				"opaque" : 1,
-				"solid" : 1,
-				"wood" : 1
-			},
-			"mod" : "redalert",
-			"texture" : "default_wood.png^redalert_plug.png",
-			"type" : "node"
-		},
-		"redalert:frame_stonebrick" : 
-		{
-			"desc" : "Power Frame (Stone Bricks)\nPowers every door, lamp or hopper touching it, and links to the power wires touching it",
+			"desc" : "Power Frame\nPowers every door, lamp or hopper touching it, and links to the power wires touching it",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -3101,12 +3081,12 @@ WIKI.gen={
 				"stonebrick" : 1
 			},
 			"mod" : "redalert",
-			"texture" : "default_stone_brick.png^redalert_plug.png",
+			"texture" : "(redstone_redstone_block.png^[colorizehsl:24:90:22)^redalert_plug.png",
 			"type" : "node"
 		},
 		"redalert:generator" : 
 		{
-			"desc" : "Redstone Generator\nBurns fuel and charges connected batteries (5 power per second)",
+			"desc" : "Redstone Generator\nBurns fuel for the network (up to 5 power per second, only as much as is needed)",
 			"groups" : 
 			{
 				"container" : 4,
@@ -3128,7 +3108,7 @@ WIKI.gen={
 		},
 		"redalert:generator_on" : 
 		{
-			"desc" : "Redstone Generator\nBurns fuel and charges connected batteries (5 power per second)\nLuminance: 9",
+			"desc" : "Redstone Generator\nBurns fuel for the network (up to 5 power per second, only as much as is needed)\nLuminance: 9",
 			"groups" : 
 			{
 				"container" : 4,
@@ -3196,7 +3176,7 @@ WIKI.gen={
 		},
 		"redalert:junction" : 
 		{
-			"desc" : "Junction\nPower plus signal: relays a redstone signal to the blocks touching it",
+			"desc" : "Junction\nPower plus signal: takes a signal from redstone wire and gives it to the blocks touching it",
 			"groups" : 
 			{
 				"building_block" : 0,
@@ -3218,12 +3198,12 @@ WIKI.gen={
 				"stonecuttable" : 0
 			},
 			"mod" : "redalert",
-			"texture" : "default_stone_brick.png^redalert_plug.png^redalert_signal.png",
+			"texture" : "(redstone_redstone_block.png^[colorizehsl:24:90:22)^redalert_plug.png^redalert_signal.png",
 			"type" : "node"
 		},
 		"redalert:junction_on" : 
 		{
-			"desc" : "Junction\nPower plus signal: relays a redstone signal to the blocks touching it",
+			"desc" : "Junction\nPower plus signal: takes a signal from redstone wire and gives it to the blocks touching it",
 			"groups" : 
 			{
 				"building_block" : 0,
@@ -3246,17 +3226,16 @@ WIKI.gen={
 				"stonecuttable" : 0
 			},
 			"mod" : "redalert",
-			"texture" : "default_stone_brick.png^redalert_plug.png^redalert_signal_on.png",
+			"texture" : "(redstone_redstone_block.png^[colorizehsl:24:90:22)^redalert_plug.png^redalert_signal_on.png",
 			"type" : "node"
 		},
 		"redalert:power_hopper" : 
 		{
-			"desc" : "Power Hopper\nA hopper for a powered network: pulls from its front and from above, pushes out of its back",
+			"desc" : "Power Hopper\nA hopper for a powered network: takes in from the top, puts out through its tube",
 			"groups" : 
 			{
 				"container" : 2,
 				"creative_breakable" : 1,
-				"opaque" : 1,
 				"pickaxey" : 1,
 				"pickaxey_dig_default" : 16,
 				"pickaxey_dig_diamond" : 16,
@@ -3264,22 +3243,40 @@ WIKI.gen={
 				"pickaxey_dig_iron" : 16,
 				"pickaxey_dig_stone" : 16,
 				"pickaxey_dig_wood" : 16,
-				"solid" : 1,
 				"unmovable_by_piston" : 1
 			},
 			"mod" : "redalert",
 			"texture" : "redalert_powerhopper_item.png",
 			"type" : "node"
 		},
-		"redalert:power_hopper_on" : 
+		"redalert:power_hopper_flat" : 
 		{
-			"desc" : "Power Hopper\nA hopper for a powered network: pulls from its front and from above, pushes out of its back",
+			"desc" : "Horizontal Power Hopper\nTakes in at its mouth, puts out through the tube on the other end. Turn it with a screwdriver",
+			"groups" : 
+			{
+				"container" : 2,
+				"creative_breakable" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_powerhopper_item.png^[transformR90",
+			"type" : "node"
+		},
+		"redalert:power_hopper_flat_on" : 
+		{
+			"desc" : "Horizontal Power Hopper\nTakes in at its mouth, puts out through the tube on the other end. Turn it with a screwdriver",
 			"groups" : 
 			{
 				"container" : 2,
 				"creative_breakable" : 1,
 				"not_in_creative_inventory" : 1,
-				"opaque" : 1,
 				"pickaxey" : 1,
 				"pickaxey_dig_default" : 16,
 				"pickaxey_dig_diamond" : 16,
@@ -3288,7 +3285,71 @@ WIKI.gen={
 				"pickaxey_dig_stone" : 16,
 				"pickaxey_dig_wood" : 16,
 				"redstone_get_power" : 1,
-				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_powerhopper_item.png^[transformR90",
+			"type" : "node"
+		},
+		"redalert:power_hopper_on" : 
+		{
+			"desc" : "Power Hopper\nA hopper for a powered network: takes in from the top, puts out through its tube",
+			"groups" : 
+			{
+				"container" : 2,
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"redstone_get_power" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_powerhopper_item.png",
+			"type" : "node"
+		},
+		"redalert:power_hopper_side" : 
+		{
+			"desc" : "Power Hopper\nA hopper for a powered network: takes in from the top, puts out through its tube",
+			"groups" : 
+			{
+				"container" : 2,
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_powerhopper_item.png",
+			"type" : "node"
+		},
+		"redalert:power_hopper_side_on" : 
+		{
+			"desc" : "Power Hopper\nA hopper for a powered network: takes in from the top, puts out through its tube",
+			"groups" : 
+			{
+				"container" : 2,
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"redstone_get_power" : 1,
 				"unmovable_by_piston" : 1
 			},
 			"mod" : "redalert",
@@ -3342,7 +3403,7 @@ WIKI.gen={
 		},
 		"redalert:solar" : 
 		{
-			"desc" : "Solar Generator\nCharges connected batteries in daylight (1 power per 5 seconds)",
+			"desc" : "Solar Generator\nMakes 1 power per second in daylight",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -3402,7 +3463,7 @@ WIKI.gen={
 				"unsticky" : 1
 			},
 			"mod" : "redalert",
-			"texture" : "redalert_wire_dot.png^[colorize:#ff8c0a:200",
+			"texture" : "redstone_redstone_dust.png^[colorizehsl:28:95:28",
 			"type" : "node"
 		},
 		"redalert:wire_03" : 
@@ -4823,6 +4884,96 @@ WIKI.gen={
 			},
 			"mod" : "redalert",
 			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_face_up" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "[fill:16x16:#ffffff",
+			"type" : "node"
+		},
+		"redalert:wire_face_xn" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "[fill:16x16:#ffffff",
+			"type" : "node"
+		},
+		"redalert:wire_face_xp" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "[fill:16x16:#ffffff",
+			"type" : "node"
+		},
+		"redalert:wire_face_zn" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "[fill:16x16:#ffffff",
+			"type" : "node"
+		},
+		"redalert:wire_face_zp" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "[fill:16x16:#ffffff",
 			"type" : "node"
 		},
 		"redalert:wire_ff" : 

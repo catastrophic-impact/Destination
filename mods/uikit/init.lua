@@ -209,8 +209,18 @@ if rawget(_G, "mcl_formspec") then mcl_formspec.label_color = LIGHT end
 local function relabel(fs)
 	if type(fs) ~= "string" then return fs end
 	fs = fs:gsub("\27%(c@" .. DARK .. "%)", "\27(c@" .. LIGHT .. ")")
+	fs = fs:gsub("\27%(c@#383838%)", "\27(c@" .. LIGHT .. ")") -- the recipe book's page counter
 	-- stock text fields are drawn bright green by the engine: give each one our black box (not for formspecs built with uikit.field, which already have one)
-	if not fs:find("uikit_field.png", 1, true) then
+	-- Old-style formspecs (no formspec_version / real_coordinates, e.g. the recipe book) place fields differently from images: the box is
+	-- worked out with the engine's old-style formulas (guiFormSpecMenu.cpp: parseTextArea / getElementBasePos).
+	local old_style = not fs:find("formspec_version[", 1, true) and not fs:find("real_coordinates[true]", 1, true)
+	if old_style and not fs:find("uikit_field.png", 1, true) then
+		fs = fs:gsub("%f[%a]field%[([%d%.%-]+),([%d%.%-]+);([%d%.%-]+),([%d%.%-]+);([^;%]]*);", function(x, y, w, h, name)
+			return string.format("image[%.4f,%.4f;%.4f,0.8077;%s;2]style[%s;border=false;textcolor=#ffffff]field[%s,%s;%s,%s;%s;",
+				x - 0.3, y + h * 13 / 30 - 0.675, w * 1.25 - 0.25, T.tex.field, name, x, y, w, h, name)
+		end)
+	end
+	if not old_style and not fs:find("uikit_field.png", 1, true) then
 		fs = fs:gsub("%f[%a]field%[([%d%.%-]+),([%d%.%-]+);([%d%.%-]+),([%d%.%-]+);([^;%]]*);", function(x, y, w, h, name)
 			return string.format("background9[%s,%s;%s,%s;%s;false;2]style[%s;border=false;textcolor=#ffffff]field[%s,%s;%s,%s;%s;",
 				x, y, w, h, T.tex.field, name, x, y, w, h, name)

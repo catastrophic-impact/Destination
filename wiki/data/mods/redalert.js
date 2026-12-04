@@ -1,21 +1,21 @@
 WIKI.mod({
   id: "redalert", name: "Red Alert", group: "World", icon: "R", hue: 12, featured: false,
-  summary: "A power system for redstone: generators, solar panels, batteries, power wire and machines. Everything redstone switches needs power.",
+  summary: "A power system for redstone: generators, solar panels, batteries, power wire and machines. Redstone signals; power lets things act.",
   page: {
     requires: "Mineclonia, uikit (included)",
     install: "Server (works in single player too)",
     modid: "redalert",
-    intro: "Redstone gets a price. A lever, button or pressure plate touching a door or lamp works for free, because you are the power. Every other signal needs power at the thing it switches. Power travels on its own orange power wire. This is a world feature: you choose it when you create the world (it is on by default) and it cannot be switched later.",
+    intro: "Redstone tells things what to do, and power lets them do it. Your hand on a lever, button or pressure plate makes a little power too. Power travels on its own orange power wire. This is a world feature: you choose it when you create the world (it is on by default) and it cannot be switched later.",
     sections: [
       { id: "rules", title: "The rules", blocks: [
         { ul: [
-          "**Free:** a lever, button or pressure plate touching the thing it switches (no wire between).",
-          "**Paid:** everything else, such as redstone wire, redstone blocks, torches and observers. Each thing that is on costs 1 power per second (at least 1 second each time it switches on). Repeaters, comparators, torches and Junctions only pass the signal on and cost nothing themselves.",
+          "**Hand power:** turning a lever on, pressing a button or stepping on a pressure plate makes 2 power that travels with the signal, also along redstone wire. It is used at once or lost: enough to open a double door, or to light a lamp for 2 seconds. Standing on a plate counts once; step off and on again for more.",
+          "**What costs what:** doors, pistons, dispensers and the like pay 1 when they act and then hold for free while the signal stays; going back to rest is free. A signal can always switch off an ordinary hopper, even without power. Lamps and powered or activator rails pay 1 each second they are on. Redstone torches, redstone blocks, detector rails, observers and daylight sensors give a signal but no power.",
           "**Short of power:** as many things run as there is power for. Doors and pistons come first, then other redstone things, Power Hoppers and Station Rails. Grinders, furnaces and charging carts share what is left, 1 power at a time in turns, and machines keep their progress.",
           "**Power wire never touches redstone wire.** Power goes through power wire, batteries, generators, solar generators, machines, Power Frames and Junctions. Plain blocks do not carry power.",
           "A **network** is everything of that kind that touches, plus the doors, lamps, hoppers and the like that touch it. A network runs straight from its generators and solar panels. Batteries are optional: they store spare power (500 each, shared equally) for the night and for bursts."
         ] },
-        { shots: [ { img: "img/shots/redalert/wire.jpg", cap: "Power wire: dim on a dead network (left), bright orange with power (right). It turns yellow when there is not enough" } ] }
+        { shots: [ { img: "img/shots/redalert/wire.jpg", cap: "Power wire: dim on a dead network (left), bright orange with power (right). It turns yellow when there is not enough" }, { img: "img/shots/redalert/wallwire.jpg", cap: "Power wire running up a wall to a lamp" } ] }
       ] },
       { id: "start", title: "A first circuit", blocks: [
         { ul: [
@@ -27,7 +27,7 @@ WIKI.mod({
       ] },
       { id: "power", title: "Making and storing power", blocks: [
         { table: { head: ["Block", "What it does", "Recipe"], rows: [
-          ["Power Wire", "Carries power; climbs one step like redstone; orange = enough power, yellow = short, dim = no power", "Copper ingot + redstone dust (shapeless) = 6"],
+          ["Power Wire", "Carries power; climbs one step like redstone, or lies flat on walls and ceilings when clicked onto them; orange = enough power, yellow = short, dim = no power", "Copper ingot + redstone dust (shapeless) = 4"],
           ["Redstone Battery", "Optional storage: 500 power, lights up while charging. Keeps its charge when you pick it up and carry it", "Iron ingots in the corners, redstone dust on the edges, a redstone lamp in the middle"],
           ["Redstone Generator", "Burns coal or wood: up to 5 power per second, and only as fast as something needs it or a battery has room", "Iron ingots around a furnace, redstone dust below it"],
           ["Solar Generator", "1 power per second in daylight (nothing while rain or snow falls on it); what is not used charges batteries or is lost", "Glass row, redstone dust row, iron ingot row"],
@@ -38,10 +38,10 @@ WIKI.mod({
       { id: "doors", title: "Power Frame and Junction", blocks: [
         { p: "A door ignores a signal that comes through a block, so wire has to end right in front of it. The frame and the junction hide the wiring in the wall." },
         { ul: [
-          "**Power Frame** (cobblestone, stone bricks, oak planks): a solid block with an orange plug mark on every side. Power flows through it into everything that touches it. Craft two base blocks + 1 power wire = 2 frames.",
+          "**Power Frame:** a solid dark orange block with a plug mark on every side. Power flows through it into everything that touches it. Craft 2 stone + 1 power wire + 1 redstone dust = 2 frames.",
           "**Junction:** a frame that also passes on a signal. When a redstone wire runs into it, it signals everything beside it that is not a redstone wire, so a door standing next to it gets power and signal without a visible wire. Craft a stone brick + power wire + redstone dust."
         ] },
-        { shots: [ { img: "img/shots/redalert/frame.jpg", cap: "Power Frames (three kinds), a Junction, a lit Junction and a plain stone brick" } ] }
+        { shots: [ { img: "img/shots/redalert/frame.jpg", cap: "Power Frames and Junctions" } ] }
       ] },
       { id: "machines", title: "Machines", blocks: [
         { p: "Machines sit on the network and cost 1 power per second while they work. They need no fuel: coal goes into the Redstone Generator." },
@@ -60,13 +60,14 @@ WIKI.mod({
       ] },
       { id: "rails", title: "Rails", blocks: [
         { ul: [
-          "**Golden rails need power** (a lever or button right beside one is free). Without power they stay off.",
-          "**Wood Rail:** cheap (6 sticks + 1 planks makes 8), slower than a normal rail, and joins normal rails.",
+          "**Golden rails need power** and use 1 per second while on; a lever or button alone only gives a short burst. Without power they stay off.",
+          "**Wood Rail:** cheap (6 sticks + 1 planks makes 6), slower than a normal rail, and joins normal rails.",
           "**Station Rail:** a powered stop. A cart rolling onto it stops in the middle, waits at least 3 seconds and until every Power Hopper touching the rail has finished, then is pushed on the way it came (a cart you set down on it leaves the way you were facing; facing straight across the track picks one way by default). A screwdriver on a waiting cart or its rail turns it to the next way out. The direction is kept across restarts. A cart that arrived any other way without a direction is pushed away from a block, lever, button or power part at one end of the rail; with neither it stays. Touch it to a power wire, a battery or a Power Hopper. Without power it is an ordinary rail; a cart it is already holding waits until power returns. Craft an iron rail + power wire + redstone dust. Costs 1 power per second while it holds a cart.",
-          "**Forester Cart:** a red forestry cart with 27 slots of storage, a battery for 200 power and a motor. Craft a minecart + Redstone Battery + iron axe + chest. With charge the motor keeps it rolling (1 power per 5 blocks); empty, it is an ordinary cart you can punch along. A powered Station Rail charges it (up to 5 power per second; when power is short it shares with the machines) and holds it until it is full and the Power Hoppers beside it are done. Power Hoppers and ordinary hoppers load and unload it. Lights on its sides are green, yellow when low and dark when empty. Right-click opens the storage; sneak and punch picks it up with its charge. While charged and rolling it stops at a tree directly beside the track (either side), chops it (2 power per log, 180 at most), stores the logs and what the leaves drop (saplings, sticks, apples), replants from its own saplings and drives on. While charged and working it also picks up any item lying within 2 blocks of the track. Only trees with natural leaves are chopped, so wood you built is left alone. It skips a tree it cannot pay for or store. Hoppers leave it up to 16 saplings; you can load saplings in by hand. Large 2x2 trees will not regrow right beside a rail.",
+          "**Forester Cart:** a red forestry cart with 27 slots of storage, a battery for 200 power and a motor. Craft a minecart + Redstone Battery + iron axe + chest. With charge the motor keeps it rolling (1 power per 5 blocks); empty, it is an ordinary cart you can punch along. A powered Station Rail charges it (up to 20 power per second; when power is short it shares with the machines) and holds it until it is full and the Power Hoppers beside it are done. Power Hoppers and ordinary hoppers load and unload it. Lights on its sides are green, yellow when low and dark when empty. Right-click opens the storage; sneak and punch picks it up with its charge. While charged and rolling it stops at a tree directly beside the track (either side), chops it (2 power per log, 180 at most), stores the logs and what the leaves drop (saplings, sticks, apples), replants from its own saplings and drives on. While charged and working it also picks up any item lying within 2 blocks of the track. Only trees with natural leaves are chopped, so wood you built is left alone. It skips a tree it cannot pay for or store. Hoppers leave it up to 16 saplings; you can load saplings in by hand. Large 2x2 trees will not regrow right beside a rail.",
+          "The Forester breaks a tree log by log from the top. A log you take yourself costs it nothing; pushed or punched away, the rest of the tree falls at once, and it remembers its tree through a restart.",
           "**Chest Cart:** a red cart with 27 slots of storage, a battery for 200 power and a motor. Craft a minecart + Redstone Battery + chest. Charging, hoppers, lights, right-click and sneak-punch work like the Forester Cart. While charged and rolling it picks up any item lying within 2 blocks of the track; what does not fit stays."
         ] },
-        { shots: [ { img: "img/shots/redalert/station.jpg", cap: "A Station Rail with a Power Hopper on top, between normal rails" } ] },
+        { shots: [ { img: "img/shots/redalert/station.jpg", cap: "A Station Rail with a Power Hopper on top, between normal rails" }, { img: "img/shots/redalert/forester.jpg", cap: "A charged Forester Cart" } ] },
         { note: "Carts do not move by themselves: a player or a golden rail starts them." }
       ] },
       { id: "trouble", title: "If something stays off", blocks: [

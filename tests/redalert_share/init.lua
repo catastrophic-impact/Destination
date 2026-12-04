@@ -25,7 +25,7 @@ core.register_on_joinplayer(function(player)
 					local a, b = progress(); redalert.step(); local c, d = progress()
 					return e._redalert_charge, (c ~= a and 1 or 0), (d ~= b and 1 or 0), core.get_meta(batt):get_int("charge")
 				end
-				for _, c in ipairs({ { 11, 5, "10 spare: both grinders run, cart charges at 5", 3 }, { 5, 2, "4 spare: both grinders run, cart gets 2", 0 }, { 4, 1, "3 spare: one each", 0 } }) do
+				for _, c in ipairs({ { 25, 20, "plenty spare: both grinders run, cart charges at 20", 2 }, { 11, 8, "10 spare: both grinders run, cart gets 8", 0 }, { 5, 2, "4 spare: both grinders run, cart gets 2", 0 }, { 4, 1, "3 spare: one each", 0 } }) do
 					local cart, a, b, rest = one(c[1])
 					check(c[3], cart == c[2] and a == 1 and b == 1 and rest == c[4], string.format("cart %d grinders %d %d left %d", cart, a, b, rest))
 				end

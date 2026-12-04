@@ -1,10 +1,11 @@
--- Forester Cart work: a charged, rolling cart stops where a natural tree stands directly beside the track (any of the four sides),
--- chops for a few seconds, fells the whole tree at once (never leaves half a tree), stores logs and leaf drops, picks up items lying near, replants
--- from its own saplings and drives on. A tree counts as natural when at least MIN_LEAVES leaves that no player placed touch it.
+-- Forester Cart work: a charged, rolling cart stops where a natural tree stands directly beside the track (any of the four sides)
+-- and breaks it log by log from the top down (never leaves half a tree: pushed or punched away, the rest falls at once), stores
+-- logs and leaf drops, picks up items lying near, replants from its own saplings and drives on. A tree counts as natural when at
+-- least MIN_LEAVES leaves that no player placed touch it.
 local S = core.get_translator("redalert")
 local COST, MIN_LEAVES, MAX_LOGS = 2, 4, 200
 local MAX_COST = 180            -- a giant tree never asks for more than this, so a full cart can take it
-local PER_LOG, MAX_TIME = 0.25, 8   -- seconds of chopping
+local PER_LOG = 0.4             -- seconds per log
 local LEAF_REACH = 6
 local sides = { vector.new(1, 0, 0), vector.new(-1, 0, 0), vector.new(0, 0, 1), vector.new(0, 0, -1) }
 local touching = { sides[1], sides[2], sides[3], sides[4], vector.new(0, 1, 0), vector.new(0, -1, 0) }
@@ -116,19 +117,56 @@ local function harvest_leaves(e, tree, lo, hi, at)
 	end
 end
 
-local function fell(e, tree)
+-- remember what the felling needs: logs from the top down, where trunks stood on soil (for replanting) and the tree's bounds
+local function begin(tree)
 	local lo, hi, spots = vector.copy(tree.at), vector.copy(tree.at), {}
 	for _, p in ipairs(tree.logs) do
 		lo, hi = vector.new(math.min(lo.x, p.x), math.min(lo.y, p.y), math.min(lo.z, p.z)), vector.new(math.max(hi.x, p.x), math.max(hi.y, p.y), math.max(hi.z, p.z))
 		if core.get_item_group(core.get_node(vector.offset(p, 0, -1, 0)).name, "soil_sapling") > 1 then spots[#spots + 1] = p end
 	end
-	for _, p in ipairs(tree.logs) do
-		core.remove_node(p)
-		store(e, ItemStack(tree.log), tree.at)
+	table.sort(tree.logs, function(a, b) return a.y > b.y end)
+	tree.lo, tree.hi, tree.spots, tree.next, tree.paid = lo, hi, spots, 1, 0
+	return tree
+end
+
+-- break the next log that is still there (one a player took is skipped and costs nothing); false when none is left
+local function break_log(e, tree, show)
+	while tree.next <= #tree.logs do
+		local p = tree.logs[tree.next]
+		tree.next = tree.next + 1
+		local node = core.get_node(p)
+		if node.name == tree.log and not core.is_protected(p, "") then
+			if show then
+				local def = core.registered_nodes[tree.log]
+				if def.sounds and def.sounds.dug then core.sound_play(def.sounds.dug, { pos = p, max_hear_distance = 16 }, true) end
+				core.add_particlespawner({ amount = 16, time = 0.1, minpos = vector.offset(p, -0.4, -0.4, -0.4), maxpos = vector.offset(p, 0.4, 0.4, 0.4),
+					minvel = vector.new(-1, 0, -1), maxvel = vector.new(1, 2, 1), minacc = vector.new(0, -9, 0), maxacc = vector.new(0, -9, 0),
+					minexptime = 0.3, maxexptime = 0.8, minsize = 0.7, maxsize = 1.4, node = node, collisiondetection = true })
+			end
+			core.remove_node(p)
+			store(e, ItemStack(tree.log), tree.at)
+			local pay = math.min(COST, MAX_COST - tree.paid)
+			tree.paid = tree.paid + pay
+			redalert.cart_set_charge(e, e._redalert_charge - pay)
+			return true
+		end
 	end
-	redalert.cart_set_charge(e, e._redalert_charge - cost_of(tree))
-	harvest_leaves(e, tree, lo, hi, tree.at)
-	replant(e, tree.species, spots) -- after the leaves, so a sapling from this tree can go straight back in
+	return false
+end
+
+local function finish(e, tree)
+	harvest_leaves(e, tree, tree.lo, tree.hi, tree.at)
+	replant(e, tree.species, tree.spots) -- after the leaves, so a sapling from this tree can go straight back in
+end
+
+-- pushed or punched away in the middle of a tree: the rest falls at once, so no half trees stay behind
+local function interrupt(e)
+	local job = e._redalert_job
+	e._redalert_job = nil
+	if job and job.tree then
+		while break_log(e, job.tree) do end
+		finish(e, job.tree)
+	end
 end
 
 local function drive_on(e, job)
@@ -172,23 +210,16 @@ local function chop(e, dtime)
 	local rail = vector.round(pos)
 	local job = e._redalert_job
 	if job then
-		if e._punched or vector.length(e.object:get_velocity()) > 0.1 then e._redalert_job = nil; return false end -- pushed away
+		if e._punched or vector.length(e.object:get_velocity()) > 0.1 then interrupt(e); return false end -- pushed away
 		if not job.tree then
-			job.tree = next_tree(e, rail)
-			if not job.tree then drive_on(e, job); return true end
-			job.time = math.min(MAX_TIME, PER_LOG * #job.tree.logs)
-			job.sound = 0
+			local tree = next_tree(e, rail)
+			if not tree then drive_on(e, job); return true end
+			job.tree, job.time = begin(tree), PER_LOG
 		end
-		job.time, job.sound = job.time - dtime, job.sound - dtime
-		if job.sound <= 0 then
-			job.sound = 0.5
-			local def = core.registered_nodes[job.tree.log]
-			if def.sounds and def.sounds.dug then core.sound_play(def.sounds.dug, { pos = job.tree.at, max_hear_distance = 16 }, true) end
-		end
+		job.time = job.time - dtime
 		if job.time <= 0 then
-			local tree = find_tree(job.tree.at) -- still there?
-			if tree and e._redalert_charge >= cost_of(tree) then tree.at = job.tree.at; fell(e, tree) end
-			job.tree = nil
+			job.time = PER_LOG
+			if not break_log(e, job.tree, true) or job.tree.next > #job.tree.logs then finish(e, job.tree); job.tree = nil end
 		end
 		return true
 	end
@@ -224,11 +255,12 @@ redalert.register_cart({
 	id = "forester",
 	description = S("Forester Cart"),
 	tt_help = S("Red cart that chops trees beside the track and replants them"),
-	longdesc = S("A red cart that works as a forester. While it has charge and rolls, it stops at a tree standing directly beside the track, chops it, stores the logs and what the leaves drop, plants a new sapling from its storage and drives on. While charged and working it also picks up anything lying within 2 blocks of the track. It leaves wood you built alone: only trees with natural leaves are chopped. Chopping costs 2 power per log (180 at most), driving with its motor 1 power per 5 blocks. It skips a tree it cannot pay for or store. Hoppers leave it up to 16 saplings. A powered Station Rail charges its 200 battery and holds it until it is full and the Power Hoppers beside it are done. Empty, it is an ordinary cart you can punch along. Sneak and punch to pick it up."),
+	longdesc = S("A red cart that works as a forester. While it has charge and rolls, it stops at a tree standing directly beside the track, chops it down log by log, stores the logs and what the leaves drop, plants a new sapling from its storage and drives on. While charged and working it also picks up anything lying within 2 blocks of the track. It leaves wood you built alone: only trees with natural leaves are chopped. Chopping costs 2 power per log (180 at most), driving with its motor 1 power per 5 blocks. It skips a tree it cannot pay for or store. Hoppers leave it up to 16 saplings. A powered Station Rail charges its 200 battery and holds it until it is full and the Power Hoppers beside it are done. Empty, it is an ordinary cart you can punch along. Sneak and punch to pick it up."),
 	mesh_of = "mcl_minecarts:tnt_minecart", -- the model that carries a block
 	textures = { load_top, load_top, load_side, load_side, load_side, load_side },
 	slots = 27,
 	recipe = { "mcl_minecarts:minecart", "redalert:battery_0", "mcl_tools:axe_iron", "mcl_chests:chest" },
 	work = work,
+	interrupt = interrupt,
 	keep = { group = "sapling", count = 16 }, -- hoppers leave these in the cart
 })

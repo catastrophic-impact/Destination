@@ -15,7 +15,7 @@ if base then
 	d.sounds = mcl_sounds.node_sound_wood_defaults()
 	core.register_node("redalert:wood_rail", d)
 	core.register_craft({
-		output = "redalert:wood_rail 8",
+		output = "redalert:wood_rail 6",
 		recipe = {
 			{ "mcl_core:stick", "", "mcl_core:stick" },
 			{ "mcl_core:stick", "group:wood", "mcl_core:stick" },
@@ -173,7 +173,7 @@ if base then
 	d.name = nil
 	d.description = S("Station Rail")
 	d._tt_help = S("Powered stop: holds a cart until the Power Hoppers beside it are done, then sends it on")
-	d._doc_items_longdesc = S("A powered rail that stops a minecart rolling onto it, waits at least three seconds and until every Power Hopper touching it has finished moving items, then pushes the cart on the way it came (a cart set down on it by hand leaves the way you were facing; a screwdriver turns a waiting cart). It needs power: touch it to a power wire, a battery or a Power Hopper. Without power it is an ordinary rail. A red cart is also charged here (up to 5 power per second) and stays until it is full. Costs 1 power per second while it holds a cart.")
+	d._doc_items_longdesc = S("A powered rail that stops a minecart rolling onto it, waits at least three seconds and until every Power Hopper touching it has finished moving items, then pushes the cart on the way it came (a cart set down on it by hand leaves the way you were facing; a screwdriver turns a waiting cart). It needs power: touch it to a power wire, a battery or a Power Hopper. Without power it is an ordinary rail. A red cart is also charged here (up to 20 power per second) and stays until it is full. Costs 1 power per second while it holds a cart.")
 	d._doc_items_usagehelp = nil
 	d.tiles = { "redalert_woodrail.png^redalert_plug.png", "redalert_woodrail_curved.png", "redalert_woodrail_t_junction.png", "redalert_woodrail_crossing.png" }
 	d.inventory_image = "redalert_woodrail.png^redalert_plug.png"

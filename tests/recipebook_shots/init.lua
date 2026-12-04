@@ -1,0 +1,23 @@
+local function log(s) core.log("action", "[RECIPEBOOK_TEST] " .. s) end
+core.register_on_joinplayer(function(player)
+	if player:get_player_name() ~= "tester" then return end
+	core.after(15, function()
+		local inv = player:get_inventory()
+		inv:set_list("main", {})
+		local function send(fields) core.run_callbacks(core.registered_on_player_receive_fields, 5, player, "mcl_craftguide", fields) end
+		player:get_meta():set_int("luanti_fixes:recipes_craftable", 1)
+		mcl_craftguide.show("tester")
+		core.after(3, function() log("SHOT_READY book_empty") end)
+		core.after(14, function()
+			inv:add_item("main", "mcl_core:stick 2"); inv:add_item("main", "mcl_core:diamond 3"); inv:add_item("main", "mcl_trees:wood_oak 8")
+			mcl_craftguide.show("tester")
+			core.after(1, function() send({ ["mcl_tools:pick_diamond_inv"] = "x" }) end)
+			core.after(3, function() log("SHOT_READY book_craft") end)
+		end)
+		core.after(29, function()
+			send({ luanti_fixes_recipes = "x" })
+			core.after(3, function() log("SHOT_READY book_all") end)
+			core.after(14, function() log("SHOTS_DONE") end)
+		end)
+	end)
+end)

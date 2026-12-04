@@ -1,40 +1,32 @@
--- Power Frame: an opaque block (cobble, stone bricks, planks) with an orange plug mark on every side. It conducts power: every
+-- Power Frame: an opaque dark orange block with a plug mark on every side. It conducts power: every
 -- consumer touching it (a door beside it ...) is powered, and it joins the power wires/batteries it touches.
--- Junction: a stone-brick block with a plug and a signal mark. It conducts power like a frame AND acts as a signal relay: when a
+-- Junction: the same block with a plug and a signal mark. It conducts power like a frame AND acts as a signal relay: when a
 -- redstone wire (or any source) powers it, it powers its neighbours like a redstone block, so a door beside it gets power + signal
 -- without a visible wire in front of it (a door ignores signals through blocks).
 local S = core.get_translator("redalert")
-
-local bases = {
-	{ id = "cobble", item = "mcl_core:cobble", name = S("Power Frame (Cobblestone)") },
-	{ id = "stonebrick", item = "mcl_core:stonebrick", name = S("Power Frame (Stone Bricks)") },
-	{ id = "planks", item = "mcl_core:wood", name = S("Power Frame (Oak Planks)") },
-}
-for _, b in ipairs(bases) do
-	local bdef = core.registered_nodes[b.item]
-	if bdef then
-		local tile = type(bdef.tiles[1]) == "table" and bdef.tiles[1].name or bdef.tiles[1]
-		local groups = table.copy(bdef.groups)
-		groups.stonecuttable, groups.building_block = nil, nil
-		core.register_node("redalert:frame_" .. b.id, {
-			description = b.name,
-			_tt_help = S("Powers every door, lamp or hopper touching it, and links to the power wires touching it"),
-			_doc_items_longdesc = S("A solid block with a plug mark on every side. Power flows through it into everything that touches it, so doors and lamps can be powered without a visible wire."),
-			tiles = { tile .. "^redalert_plug.png" },
-			is_ground_content = false,
-			groups = groups,
-			sounds = bdef.sounds,
-			_mcl_blast_resistance = bdef._mcl_blast_resistance,
-			_mcl_hardness = bdef._mcl_hardness,
-			_redalert = "frame",
-		})
-		core.register_craft({ type = "shapeless", output = "redalert:frame_" .. b.id .. " 2", recipe = { b.item, b.item, "redalert:wire" } })
-	end
-end
+-- our own look for both blocks: the redstone block in dark orange
+local BODY = "(redstone_redstone_block.png^[colorizehsl:24:90:22)"
 
 local sb = core.registered_nodes["mcl_core:stonebrick"]
 if sb then
-	local tile = type(sb.tiles[1]) == "table" and sb.tiles[1].name or sb.tiles[1]
+	local groups = table.copy(sb.groups)
+	groups.stonecuttable, groups.building_block = nil, nil
+	core.register_node("redalert:frame", {
+		description = S("Power Frame"),
+		_tt_help = S("Powers every door, lamp or hopper touching it, and links to the power wires touching it"),
+		_doc_items_longdesc = S("A solid block with a plug mark on every side. Power flows through it into everything that touches it, so doors and lamps can be powered without a visible wire."),
+		tiles = { BODY .. "^redalert_plug.png" },
+		is_ground_content = false,
+		groups = groups,
+		sounds = sb.sounds,
+		_mcl_blast_resistance = sb._mcl_blast_resistance,
+		_mcl_hardness = sb._mcl_hardness,
+		_redalert = "frame",
+	})
+	core.register_craft({ type = "shapeless", output = "redalert:frame 2", recipe = { "mcl_core:stone", "mcl_core:stone", "redalert:wire", "mcl_redstone:redstone" } })
+	-- the three earlier frames (cobblestone, stone bricks, oak planks) became this one
+	for _, old in ipairs({ "cobble", "stonebrick", "planks" }) do core.register_alias("redalert:frame_" .. old, "redalert:frame") end
+
 	-- sides with redstone wire only take the signal in (the junction would otherwise power its own input and stay on for ever);
 	-- they are kept as bits in param2
 	local sides = { vector.new(1, 0, 0), vector.new(-1, 0, 0), vector.new(0, 1, 0), vector.new(0, -1, 0), vector.new(0, 0, 1), vector.new(0, 0, -1) }
@@ -57,7 +49,7 @@ if sb then
 			_tt_help = S("Power plus signal: takes a signal from redstone wire and gives it to the blocks touching it"),
 			_doc_items_create_entry = not on,
 			_doc_items_longdesc = not on and S("A power frame that also relays a redstone signal: when a redstone wire runs into it, it signals everything it touches, so a door beside it gets power and the signal without a visible wire in front.") or nil,
-			tiles = { tile .. "^redalert_plug.png^redalert_signal" .. (on and "_on" or "") .. ".png" },
+			tiles = { BODY .. "^redalert_plug.png^redalert_signal" .. (on and "_on" or "") .. ".png" },
 			is_ground_content = false,
 			groups = table.merge(table.copy(sb.groups), { stonecuttable = 0, building_block = 0, not_in_creative_inventory = on and 1 or 0 }),
 			sounds = sb.sounds,

@@ -14,13 +14,13 @@ core.register_on_joinplayer(function(player)
 			N(P(0, 0), RB); N(P(1, 0), W); N(P(2, 0), G)
 			-- B: same, plus a power wire from a charged battery touching the rail
 			N(P(0, 4), RB); N(P(1, 4), W); N(P(2, 4), G); N(P(2, 5), "redalert:wire"); N(P(1, 5), "redalert:battery_0"); redalert.set_battery(P(1, 5), 50, false)
-			-- C: redstone block directly beside the rail, no power at all: free
+			-- C: redstone block directly beside the rail, no power at all: signal only
 			N(P(0, 8), RB); N(P(1, 8), G)
 			core.after(4, function()
 				local function on(p) return core.get_node(p).name == "mcl_minecarts:golden_rail_on" end
 				check("A golden rail fed by redstone wire without power stays off", not on(P(2, 0)))
 				check("B with a power wire and a charged battery it switches on", on(P(2, 4)))
-				check("C a block directly beside it works for free", on(P(1, 8)))
+				check("C a redstone block beside it gives no power", not on(P(1, 8)))
 				log("SCENARIO_DONE"); core.after(1, core.request_shutdown)
 			end)
 		end)

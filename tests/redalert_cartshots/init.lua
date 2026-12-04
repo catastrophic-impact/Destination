@@ -1,6 +1,7 @@
 local function log(s) core.log("action", "[REDALERT_SHOTS] " .. s) end
 core.register_on_joinplayer(function(player)
 	if player:get_player_name() ~= "tester" then return end
+	core.after(10, function() player:hud_set_flags({ hotbar = false, healthbar = false, breathbar = false, crosshair = false, wielditem = false, minimap = false, basic_debug = false, chat = false }); if rawget(_G, "identifiable") and identifiable.get then identifiable.get(player).enabled = false end end)
 	core.after(15, function()
 		core.set_player_privs("tester", { interact = true, shout = true, server = true, fly = true })
 		core.set_timeofday(0.5)

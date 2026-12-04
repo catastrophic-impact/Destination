@@ -26,7 +26,7 @@ core.register_on_joinplayer(function(player)
 			core.set_node(P(2, 17), { name = "redalert:battery_0" }); redalert.set_battery(P(2, 17), 100, false)
 			core.after(4, function()
 				local function on(p) return core.get_node(p).name == "mcl_redstone_lamp:lamp_on" end
-				check("A a lever beside a lamp lights it without any power", on(P(1, 0)))
+				check("A a lever beside a lamp gives only a short light without a network", not on(P(1, 0)))
 				check("B signal through redstone wire without power: dead", not on(P(3, 4)))
 				check("C signal through wire + power wire + charged battery: lit", on(P(3, 8)))
 				check("D a plain block does not conduct power: dead", not on(P(3, 12)))

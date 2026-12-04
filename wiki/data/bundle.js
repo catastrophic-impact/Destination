@@ -2782,7 +2782,7 @@ WIKI.gen={
 		},
 		"redalert:battery_0" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2805,7 +2805,7 @@ WIKI.gen={
 		},
 		"redalert:battery_0_c" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.\nLuminance: 8",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2828,7 +2828,7 @@ WIKI.gen={
 		},
 		"redalert:battery_1" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2851,7 +2851,7 @@ WIKI.gen={
 		},
 		"redalert:battery_1_c" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.\nLuminance: 8",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2874,7 +2874,7 @@ WIKI.gen={
 		},
 		"redalert:battery_2" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2897,7 +2897,7 @@ WIKI.gen={
 		},
 		"redalert:battery_2_c" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.\nLuminance: 8",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2920,7 +2920,7 @@ WIKI.gen={
 		},
 		"redalert:battery_3" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2943,7 +2943,7 @@ WIKI.gen={
 		},
 		"redalert:battery_3_c" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.\nLuminance: 8",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2966,7 +2966,7 @@ WIKI.gen={
 		},
 		"redalert:battery_4" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -2989,7 +2989,7 @@ WIKI.gen={
 		},
 		"redalert:battery_4_c" : 
 		{
-			"desc" : "Redstone Battery\nStores 500 redstone power. Charged by generators.\nLuminance: 8",
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -3009,6 +3009,18 @@ WIKI.gen={
 			"mod" : "redalert",
 			"texture" : "redalert_battery_top_c.png",
 			"type" : "node"
+		},
+		"redalert:chest_cart" : 
+		{
+			"desc" : "Chest Cart\nRed cart with storage that picks up items beside the track",
+			"groups" : 
+			{
+				"minecart" : 1,
+				"transport" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cart_chest_item.png",
+			"type" : "craft"
 		},
 		"redalert:dust_copper" : 
 		{
@@ -3046,53 +3058,21 @@ WIKI.gen={
 			"texture" : "redalert_dust_iron.png",
 			"type" : "craft"
 		},
-		"redalert:frame_cobble" : 
+		"redalert:forester_cart" : 
 		{
-			"desc" : "Power Frame (Cobblestone)\nPowers every door, lamp or hopper touching it, and links to the power wires touching it",
+			"desc" : "Forester Cart\nRed cart that chops trees beside the track and replants them",
 			"groups" : 
 			{
-				"cobble" : 1,
-				"creative_breakable" : 1,
-				"material_stone" : 1,
-				"opaque" : 1,
-				"pickaxey" : 1,
-				"pickaxey_dig_default" : 13,
-				"pickaxey_dig_diamond" : 13,
-				"pickaxey_dig_gold" : 13,
-				"pickaxey_dig_iron" : 13,
-				"pickaxey_dig_stone" : 13,
-				"pickaxey_dig_wood" : 13,
-				"solid" : 1
+				"minecart" : 1,
+				"transport" : 1
 			},
 			"mod" : "redalert",
-			"texture" : "default_cobble.png^redalert_plug.png",
-			"type" : "node"
+			"texture" : "redalert_cart_forester_item.png",
+			"type" : "craft"
 		},
-		"redalert:frame_planks" : 
+		"redalert:frame" : 
 		{
-			"desc" : "Power Frame (Oak Planks)\nPowers every door, lamp or hopper touching it, and links to the power wires touching it\nFlammable",
-			"groups" : 
-			{
-				"axey" : 1,
-				"axey_dig" : 12,
-				"creative_breakable" : 1,
-				"fire_encouragement" : 5,
-				"fire_flammability" : 20,
-				"flammable" : 3,
-				"handy" : 1,
-				"handy_dig" : 16,
-				"material_wood" : 1,
-				"opaque" : 1,
-				"solid" : 1,
-				"wood" : 1
-			},
-			"mod" : "redalert",
-			"texture" : "default_wood.png^redalert_plug.png",
-			"type" : "node"
-		},
-		"redalert:frame_stonebrick" : 
-		{
-			"desc" : "Power Frame (Stone Bricks)\nPowers every door, lamp or hopper touching it, and links to the power wires touching it",
+			"desc" : "Power Frame\nPowers every door, lamp or hopper touching it, and links to the power wires touching it",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -3110,12 +3090,12 @@ WIKI.gen={
 				"stonebrick" : 1
 			},
 			"mod" : "redalert",
-			"texture" : "default_stone_brick.png^redalert_plug.png",
+			"texture" : "(redstone_redstone_block.png^[colorizehsl:24:90:22)^redalert_plug.png",
 			"type" : "node"
 		},
 		"redalert:generator" : 
 		{
-			"desc" : "Redstone Generator\nBurns fuel and charges connected batteries (5 power per second)",
+			"desc" : "Redstone Generator\nBurns fuel for the network (up to 5 power per second, only as much as is needed)",
 			"groups" : 
 			{
 				"container" : 4,
@@ -3137,7 +3117,7 @@ WIKI.gen={
 		},
 		"redalert:generator_on" : 
 		{
-			"desc" : "Redstone Generator\nBurns fuel and charges connected batteries (5 power per second)\nLuminance: 9",
+			"desc" : "Redstone Generator\nBurns fuel for the network (up to 5 power per second, only as much as is needed)\nLuminance: 9",
 			"groups" : 
 			{
 				"container" : 4,
@@ -3205,7 +3185,7 @@ WIKI.gen={
 		},
 		"redalert:junction" : 
 		{
-			"desc" : "Junction\nPower plus signal: relays a redstone signal to the blocks touching it",
+			"desc" : "Junction\nPower plus signal: takes a signal from redstone wire and gives it to the blocks touching it",
 			"groups" : 
 			{
 				"building_block" : 0,
@@ -3227,12 +3207,12 @@ WIKI.gen={
 				"stonecuttable" : 0
 			},
 			"mod" : "redalert",
-			"texture" : "default_stone_brick.png^redalert_plug.png^redalert_signal.png",
+			"texture" : "(redstone_redstone_block.png^[colorizehsl:24:90:22)^redalert_plug.png^redalert_signal.png",
 			"type" : "node"
 		},
 		"redalert:junction_on" : 
 		{
-			"desc" : "Junction\nPower plus signal: relays a redstone signal to the blocks touching it",
+			"desc" : "Junction\nPower plus signal: takes a signal from redstone wire and gives it to the blocks touching it",
 			"groups" : 
 			{
 				"building_block" : 0,
@@ -3255,17 +3235,16 @@ WIKI.gen={
 				"stonecuttable" : 0
 			},
 			"mod" : "redalert",
-			"texture" : "default_stone_brick.png^redalert_plug.png^redalert_signal_on.png",
+			"texture" : "(redstone_redstone_block.png^[colorizehsl:24:90:22)^redalert_plug.png^redalert_signal_on.png",
 			"type" : "node"
 		},
 		"redalert:power_hopper" : 
 		{
-			"desc" : "Power Hopper\nA hopper for a powered network: pulls from its front and from above, pushes out of its back",
+			"desc" : "Power Hopper\nA hopper for a powered network: takes in from the top, puts out through its tube",
 			"groups" : 
 			{
 				"container" : 2,
 				"creative_breakable" : 1,
-				"opaque" : 1,
 				"pickaxey" : 1,
 				"pickaxey_dig_default" : 16,
 				"pickaxey_dig_diamond" : 16,
@@ -3273,22 +3252,40 @@ WIKI.gen={
 				"pickaxey_dig_iron" : 16,
 				"pickaxey_dig_stone" : 16,
 				"pickaxey_dig_wood" : 16,
-				"solid" : 1,
 				"unmovable_by_piston" : 1
 			},
 			"mod" : "redalert",
 			"texture" : "redalert_powerhopper_item.png",
 			"type" : "node"
 		},
-		"redalert:power_hopper_on" : 
+		"redalert:power_hopper_flat" : 
 		{
-			"desc" : "Power Hopper\nA hopper for a powered network: pulls from its front and from above, pushes out of its back",
+			"desc" : "Horizontal Power Hopper\nTakes in at its mouth, puts out through the tube on the other end. Turn it with a screwdriver",
+			"groups" : 
+			{
+				"container" : 2,
+				"creative_breakable" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_powerhopper_item.png^[transformR90",
+			"type" : "node"
+		},
+		"redalert:power_hopper_flat_on" : 
+		{
+			"desc" : "Horizontal Power Hopper\nTakes in at its mouth, puts out through the tube on the other end. Turn it with a screwdriver",
 			"groups" : 
 			{
 				"container" : 2,
 				"creative_breakable" : 1,
 				"not_in_creative_inventory" : 1,
-				"opaque" : 1,
 				"pickaxey" : 1,
 				"pickaxey_dig_default" : 16,
 				"pickaxey_dig_diamond" : 16,
@@ -3297,7 +3294,71 @@ WIKI.gen={
 				"pickaxey_dig_stone" : 16,
 				"pickaxey_dig_wood" : 16,
 				"redstone_get_power" : 1,
-				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_powerhopper_item.png^[transformR90",
+			"type" : "node"
+		},
+		"redalert:power_hopper_on" : 
+		{
+			"desc" : "Power Hopper\nA hopper for a powered network: takes in from the top, puts out through its tube",
+			"groups" : 
+			{
+				"container" : 2,
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"redstone_get_power" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_powerhopper_item.png",
+			"type" : "node"
+		},
+		"redalert:power_hopper_side" : 
+		{
+			"desc" : "Power Hopper\nA hopper for a powered network: takes in from the top, puts out through its tube",
+			"groups" : 
+			{
+				"container" : 2,
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_powerhopper_item.png",
+			"type" : "node"
+		},
+		"redalert:power_hopper_side_on" : 
+		{
+			"desc" : "Power Hopper\nA hopper for a powered network: takes in from the top, puts out through its tube",
+			"groups" : 
+			{
+				"container" : 2,
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"redstone_get_power" : 1,
 				"unmovable_by_piston" : 1
 			},
 			"mod" : "redalert",
@@ -3351,7 +3412,7 @@ WIKI.gen={
 		},
 		"redalert:solar" : 
 		{
-			"desc" : "Solar Generator\nCharges connected batteries in daylight (1 power per 5 seconds)",
+			"desc" : "Solar Generator\nMakes 1 power per second in daylight",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -3411,7 +3472,7 @@ WIKI.gen={
 				"unsticky" : 1
 			},
 			"mod" : "redalert",
-			"texture" : "redalert_wire_dot.png^[colorize:#ff8c0a:200",
+			"texture" : "redstone_redstone_dust.png^[colorizehsl:28:95:28",
 			"type" : "node"
 		},
 		"redalert:wire_03" : 
@@ -4832,6 +4893,96 @@ WIKI.gen={
 			},
 			"mod" : "redalert",
 			"texture" : "redalert_wire_dot.png^redalert_wire_line.png^(redalert_wire_line.png^[transformR90)",
+			"type" : "node"
+		},
+		"redalert:wire_face_up" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "[fill:16x16:#ffffff",
+			"type" : "node"
+		},
+		"redalert:wire_face_xn" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "[fill:16x16:#ffffff",
+			"type" : "node"
+		},
+		"redalert:wire_face_xp" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "[fill:16x16:#ffffff",
+			"type" : "node"
+		},
+		"redalert:wire_face_zn" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "[fill:16x16:#ffffff",
+			"type" : "node"
+		},
+		"redalert:wire_face_zp" : 
+		{
+			"desc" : "Power Wire",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"destroy_by_lava_flow" : 1,
+				"dig_by_piston" : 1,
+				"dig_by_water" : 1,
+				"dig_immediate" : 3,
+				"not_in_creative_inventory" : 1,
+				"redalert_wire" : 1,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "[fill:16x16:#ffffff",
 			"type" : "node"
 		},
 		"redalert:wire_ff" : 
@@ -6949,6 +7100,9 @@ WIKI.mod({
           "**Mending is inert**, so Unbreaking is how gear lasts (see Legendary)."
         ] }
       ] },
+      { id: "recipes", title: "Recipe book", blocks: [
+        { p: "The recipe book lists every recipe from the start, nothing has to be unlocked. The button in its lower left corner switches between **All recipes** and **Can craft**, which lists only what you can craft right now from the items in your inventory." }
+      ] },
       { id: "mode", title: "Game modes", blocks: [
         { ul: [
           "A world's mode (Creative, Survival or Hardcore) is chosen when it is created and never changes (`game_mode` in the world's world.mt). In Survival and Hardcore worlds nobody can switch to Creative: HQ, `/gamemode` and old saved player data are refused. A world without the setting counts as Creative if its creative_mode setting is on, otherwise as Survival.",
@@ -7228,22 +7382,22 @@ WIKI.mod({
 });
 WIKI.mod({
   id: "redalert", name: "Red Alert", group: "World", icon: "R", hue: 12, featured: false,
-  summary: "A power system for redstone: generators, solar panels, batteries, power wire and machines. Everything redstone switches needs power.",
+  summary: "A power system for redstone: generators, solar panels, batteries, power wire and machines. Redstone signals; power lets things act.",
   page: {
     requires: "Mineclonia, uikit (included)",
     install: "Server (works in single player too)",
     modid: "redalert",
-    intro: "Redstone gets a price. A lever, button or pressure plate touching a door or lamp works for free, because you are the power. Every other signal needs power at the thing it switches. Power travels on its own orange power wire. This is a world feature: you choose it when you create the world (it is on by default) and it cannot be switched later.",
+    intro: "Redstone tells things what to do, and power lets them do it. Your hand on a lever, button or pressure plate makes a little power too. Power travels on its own orange power wire. This is a world feature: you choose it when you create the world (it is on by default) and it cannot be switched later.",
     sections: [
       { id: "rules", title: "The rules", blocks: [
         { ul: [
-          "**Free:** a lever, button or pressure plate touching the thing it switches (no wire between).",
-          "**Paid:** everything else, such as redstone wire, redstone blocks, torches and observers. Each thing that is on costs 1 power per second (at least 1 second each time it switches on). Repeaters, comparators, torches and Junctions only pass the signal on and cost nothing themselves.",
+          "**Hand power:** turning a lever on, pressing a button or stepping on a pressure plate makes 2 power that travels with the signal, also along redstone wire. It is used at once or lost: enough to open a double door, or to light a lamp for 2 seconds. Standing on a plate counts once; step off and on again for more.",
+          "**What costs what:** doors, pistons, dispensers and the like pay 1 when they act and then hold for free while the signal stays; going back to rest is free. A signal can always switch off an ordinary hopper, even without power. Lamps and powered or activator rails pay 1 each second they are on. Redstone torches, redstone blocks, detector rails, observers and daylight sensors give a signal but no power.",
           "**Short of power:** as many things run as there is power for. Doors and pistons come first, then other redstone things, Power Hoppers and Station Rails. Grinders, furnaces and charging carts share what is left, 1 power at a time in turns, and machines keep their progress.",
           "**Power wire never touches redstone wire.** Power goes through power wire, batteries, generators, solar generators, machines, Power Frames and Junctions. Plain blocks do not carry power.",
           "A **network** is everything of that kind that touches, plus the doors, lamps, hoppers and the like that touch it. A network runs straight from its generators and solar panels. Batteries are optional: they store spare power (500 each, shared equally) for the night and for bursts."
         ] },
-        { shots: [ { img: "img/shots/redalert/wire.jpg", cap: "Power wire: dim on a dead network (left), bright orange with power (right). It turns yellow when there is not enough" } ] }
+        { shots: [ { img: "img/shots/redalert/wire.jpg", cap: "Power wire: dim on a dead network (left), bright orange with power (right). It turns yellow when there is not enough" }, { img: "img/shots/redalert/wallwire.jpg", cap: "Power wire running up a wall to a lamp" } ] }
       ] },
       { id: "start", title: "A first circuit", blocks: [
         { ul: [
@@ -7255,7 +7409,7 @@ WIKI.mod({
       ] },
       { id: "power", title: "Making and storing power", blocks: [
         { table: { head: ["Block", "What it does", "Recipe"], rows: [
-          ["Power Wire", "Carries power; climbs one step like redstone; orange = enough power, yellow = short, dim = no power", "Copper ingot + redstone dust (shapeless) = 6"],
+          ["Power Wire", "Carries power; climbs one step like redstone, or lies flat on walls and ceilings when clicked onto them; orange = enough power, yellow = short, dim = no power", "Copper ingot + redstone dust (shapeless) = 4"],
           ["Redstone Battery", "Optional storage: 500 power, lights up while charging. Keeps its charge when you pick it up and carry it", "Iron ingots in the corners, redstone dust on the edges, a redstone lamp in the middle"],
           ["Redstone Generator", "Burns coal or wood: up to 5 power per second, and only as fast as something needs it or a battery has room", "Iron ingots around a furnace, redstone dust below it"],
           ["Solar Generator", "1 power per second in daylight (nothing while rain or snow falls on it); what is not used charges batteries or is lost", "Glass row, redstone dust row, iron ingot row"],
@@ -7266,10 +7420,10 @@ WIKI.mod({
       { id: "doors", title: "Power Frame and Junction", blocks: [
         { p: "A door ignores a signal that comes through a block, so wire has to end right in front of it. The frame and the junction hide the wiring in the wall." },
         { ul: [
-          "**Power Frame** (cobblestone, stone bricks, oak planks): a solid block with an orange plug mark on every side. Power flows through it into everything that touches it. Craft two base blocks + 1 power wire = 2 frames.",
+          "**Power Frame:** a solid dark orange block with a plug mark on every side. Power flows through it into everything that touches it. Craft 2 stone + 1 power wire + 1 redstone dust = 2 frames.",
           "**Junction:** a frame that also passes on a signal. When a redstone wire runs into it, it signals everything beside it that is not a redstone wire, so a door standing next to it gets power and signal without a visible wire. Craft a stone brick + power wire + redstone dust."
         ] },
-        { shots: [ { img: "img/shots/redalert/frame.jpg", cap: "Power Frames (three kinds), a Junction, a lit Junction and a plain stone brick" } ] }
+        { shots: [ { img: "img/shots/redalert/frame.jpg", cap: "Power Frames and Junctions" } ] }
       ] },
       { id: "machines", title: "Machines", blocks: [
         { p: "Machines sit on the network and cost 1 power per second while they work. They need no fuel: coal goes into the Redstone Generator." },
@@ -7288,13 +7442,14 @@ WIKI.mod({
       ] },
       { id: "rails", title: "Rails", blocks: [
         { ul: [
-          "**Golden rails need power** (a lever or button right beside one is free). Without power they stay off.",
-          "**Wood Rail:** cheap (6 sticks + 1 planks makes 8), slower than a normal rail, and joins normal rails.",
+          "**Golden rails need power** and use 1 per second while on; a lever or button alone only gives a short burst. Without power they stay off.",
+          "**Wood Rail:** cheap (6 sticks + 1 planks makes 6), slower than a normal rail, and joins normal rails.",
           "**Station Rail:** a powered stop. A cart rolling onto it stops in the middle, waits at least 3 seconds and until every Power Hopper touching the rail has finished, then is pushed on the way it came (a cart you set down on it leaves the way you were facing; facing straight across the track picks one way by default). A screwdriver on a waiting cart or its rail turns it to the next way out. The direction is kept across restarts. A cart that arrived any other way without a direction is pushed away from a block, lever, button or power part at one end of the rail; with neither it stays. Touch it to a power wire, a battery or a Power Hopper. Without power it is an ordinary rail; a cart it is already holding waits until power returns. Craft an iron rail + power wire + redstone dust. Costs 1 power per second while it holds a cart.",
-          "**Forester Cart:** a red forestry cart with 27 slots of storage, a battery for 200 power and a motor. Craft a minecart + Redstone Battery + iron axe + chest. With charge the motor keeps it rolling (1 power per 5 blocks); empty, it is an ordinary cart you can punch along. A powered Station Rail charges it (up to 5 power per second; when power is short it shares with the machines) and holds it until it is full and the Power Hoppers beside it are done. Power Hoppers and ordinary hoppers load and unload it. Lights on its sides are green, yellow when low and dark when empty. Right-click opens the storage; sneak and punch picks it up with its charge. While charged and rolling it stops at a tree directly beside the track (either side), chops it (2 power per log, 180 at most), stores the logs and what the leaves drop (saplings, sticks, apples), replants from its own saplings and drives on. While charged and working it also picks up any item lying within 2 blocks of the track. Only trees with natural leaves are chopped, so wood you built is left alone. It skips a tree it cannot pay for or store. Hoppers leave it up to 16 saplings; you can load saplings in by hand. Large 2x2 trees will not regrow right beside a rail.",
+          "**Forester Cart:** a red forestry cart with 27 slots of storage, a battery for 200 power and a motor. Craft a minecart + Redstone Battery + iron axe + chest. With charge the motor keeps it rolling (1 power per 5 blocks); empty, it is an ordinary cart you can punch along. A powered Station Rail charges it (up to 20 power per second; when power is short it shares with the machines) and holds it until it is full and the Power Hoppers beside it are done. Power Hoppers and ordinary hoppers load and unload it. Lights on its sides are green, yellow when low and dark when empty. Right-click opens the storage; sneak and punch picks it up with its charge. While charged and rolling it stops at a tree directly beside the track (either side), chops it (2 power per log, 180 at most), stores the logs and what the leaves drop (saplings, sticks, apples), replants from its own saplings and drives on. While charged and working it also picks up any item lying within 2 blocks of the track. Only trees with natural leaves are chopped, so wood you built is left alone. It skips a tree it cannot pay for or store. Hoppers leave it up to 16 saplings; you can load saplings in by hand. Large 2x2 trees will not regrow right beside a rail.",
+          "The Forester breaks a tree log by log from the top. A log you take yourself costs it nothing; pushed or punched away, the rest of the tree falls at once, and it remembers its tree through a restart.",
           "**Chest Cart:** a red cart with 27 slots of storage, a battery for 200 power and a motor. Craft a minecart + Redstone Battery + chest. Charging, hoppers, lights, right-click and sneak-punch work like the Forester Cart. While charged and rolling it picks up any item lying within 2 blocks of the track; what does not fit stays."
         ] },
-        { shots: [ { img: "img/shots/redalert/station.jpg", cap: "A Station Rail with a Power Hopper on top, between normal rails" } ] },
+        { shots: [ { img: "img/shots/redalert/station.jpg", cap: "A Station Rail with a Power Hopper on top, between normal rails" }, { img: "img/shots/redalert/forester.jpg", cap: "A charged Forester Cart" } ] },
         { note: "Carts do not move by themselves: a player or a golden rail starts them." }
       ] },
       { id: "trouble", title: "If something stays off", blocks: [
@@ -7681,7 +7836,12 @@ WIKI.changes=[
   "2026-12-03: Hardcore worlds: when you die you become a spectator for good (flies, invisible, no damage, mobs ignore you, nothing picked up); your death is saved at once.",
   "2026-12-03: Hardcore, solo: the death screen offers Delete world (asks to confirm); the launcher deletes the world after Luanti closes, also at its next start.",
   "2026-12-03: Launcher: the Play row no longer wraps; a long world name is cut with an ellipsis on the Play button.",
-  "2026-12-03: Engine: Luanti updated to 5.18.1; the recent chat is now in the bottom left corner at 40% of the window width (settings chat_bottom_left, chat_width_percent, chat_bottom_margin)."
+  "2026-12-03: Engine: Luanti updated to 5.18.1; the recent chat is now in the bottom left corner at 40% of the window width (settings chat_bottom_left, chat_width_percent, chat_bottom_margin).",
+  "2026-12-03: Red Alert: one dark orange Power Frame (replaces three), orange dust icon for Power Wire, Wire recipe gives 4, Wood Rail 6; recipe book search box fixed.",
+  "2026-12-03: Red Alert: doors and pistons pay once per move, lamps per second; levers, buttons and plates make hand power; carts charge at 20; Forester breaks trees log by log; power wire on walls and ceilings.",
+  "2026-12-03: Red Alert: switching off an ordinary hopper with a signal is free and needs no power.",
+  "2026-12-03: Red Alert: every new step on a pressure plate makes hand power, also right after stepping off; standing on it counts once.",
+  "2026-12-03: Recipe book: shows all recipes (no more unlocking); new button to list only what you can craft from your inventory."
 ]
 ;
 WIKI.credits="# Credits and licenses\n\n## This project\nUnless a file or folder says otherwise, the code and original assets in this repository are licensed\nunder the GNU General Public License, version 3 or (at your option) any later version. See `LICENSE`.\n\n## Exceptions\n- **Wave Matrix music** (`mods/wavematrix/music/`): all rights reserved. Bundled only for use with this\n  project's Wave Matrix mod. See `mods/wavematrix/music/LICENSE`.\n- **Bee model, textures and sounds** (`mods/bees/models/`, `mods/bees/textures/`, `mods/bees/sounds/`): from the X Farming mod by SaKeL (https://content.luanti.org/packages/SaKeL/x_farming/), CC BY-SA 4.0, renamed only, see `LICENSE.txt` there. `bees_bee_features_angry.png` is our recolour of the eyes (`tools/make_bee_angry_eyes.py`), same license.\n- **Villager skins** (`mods/populations/textures/`): generated from Mineclonia's mcl_skins layers (MrRar; \"Pixel Perfection\" by XSSheep), CC BY-SA 4.0, attribution in `LICENSE.txt` there.\n- **Skindependence player models** (`mods/skindependence/models/skindependence_character*.b3d`): generated by `tools/make_skin_model.py` from Mineclonia's player models (mcl_armor; Mineclonia credits its 3D models to 22i, tobyplowy, epCode and pixelzone), with a 64x64 skin layout and extra outer-layer geometry. They keep the license of the Mineclonia models they come from.\n\n- **Medieval weapon textures** (`mods/medieval_weapons/textures/`): from the Medival Combat mod by jawmer (https://github.com/JustJawmer/Medival-Combat), CC BY 4.0, copied and recoloured (`tools/make_medieval_textures.py`); the weapon types follow that mod's ideas, the code is ours. See `LICENSE.txt` there.\n\n- **Fonts** (`launcher/assets/fonts/`, `wiki/fonts/`): Arimo and Cousine, SIL Open Font License 1.1, the copies that ship with Luanti. License texts beside the files.\n\n## Built on\n- **Luanti** (https://www.luanti.org), LGPL-2.1-or-later.\n- **Mineclonia** (https://codeberg.org/mineclonia/mineclonia), GPL-3.0-or-later. These mods run on top of it\n  and are not part of it.\n- The launcher is an Electron app (MIT) and bundles Electron/Chromium and their dependencies under their own licenses.\n\n## Not affiliated\nThis is a fan project, not made or endorsed by Mojang AB or Microsoft. It contains no Minecraft assets.\n"

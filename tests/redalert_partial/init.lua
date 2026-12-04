@@ -61,7 +61,7 @@ core.register_on_joinplayer(function(player)
 			local rp = core.dir_to_fourdir(vector.new(1, 0, 0))
 			for _, z in ipairs({ 28, 32 }) do N(0, z, RB); N(1, z, W); N(2, z, "mcl_repeaters:repeater_off_1", rp); N(3, z, W); N(4, z, L) end
 			N(4, 29, BAT); redalert.set_battery(P(4, 29), 100, false)
-			-- H (z=36): redstone block beside a lamp (no power) stays dark; a lever beside a lamp is free
+			-- H (z=36): redstone block beside a lamp (no power) stays dark; a lever beside a lamp gives a short light
 			N(0, 36, RB); N(1, 36, L); N(5, 36, "mcl_lever:lever_on", 1); N(6, 36, L)
 			-- K (z=40): a lever drives a piston that pushes a charged battery
 			N(0, 40, "mcl_lever:lever_off", 1); N(1, 40, "mcl_pistons:piston_off", core.dir_to_facedir(vector.new(-1, 0, 0))); N(2, 40, BAT); redalert.set_battery(P(2, 40), 77, false)
@@ -104,7 +104,7 @@ core.register_on_joinplayer(function(player)
 				local n = (lit(3, 12) and 1 or 0) + (lit(5, 12) and 1 or 0) + (lit(7, 12) and 1 or 0)
 				check("D one panel lights exactly one of three lamps", n == 1, n)
 				check("D no flickering while short", flips == 0, "changes " .. flips)
-				check("E the door is served before the lamp", mcl_doors.is_open(P(3, 18)) and not lit(5, 18))
+				check("E the door pays once and holds, then the lamp gets the panel", mcl_doors.is_open(P(3, 18)) and lit(5, 18), tostring(mcl_doors.is_open(P(3, 18))) .. " " .. tostring(lit(5, 18)))
 				local lines = {}; for _, l in ipairs(redalert.describe(P(4, 13)) or {}) do lines[#lines + 1] = core.strip_escapes(core.get_translated_string("en", l.text)) end
 				log("DIAG look at wire D: " .. table.concat(lines, " | ") .. " ; wire colour " .. core.get_node(P(4, 13)).param2)
 				check("J the wire reports being short and turns yellow", table.concat(lines, " "):find("SHORT by 2") ~= nil and core.get_node(P(4, 13)).param2 == 2)
@@ -117,7 +117,7 @@ core.register_on_joinplayer(function(player)
 				check("G a repeater passes the signal without power of its own", lit(4, 28))
 				check("G the lamp after a repeater still needs power", not lit(4, 32) and nm(P(2, 32)):find("repeater_on") ~= nil)
 				check("H a redstone block beside a lamp needs power", not lit(1, 36))
-				check("H a lever beside a lamp is free", lit(6, 36))
+				check("H a lever beside a lamp only gives a short light", not lit(6, 36))
 				log("DIAG K " .. nm(P(2, 40)) .. " / " .. nm(P(3, 40)) .. " charge " .. charge(P(3, 40)))
 				check("K a pushed battery keeps its charge", nm(P(3, 40)):find("battery") ~= nil and charge(P(3, 40)) == 77)
 				N(0, 24, "air")

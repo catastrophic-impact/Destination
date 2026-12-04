@@ -73,6 +73,11 @@ local function update_wire(pos)
 	for _, e in ipairs(fourdir_tab) do
 		if plugs_in(core.registered_nodes[core.get_node(vector.add(pos, e.dir)).name]) then flags = bit.bor(flags, e.mask) end
 	end
+	-- a wire hanging on the wall right above: draw the riser up that side
+	local above = redalert.wall_wires and redalert.wall_wires[core.get_node(vector.offset(pos, 0, 1, 0)).name]
+	if above then
+		for _, e in ipairs(fourdir_tab) do if vector.equals(e.dir, above) then flags = bit.bor(flags, e.mask * 0x11) end end
+	end
 	local name = flags_to_name(make_legal(flags))
 	if name ~= node.name then core.swap_node(pos, { name = name, param2 = node.param2 }) end
 end
@@ -112,7 +117,7 @@ for _, f in ipairs(flagsets) do
 		description = S("Power Wire"),
 		_tt_help = f == 0 and S("Carries power (not signals) to machines and powered blocks") or nil,
 		_doc_items_create_entry = f == 0,
-		_doc_items_longdesc = f == 0 and S("A copper wire that carries power from batteries and generators. It connects to what it touches and climbs up and down one step, like redstone, but it never carries a redstone signal. Orange when its network has power, dim when it has none.") or nil,
+		_doc_items_longdesc = f == 0 and S("A copper wire that carries power from batteries and generators. It connects to what it touches and climbs up and down one step, like redstone, but it never carries a redstone signal. Clicked onto a wall or ceiling it lies flat on that face and connects in all directions. Orange when its network has power, dim when it has none.") or nil,
 		drawtype = "nodebox",
 		connects_to = { "group:solid" },
 		paramtype = "light",
@@ -129,8 +134,8 @@ for _, f in ipairs(flagsets) do
 		is_ground_content = false,
 		groups = { redalert_wire = 1, dig_immediate = 3, attached_node = 1, dig_by_water = 1, destroy_by_lava_flow = 1, dig_by_piston = 1, unsticky = 1, craftitem = 1, not_in_creative_inventory = f ~= 0 and 1 or 0 },
 		_redalert = "wire",
-		inventory_image = f == 0 and "redalert_wire_dot.png^[colorize:#ff8c0a:200" or nil,
-		wield_image = f == 0 and "redalert_wire_dot.png^[colorize:#ff8c0a:200" or nil,
+		inventory_image = f == 0 and "redstone_redstone_dust.png^[colorizehsl:28:95:28" or nil,
+		wield_image = f == 0 and "redstone_redstone_dust.png^[colorizehsl:28:95:28" or nil,
 		on_construct = function(pos) update_around(pos) end,
 		after_destruct = function(pos) update_around(pos) end,
 	})
@@ -143,6 +148,6 @@ core.register_on_dignode(function(pos, oldnode) if not wireflag_tab[oldnode.name
 
 core.register_craft({
 	type = "shapeless",
-	output = "redalert:wire 6",
+	output = "redalert:wire 4",
 	recipe = { "mcl_copper:copper_ingot", "mcl_redstone:redstone" },
 })

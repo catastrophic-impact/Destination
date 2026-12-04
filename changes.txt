@@ -43,3 +43,8 @@ CHANGES
 - 2026-12-03: Hardcore, solo: the death screen offers Delete world (asks to confirm); the launcher deletes the world after Luanti closes, also at its next start.
 - 2026-12-03: Launcher: the Play row no longer wraps; a long world name is cut with an ellipsis on the Play button.
 - 2026-12-03: Engine: Luanti updated to 5.18.1; the recent chat is now in the bottom left corner at 40% of the window width (settings chat_bottom_left, chat_width_percent, chat_bottom_margin).
+- 2026-12-03: Red Alert: one dark orange Power Frame (replaces three), orange dust icon for Power Wire, Wire recipe gives 4, Wood Rail 6; recipe book search box fixed.
+- 2026-12-03: Red Alert: doors and pistons pay once per move, lamps per second; levers, buttons and plates make hand power; carts charge at 20; Forester breaks trees log by log; power wire on walls and ceilings.
+- 2026-12-03: Red Alert: switching off an ordinary hopper with a signal is free and needs no power.
+- 2026-12-03: Red Alert: every new step on a pressure plate makes hand power, also right after stepping off; standing on it counts once.
+- 2026-12-03: Recipe book: shows all recipes (no more unlocking); new button to list only what you can craft from your inventory.
