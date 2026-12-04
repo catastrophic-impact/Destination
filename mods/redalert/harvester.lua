@@ -1,11 +1,11 @@
--- Harvest Cart: a charged, rolling cart stops at a rail cell when there is work in the line of cells beside the track (REACH blocks to each
--- side) and does it one task at a time, with a pause after every task that depends on its hoe (wood 10 s ... netherite 1 s):
+-- Harvest Cart: a charged, rolling cart stops at a rail cell when there is work directly left or right of the track
+-- and does it one task at a time, with a pause after every task that depends on its hoe (wood 10 s ... netherite 1 s):
 --   harvest a full-grown crop (wheat, carrots, potatoes, beetroot) and replant that spot from the cart's own seeds if it has them,
 --   cut sugar cane and cactus from the second block up (nothing is replanted), break a melon or pumpkin that grows beside its stem,
 --   till dirt, grass and path into farmland (only when the Tilling switch is on, and only where water is close enough to keep it wet).
 -- It never plants on land it did not just harvest. Power is the time it works: every task costs as many power as the seconds of its pause. Without a hoe or battery it does nothing.
 local S = core.get_translator("redalert")
-local REACH = 4
+local REACH = 1 -- only the block directly left and right of the track
 local DELAYS = { wood = 10, stone = 7, copper = 5, iron = 4, gold = 3, diamond = 2, netherite = 1 }
 local hash = core.hash_node_position
 local sides = { vector.new(1, 0, 0), vector.new(-1, 0, 0), vector.new(0, 0, 1), vector.new(0, 0, -1) }
@@ -62,7 +62,7 @@ local function check(e, t, hoe)
 	return drops
 end
 
--- the work in the two lines of cells beside the rail (what the cart could do now), cane and cactus from the top down
+-- the work in the two cells beside the rail (what the cart could do now), cane and cactus from the top down
 local function build(e, rail, dir, hoe)
 	local tasks = {}
 	local lateral = { vector.new(dir.z, 0, dir.x), vector.new(-dir.z, 0, -dir.x) }
@@ -170,7 +170,7 @@ redalert.register_cart({
 	id = "harvest",
 	description = S("Harvest Cart"),
 	tt_help = S("Red cart that harvests and replants crops beside the track, and can till"),
-	longdesc = S("A red cart that works as a farmer. While it has charge and rolls, it stops where there is work within 4 blocks to either side of the track and does it one task at a time: it harvests full-grown wheat, carrots, potatoes and beetroot and replants the same spot from its own seeds, cuts sugar cane and cactus from the second block up (they regrow by themselves), and breaks melons and pumpkins that grow beside their stem. With the Tilling switch on it also turns dirt, grass and path into farmland, but only where water is close enough to keep it wet. It never plants on land it did not just harvest. The hoe in its hoe slot sets how long it pauses after each task: wood 10 s, stone 7, copper 5, iron 4, gold 3, diamond 2, netherite 1. Power is the time it works: each task costs as many power as the seconds of its pause, driving with its motor 1 power per 5 blocks. It needs a cart battery and a hoe; it comes with a wooden hoe. Without charge it is an ordinary cart you can punch along. Sneak and punch to pick it up."),
+	longdesc = S("A red cart that works as a farmer. While it has charge and rolls, it stops where there is work directly to the left or right of the track and does it one task at a time: it harvests full-grown wheat, carrots, potatoes and beetroot and replants the same spot from its own seeds, cuts sugar cane and cactus from the second block up (they regrow by themselves), and breaks melons and pumpkins that grow beside their stem. With the Tilling switch on it also turns dirt, grass and path into farmland, but only where water is close enough to keep it wet. It never plants on land it did not just harvest. The hoe in its hoe slot sets how long it pauses after each task: wood 10 s, stone 7, copper 5, iron 4, gold 3, diamond 2, netherite 1. Power is the time it works: each task costs as many power as the seconds of its pause, driving with its motor 1 power per 5 blocks. It needs a cart battery and a hoe; it comes with a wooden hoe. Without charge it is an ordinary cart you can punch along. Sneak and punch to pick it up."),
 	mesh_of = "mcl_minecarts:tnt_minecart",
 	textures = { load_top, load_top, load_side, load_side, load_side, load_side },
 	slots = 27,

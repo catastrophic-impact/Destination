@@ -18,6 +18,46 @@ local function track_ahead(rail, dir)
 	return false
 end
 
+-- what a block drops when mined with this tool, Silk Touch and Fortune included (Mineclonia only works these out for players,
+-- inside core.handle_node_drops, so this follows its rules)
+local function table_drops(drop, tool)
+	local tmp = "redalert:tmp_drops" -- core.get_node_drops only reads the drop table of a registered node
+	rawset(core.registered_nodes, tmp, { name = tmp, drop = drop })
+	local drops = core.get_node_drops(tmp, tool)
+	rawset(core.registered_nodes, tmp, nil)
+	return drops
+end
+local function mine_drops(name, tool)
+	local def, ench = core.registered_nodes[name], mcl_enchanting.get_enchantments(tool)
+	local silk = ench.silk_touch and def._mcl_silk_touch_drop
+	if silk then
+		if silk == true then return { name } end
+		return silk.items and table_drops(silk, tool:get_name()) or silk
+	end
+	local drops = core.get_node_drops(name, tool:get_name())
+	local f, level = def._mcl_fortune_drop, ench.fortune
+	if not (f and level) then return drops end
+	if f.discrete_uniform_distribution then
+		local chance = f.chance or f.get_chance and f.get_chance(level)
+		if not chance or math.random() < chance then
+			local list = {}
+			for _, item in ipairs(f.multiply and drops or f.items) do
+				local stack = ItemStack(item)
+				local n = math.random(f.min_count, f.max_count + level * (f.factor or 1))
+				stack:set_count(math.min(n, f.cap or n) * stack:get_count())
+				list[#list + 1] = stack
+			end
+			drops = list
+		elseif f.override then drops = {} end
+	else
+		local drop
+		for i = level, 1, -1 do drop = f[i]; if drop then break end end
+		drops = table_drops(drop or {}, tool:get_name())
+	end
+	for _, item in pairs(f.drop_without_fortune or {}) do drops[#drops + 1] = item end
+	return drops
+end
+
 -- the best tool for a node: its stack and the seconds it needs; nil when neither tool can break it
 local function best_tool(e, name, def)
 	local best, time
@@ -59,11 +99,11 @@ local function plan(e, c, dir)
 			if not tool then return { home = "tool too weak: " .. node.name } end
 			local cost = math.max(1, math.ceil(time))
 			if e._redalert_charge - cost < reserve(e) then return { home = "charge" } end
-			local drops = core.get_node_drops(node.name, tool:get_name())
+			local drops = mine_drops(node.name, tool)
 			for _, item in ipairs(drops) do
 				if not inv:room_for_item("main", ItemStack(item)) then return { home = "storage full" } end
 			end
-			return { dig = { pos = p, name = node.name, time = time, cost = cost, tool = tool:get_name() } }
+			return { dig = { pos = p, name = node.name, time = time, cost = cost, tool = tool } }
 		end
 	end
 	local ahead = vector.add(c, dir)
@@ -94,10 +134,13 @@ local function dig(e, d)
 	if node.name ~= d.name then return end -- changed meanwhile: plan again, nothing paid
 	local def = core.registered_nodes[node.name]
 	local inv = mcl_entity_invs.load_inv(e, e._inv_size)
-	local drops = core.get_node_drops(node.name, d.tool)
+	local drops = mine_drops(node.name, d.tool)
 	if def.sounds and def.sounds.dug then core.sound_play(def.sounds.dug, { pos = d.pos, max_hear_distance = 16 }, true) end
 	core.remove_node(d.pos)
 	core.check_for_falling(d.pos)
+	-- experience orbs as for a player: none when Silk Touch took the block itself
+	local xp = core.get_item_group(node.name, "xp")
+	if xp > 0 and not (def._mcl_silk_touch_drop and mcl_enchanting.get_enchantments(d.tool).silk_touch) then mcl_experience.throw_xp(d.pos, xp) end
 	for _, item in ipairs(drops) do
 		local left = inv:add_item("main", ItemStack(item))
 		if not left:is_empty() then core.add_item(d.pos, left) end
@@ -171,7 +214,7 @@ redalert.register_cart({
 	id = "miner",
 	description = S("Mining Cart"),
 	tt_help = S("Red cart that digs a tunnel at the end of its track and lays rails"),
-	longdesc = S("A red cart that digs. When it rolls to the end of its track with charge, a pickaxe or shovel and rails, it stops and digs on: the block ahead and the one above it, then the blocks to its left and right and the ones above them (a tunnel 3 wide and 2 high), lays a rail from its track slots and rolls into the new cell. It works at a quarter of a player's speed with the tool in its slots, and power is the time it works: a block costs as many power as the seconds it takes. It keeps enough charge to roll back to the Station Rail it came from (1 power per 5 blocks) and turns back when its charge runs low, when a block is too hard for its tools, when there is no floor or liquid ahead, when its storage is full or when it has no rails. It does nothing without a battery, a tool or rails. It comes with a wooden pickaxe and shovel; better tools dig harder blocks and faster. Sneak and punch to pick it up."),
+	longdesc = S("A red cart that digs. When it rolls to the end of its track with charge, a pickaxe or shovel and rails, it stops and digs on: the block ahead and the one above it, then the blocks to its left and right and the ones above them (a tunnel 3 wide and 2 high), lays a rail from its track slots and rolls into the new cell. It works at a quarter of a player's speed with the tool in its slots, and power is the time it works: a block costs as many power as the seconds it takes. It keeps enough charge to roll back to the Station Rail it came from (1 power per 5 blocks) and turns back when its charge runs low, when a block is too hard for its tools, when there is no floor or liquid ahead, when its storage is full or when it has no rails. It does nothing without a battery, a tool or rails. Ore in the tunnel is collected as if you had mined it, Fortune and Silk Touch included, and experience orbs are left where it dug. It comes with a wooden pickaxe and shovel; better tools dig harder blocks and faster. Sneak and punch to pick it up."),
 	mesh_of = "mcl_minecarts:tnt_minecart",
 	textures = { load_top, load_top, load_side, load_side, load_side, load_side },
 	slots = 27,

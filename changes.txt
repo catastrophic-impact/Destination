@@ -50,3 +50,9 @@ CHANGES
 - 2026-12-03: Recipe book: shows all recipes (no more unlocking); new button to list only what you can craft from your inventory.
 - 2026-12-04: Red Alert: cart batteries (copper 200 to netherite 1000) in a battery slot, tool slots on carts, new Harvest Cart (harvest, replant, cane, cactus, melons, tilling), Forester chops at 1/4 player speed and vines let go.
 - 2026-12-04: Red Alert Mining Cart (tunnel 3x2, lays rails, turns back when low), power = seconds of work for all tool carts, wiki updated.
+- 2026-12-04: Red Alert: the Harvest Cart only works the block directly left and right of its track.
+- 2026-12-04: All carts (ordinary ones too) no longer break when driving past a cactus, only when running into one.
+- 2026-12-04: Red Alert Mining Cart honours Fortune and Silk Touch on its pickaxe.
+- 2026-12-04: The recipe book shows the Redstone Grinder recipes for the dusts.
+- 2026-12-04: Recipe book: "Used in" button and category tabs. Red Alert Mining Cart leaves experience orbs.
+- 2026-12-04: Typed text is visible again in the recipe book search box (and other old-style screens).

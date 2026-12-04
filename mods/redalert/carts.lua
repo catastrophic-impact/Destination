@@ -226,12 +226,51 @@ local function motor(e, dtime)
 	end
 end
 
+-- Red carts drive past cactus; only running head-on into one (track that ends at it) breaks them. Mineclonia's cart step breaks a cart
+-- with cactus on any of its four sides, so while that step runs next to one, cactus reads as air.
+local AROUND = { vector.new(1, 0, 0), vector.new(0, 0, 1), vector.new(-1, 0, 0), vector.new(0, 0, -1) }
+local function is_cactus(pos) return core.get_node(pos).name == "mcl_core:cactus" end
 local function touches_cactus(pos)
-	for _, d in ipairs({ { 0.6, 0 }, { 0, 0.6 }, { -0.6, 0 }, { 0, -0.6 } }) do
-		if core.get_node(vector.offset(pos, d[1], 0, d[2])).name == "mcl_core:cactus" then return true end
-	end
+	for _, d in ipairs(AROUND) do if is_cactus(vector.add(pos, vector.multiply(d, 0.6))) then return true end end
 	return false
 end
+local function runs_into_cactus(self, pos)
+	local v = self.object:get_velocity()
+	if math.abs(v.x) + math.abs(v.z) < 0.1 then return false end
+	local d = math.abs(v.x) >= math.abs(v.z) and vector.new(v.x > 0 and 1 or -1, 0, 0) or vector.new(0, 0, v.z > 0 and 1 or -1)
+	if not is_cactus(vector.add(pos, vector.multiply(d, 0.6))) then return false end
+	local cell = vector.round(pos)
+	for _, side in ipairs({ vector.new(d.z, 0, d.x), vector.new(-d.z, 0, -d.x) }) do -- a bend: the cart turns away
+		for dy = -1, 1 do
+			if core.get_item_group(core.get_node(vector.offset(cell, side.x, dy, side.z)).name, "rail") > 0 then return false end
+		end
+	end
+	return true
+end
+local function step_past_cactus(step, self, dtime)
+	local get_node = core.get_node
+	core.get_node = function(p)
+		local node = get_node(p)
+		if node.name == "mcl_core:cactus" then return { name = "air", param1 = node.param1, param2 = 0 } end
+		return node
+	end
+	local ok, err = pcall(step, self, dtime)
+	core.get_node = get_node
+	if not ok then error(err, 0) end
+end
+-- ordinary Mineclonia carts drive past cactus too (red carts copied the plain cart before this and handle it in their own step)
+core.register_on_mods_loaded(function()
+	for name, def in pairs(core.registered_entities) do
+		local step = def.on_step
+		if step and name:find("^mcl_minecarts:") and not name:find("^mcl_minecarts:redalert_") then
+			def.on_step = function(self, dtime)
+				local pos = self.object:get_pos()
+				if pos and touches_cactus(pos) and not runs_into_cactus(self, pos) then return step_past_cactus(step, self, dtime) end
+				return step(self, dtime)
+			end
+		end
+	end
+end)
 
 -- place the cart item on a rail (Mineclonia's place function only knows its own items)
 local function place(spec, itemstack, placer, pointed_thing)
@@ -285,11 +324,11 @@ function redalert.register_cart(spec)
 	def.on_step = function(self, dtime)
 		local pos = self.object:get_pos()
 		if not pos then return end
-		if touches_cactus(pos) then -- the copied step would drop a plain minecart
+		if runs_into_cactus(self, pos) then -- the copied step would drop a plain minecart
 			core.add_item(pos, item_with_slots(spec, self)); self.object:remove(); return
 		end
 		if not self._redalert_ready then self._redalert_ready = true; slots_inv(self) end
-		base.on_step(self, dtime)
+		if touches_cactus(pos) then step_past_cactus(base.on_step, self, dtime) else base.on_step(self, dtime) end
 		if not self.object:get_pos() then return end
 		if not (spec.work and spec.work(self, dtime)) then motor(self, dtime) end
 		show_light(self)

@@ -129,6 +129,14 @@ local function register_machine(id, title, recipe, tiles, longdesc, tt)
 	}))
 end
 
+-- the recipe book shows where the dusts come from
+if core.global_exists("mcl_craftguide") then
+	mcl_craftguide.register_craft_type("redalert_grinder", { description = S("Redstone Grinder"), icon = "redalert_grinder_front_off.png" })
+	for ore, dust in pairs(grind) do
+		mcl_craftguide.register_craft({ type = "redalert_grinder", width = 1, items = { ore }, output = dust .. " 2" })
+	end
+end
+
 register_machine("grinder", S("Redstone Grinder"), grinder_recipe,
 	{ top = "redalert_grinder_top.png", side = "redalert_grinder_side.png", front_off = "redalert_grinder_front_off.png", front_on = "redalert_grinder_front_on.png" },
 	S("Grinds iron, gold and copper ore (or raw ore) into 2 dust. Needs a powered network; 1 power per second of work."),

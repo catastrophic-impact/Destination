@@ -16,7 +16,8 @@ WIKI.mod({
         ] }
       ] },
       { id: "recipes", title: "Recipe book", blocks: [
-        { p: "The recipe book lists every recipe from the start, nothing has to be unlocked. The button in its lower left corner switches between **All recipes** and **Can craft**, which lists only what you can craft right now from the items in your inventory." }
+        { p: "The recipe book lists every recipe from the start, nothing has to be unlocked. The button in its lower left corner switches between **All recipes** and **Can craft**, which lists only what you can craft right now from the items in your inventory." },
+        { p: "When you look at an item, **Used in** shows what it is an ingredient of and **Recipes** switches back (not while **Can craft** is on). The tabs along the bottom narrow the list to the categories of the Creative inventory, from Building Blocks to Miscellaneous; the compass shows everything. Redstone Grinder recipes are listed too." }
       ] },
       { id: "mode", title: "Game modes", blocks: [
         { ul: [
