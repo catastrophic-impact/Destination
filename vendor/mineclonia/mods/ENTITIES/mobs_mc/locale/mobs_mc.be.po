@@ -1,0 +1,570 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the mineclonia package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: mineclonia\n"
+"Report-Msgid-Bugs-To: no@example.com\n"
+"POT-Creation-Date: 2026-11-25 20:24+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: be\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+
+#: mods/ENTITIES/mobs_mc/axolotl.lua:9 mods/ENTITIES/mobs_mc/axolotl.lua:330
+msgid "Axolotl"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/axolotl.lua:324
+msgid "Spawning will only be successful on clay."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/bat.lua:7 mods/ENTITIES/mobs_mc/bat.lua:162
+msgid "Bat"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/bat.lua:204
+msgid ""
+"Spawning will only be successful between light levels of 0 and 3 at most "
+"times of the year, or 0 and 6 between 20 October and 3 November."
+msgstr ""
+
+#. ~jordan4ibanez
+#. blaze.lua partial copy of mobs_mc/ghast.lua
+#. ###################
+#. ################### BLAZE
+#. ###################
+#: mods/ENTITIES/mobs_mc/blaze.lua:14 mods/ENTITIES/mobs_mc/blaze.lua:317
+msgid "Blaze"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/chicken.lua:11 mods/ENTITIES/mobs_mc/chicken.lua:183
+msgid "Chicken"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/cod.lua:14 mods/ENTITIES/mobs_mc/cod.lua:104
+msgid "Cod"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/cod.lua:129 mods/ENTITIES/mobs_mc/salmon.lua:124
+#: mods/ENTITIES/mobs_mc/tropical_fish.lua:220
+msgid ""
+"Each mob spawned will form a school with the remainder of the mobs in the "
+"group."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/cow+mooshroom.lua:7
+#: mods/ENTITIES/mobs_mc/cow+mooshroom.lua:228
+msgid "Cow"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/cow+mooshroom.lua:114
+#: mods/ENTITIES/mobs_mc/cow+mooshroom.lua:229
+msgid "Mooshroom"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/creeper.lua:228 mods/ENTITIES/mobs_mc/creeper.lua:268
+msgid "Creeper"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/creeper.lua:251
+msgid "Charged Creeper"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/dolphin.lua:12 mods/ENTITIES/mobs_mc/dolphin.lua:641
+msgid "Dolphin"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/drowned.lua:30 mods/ENTITIES/mobs_mc/drowned.lua:865
+msgid "Drowned"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/drowned.lua:751
+msgid "Baby Drowned"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/drowned.lua:838
+msgid "Drowned will spawn more frequently in this biome."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/ender_dragon.lua:11
+#: mods/ENTITIES/mobs_mc/ender_dragon.lua:182
+#: mods/ENTITIES/mobs_mc/ender_dragon.lua:1986
+#: mods/ENTITIES/mobs_mc/ender_dragon.lua:1994
+msgid "Ender Dragon"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/enderman.lua:234
+#: mods/ENTITIES/mobs_mc/enderman.lua:758
+msgid "Enderman"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/endermite.lua:9 mods/ENTITIES/mobs_mc/endermite.lua:65
+msgid "Endermite"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/ghast.lua:14 mods/ENTITIES/mobs_mc/ghast.lua:238
+msgid "Ghast"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/ghast.lua:288
+msgid "Ghast Fireball"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/guardian.lua:9 mods/ENTITIES/mobs_mc/guardian.lua:455
+msgid "Guardian"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/guardian.lua:416
+msgid ""
+"Guardians spawn less frequently in regions of the ocean which are exposed to "
+"the sky at the surface."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/guardian_elder.lua:11
+#: mods/ENTITIES/mobs_mc/guardian_elder.lua:130
+msgid "Elder Guardian"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/hoglin+zoglin.lua:14
+#: mods/ENTITIES/mobs_mc/hoglin+zoglin.lua:513
+msgid "Hoglin"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/hoglin+zoglin.lua:560
+msgid "Hoglins do not spawn above Nether Wart blocks."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/hoglin+zoglin.lua:561
+msgid "20% of Hoglins spawn as their baby variants."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/hoglin+zoglin.lua:571
+msgid "Zoglin"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/horse.lua:8
+msgid "Sneak to dismount"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/horse.lua:68 mods/ENTITIES/mobs_mc/horse.lua:1363
+msgid "Horse"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/horse.lua:1096 mods/ENTITIES/mobs_mc/horse.lua:1364
+msgid "Skeleton Horse"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/horse.lua:1233 mods/ENTITIES/mobs_mc/horse.lua:1365
+msgid "Zombie Horse"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/horse.lua:1264 mods/ENTITIES/mobs_mc/horse.lua:1326
+#: mods/ENTITIES/mobs_mc/horse.lua:1366
+msgid "Donkey"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/horse.lua:1334 mods/ENTITIES/mobs_mc/horse.lua:1357
+#: mods/ENTITIES/mobs_mc/horse.lua:1367
+msgid "Mule"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/iron_golem.lua:14
+#: mods/ENTITIES/mobs_mc/iron_golem.lua:513
+msgid "Iron Golem"
+msgstr ""
+
+#. ~= nil
+#. Attempt to locate a llama within a 9 block radius
+#. that leashed or is fewer than 7 llamas removed from
+#. its leasher.
+#. Minecraft punts very readily if the closest
+#. straggler is unavailable.
+#. Cancel this attack after one shot has been
+#. discharged.
+#. For Trader Llamas.
+#. ----------------------------------------------------------------------------
+#. Llama inventories.
+#. ----------------------------------------------------------------------------
+#. Main inventory.
+#. Hotbar.
+#. ----------------------------------------------------------------------
+#. Llama mounting.
+#. ----------------------------------------------------------------------
+#: mods/ENTITIES/mobs_mc/llama.lua:13 mods/ENTITIES/mobs_mc/llama.lua:481
+#: mods/ENTITIES/mobs_mc/llama.lua:487
+msgid "Llama"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/ocelot.lua:24 mods/ENTITIES/mobs_mc/ocelot.lua:1081
+msgid "Ocelot"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/ocelot.lua:436 mods/ENTITIES/mobs_mc/ocelot.lua:1082
+msgid "Cat"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/ocelot.lua:1134
+msgid ""
+"This mob will spawn infrequently on grass or leaves when no obstructions "
+"exist within a volume @1 nodes in size around the center of such a node's "
+"upper surface."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/parrot.lua:14 mods/ENTITIES/mobs_mc/parrot.lua:352
+msgid "Parrot"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/parrot.lua:369
+msgid "on grass, leaves, or logs"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/pig.lua:7 mods/ENTITIES/mobs_mc/pig.lua:279
+msgid "Pig"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/piglin.lua:198 mods/ENTITIES/mobs_mc/piglin.lua:1944
+msgid "Piglin"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/piglin.lua:1572 mods/ENTITIES/mobs_mc/piglin.lua:1945
+msgid "Piglin Brute"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/piglin.lua:1724 mods/ENTITIES/mobs_mc/zombiepig.lua:5
+msgid "Zombified Piglin"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/piglin.lua:1946
+msgid "Zombie Piglin"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/pillager.lua:7 mods/ENTITIES/mobs_mc/pillager.lua:305
+msgid "Pillager"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/polar_bear.lua:11
+#: mods/ENTITIES/mobs_mc/polar_bear.lua:269
+msgid "Polar Bear"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/polar_bear.lua:311
+msgid "on grass or snow blocks"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/polar_bear.lua:317
+msgid "The second polar bear in a group will always be spawned as a cub."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/pufferfish.lua:38
+#: mods/ENTITIES/mobs_mc/pufferfish.lua:284
+msgid "Pufferfish"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/rabbit.lua:7 mods/ENTITIES/mobs_mc/rabbit.lua:467
+msgid "Rabbit"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/rabbit.lua:425
+msgid "Killer Bunny"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/ravager.lua:19 mods/ENTITIES/mobs_mc/ravager.lua:518
+msgid "Ravager"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/salmon.lua:14 mods/ENTITIES/mobs_mc/salmon.lua:97
+msgid "Salmon"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/sheep.lua:57 mods/ENTITIES/mobs_mc/sheep.lua:351
+msgid "Sheep"
+msgstr ""
+
+#. ~= 0 then
+#. ----------------------------------------------------------------------
+#. Shulker spawning.
+#. ----------------------------------------------------------------------
+#: mods/ENTITIES/mobs_mc/shulker.lua:14 mods/ENTITIES/mobs_mc/shulker.lua:849
+msgid "Shulker"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/silverfish.lua:13
+#: mods/ENTITIES/mobs_mc/silverfish.lua:175
+msgid "Silverfish"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/skeleton+stray.lua:15
+#: mods/ENTITIES/mobs_mc/skeleton+stray.lua:402
+msgid "Skeleton"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/skeleton+stray.lua:360
+#: mods/ENTITIES/mobs_mc/skeleton+stray.lua:403
+msgid "Stray"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/skeleton+stray.lua:489
+msgid "Moreover, the block where the mob is to spawn must be exposed to sky."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/skeleton_wither.lua:15
+#: mods/ENTITIES/mobs_mc/skeleton_wither.lua:184
+msgid "Wither Skeleton"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/slime+magma_cube.lua:18
+#: mods/ENTITIES/mobs_mc/slime+magma_cube.lua:342
+msgid "Slime"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/slime+magma_cube.lua:448
+#: mods/ENTITIES/mobs_mc/slime+magma_cube.lua:584
+msgid "Magma Cube"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/snowman.lua:21 mods/ENTITIES/mobs_mc/snowman.lua:238
+msgid "Snow Golem"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/spawning.lua:154
+msgid "on grass nodes"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/spawning.lua:158
+msgid ""
+"This mob will spawn infrequently @1 with a surface occupying a full node "
+"when no obstructions exist within a volume @2 nodes in size around the "
+"center of such a node's upper surface, in light levels of 8 or greater."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/spawning.lua:211
+msgid ""
+"This mob will spawn between sea level and Y level -12 when the nodes above "
+"and below are water and no obstructions exist within a volume @1 nodes in "
+"size around the center of the base of the fluid node where spawning is being "
+"attempted."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/spawning.lua:261
+msgid ""
+"Spawning will only succeed in the absence of artificial lighting and if the "
+"natural light is @1 or dimmer."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/spawning.lua:263
+msgid "Spawning will only succeed between artificial light levels of 0 and @1."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/spawning.lua:265
+msgid "Spawning will only succeed between natural light levels of 0 and @1."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/spawning.lua:267
+msgid ""
+"Spawning will only succeed between artificial light levels of 0 and @1, and "
+"natural light levels of 0 and @2."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/spider.lua:39 mods/ENTITIES/mobs_mc/spider.lua:371
+msgid "Spider"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/spider.lua:332 mods/ENTITIES/mobs_mc/spider.lua:372
+msgid "Cave Spider"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/squid+glow_squid.lua:11
+#: mods/ENTITIES/mobs_mc/squid+glow_squid.lua:485
+msgid "Squid"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/squid+glow_squid.lua:412
+#: mods/ENTITIES/mobs_mc/squid+glow_squid.lua:486
+msgid "Glow Squid"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/squid+glow_squid.lua:601
+msgid "Glow Squid only spawn in absolute darkness at Y levels of 33 or below."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/strider.lua:15 mods/ENTITIES/mobs_mc/strider.lua:515
+msgid "Strider"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/strider.lua:554
+msgid "Baby Strider"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/tropical_fish.lua:6
+#: mods/ENTITIES/mobs_mc/tropical_fish.lua:193
+msgid "Tropical Fish"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/vex.lua:14 mods/ENTITIES/mobs_mc/vex.lua:332
+msgid "Vex"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:971
+#: mods/ENTITIES/mobs_mc/villager.lua:6842
+msgid "Villager"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:1019
+msgid "Armorer"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:1027
+msgid "Butcher"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:1035
+msgid "Cartographer"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:1043
+msgid "Cleric"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:1051
+msgid "Farmer"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:1064
+msgid "Fisherman"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:1072
+msgid "Fletcher"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:1080
+msgid "Leatherworker"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:1088
+msgid "Librarian"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:1096
+msgid "Mason"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:1104
+msgid "Shepherd"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:1112
+msgid "Toolsmith"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:1120
+msgid "Weaponsmith"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:1128
+msgid "Nitwit"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:2022
+msgid "Novice"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:2023
+msgid "Apprentice"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:2024
+msgid "Journeyman"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:2025
+msgid "Expert"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager.lua:2026
+msgid "Master"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager_evoker.lua:18
+#: mods/ENTITIES/mobs_mc/villager_evoker.lua:554
+msgid "Evoker"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager_illusioner.lua:18
+#: mods/ENTITIES/mobs_mc/villager_illusioner.lua:646
+msgid "Illusioner"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager_vindicator.lua:16
+#: mods/ENTITIES/mobs_mc/villager_vindicator.lua:282
+msgid "Vindicator"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/villager_zombie.lua:26
+#: mods/ENTITIES/mobs_mc/villager_zombie.lua:583
+msgid "Zombie Villager"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/wandering_trader.lua:11
+#: mods/ENTITIES/mobs_mc/wandering_trader.lua:544
+msgid "Wandering Trader"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/wandering_trader.lua:561
+#: mods/ENTITIES/mobs_mc/wandering_trader.lua:679
+#: mods/ENTITIES/mobs_mc/wandering_trader.lua:680
+msgid "Trader Llama"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/witch.lua:59 mods/ENTITIES/mobs_mc/witch.lua:398
+msgid "Witch"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/wither.lua:9 mods/ENTITIES/mobs_mc/wither.lua:299
+#: mods/ENTITIES/mobs_mc/wither.lua:932
+msgid "Wither"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/wolf.lua:12 mods/ENTITIES/mobs_mc/wolf.lua:902
+msgid "Wolf"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/wolf.lua:926
+msgid "on grass, snow blocks, coarse dirt, or podzol"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/zombie.lua:62 mods/ENTITIES/mobs_mc/zombie.lua:866
+msgid "Zombie"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/zombie.lua:786
+msgid "Baby Zombie"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/zombie.lua:812 mods/ENTITIES/mobs_mc/zombie.lua:865
+msgid "Husk"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/zombie.lua:841
+msgid "Baby Husk"
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/zombie.lua:900
+msgid "5% of Zombies will spawn as their baby variants."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/zombie.lua:939
+msgid "5% of Husks will spawn as their baby variants."
+msgstr ""
+
+#: mods/ENTITIES/mobs_mc/zombie.lua:940
+msgid "Husks will only spawn on nodes that are exposed to sky."
+msgstr ""

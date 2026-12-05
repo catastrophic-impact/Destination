@@ -9,7 +9,7 @@ ROOT=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 DEST="${1:?usage: build_luanti.sh <dest>}"
 case "$DEST" in /*) ;; *) DEST="$PWD/$DEST" ;; esac
 BASE=$(awk '{print $1; exit}' "$ROOT/patches/luanti/BASE.txt")
-REF="$ROOT/reference/luanti"
+REF="$ROOT/vendor/luanti"
 WORK="$ROOT/tmp/luanti_build"
 SRC="$WORK/src"; BUILD="$WORK/build"
 JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
@@ -19,15 +19,8 @@ LUAJIT_STAGE="${LUAJIT_STAGE:-$HOME/deps/luajit-stage}"
 LUAJIT_PREFIX="${LUAJIT_PREFIX:-$LUAJIT_STAGE/usr/local}"
 say() { printf '\n== %s\n' "$*"; }
 
-# 1. source: the pristine clone at the pinned commit
-if [ ! -d "$REF/.git" ]; then
-  say "fetching Luanti $BASE into reference/luanti"
-  mkdir -p "$REF"; git -C "$REF" init -q
-  git -C "$REF" fetch -q --depth 1 https://github.com/luanti-org/luanti "$BASE"
-  git -C "$REF" checkout -q FETCH_HEAD
-fi
-HEAD=$(git -C "$REF" rev-parse HEAD)
-[ "$HEAD" = "$BASE" ] || echo "WARNING: reference/luanti is at ${HEAD%"${HEAD#???????}"} but patches/luanti/BASE.txt says ${BASE%"${BASE#???????}"} (build uses reference/luanti as it is)"
+# 1. source: vendor/luanti = the pristine tree at the commit in patches/luanti/BASE.txt (part of the repo)
+[ -f "$REF/CMakeLists.txt" ] || { echo "vendor/luanti is missing (it is part of the repo)" >&2; exit 1; }
 
 # 2. LuaJIT
 if [ ! -f "$LUAJIT_PREFIX/lib/libluajit-5.1.so" ]; then

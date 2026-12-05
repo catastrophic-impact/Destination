@@ -68,3 +68,4 @@ CHANGES
 - 2026-12-04: Red Alert cameras: aim them from the monitor window (it sits at the side so you watch the screen), swivel mode (30/45/60/90 degrees each way) and normal/wide/zoom view.
 - 2026-12-04: Red Alert cameras are now truly live (our engine draws them: real textures, creatures, day and night; 256 dots, 48 blocks far). Standard Luanti shows no signal; the grey night vision and the old server-drawn picture are gone.
 - 2026-12-04: Red Alert screens join up to 2x2.
+- 2026-12-05: vendor/ holds Mineclonia and Luanti at the pinned commits; the build scripts use them (no download).
