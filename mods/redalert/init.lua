@@ -906,6 +906,7 @@ dofile(core.get_modpath("redalert") .. "/carts.lua")
 dofile(core.get_modpath("redalert") .. "/powerhopper.lua")
 dofile(core.get_modpath("redalert") .. "/frame.lua")
 dofile(core.get_modpath("redalert") .. "/cameras/init.lua")
+dofile(core.get_modpath("redalert") .. "/bots/init.lua")
 
 -- for tests
 redalert.step = step

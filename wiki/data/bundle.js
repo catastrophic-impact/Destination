@@ -2849,6 +2849,52 @@ WIKI.gen={
 			"texture" : "redalert_battery_top.png",
 			"type" : "node"
 		},
+		"redalert:battery_10" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top.png",
+			"type" : "node"
+		},
+		"redalert:battery_10_c" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top_c.png",
+			"type" : "node"
+		},
 		"redalert:battery_1_c" : 
 		{
 			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
@@ -3010,6 +3056,257 @@ WIKI.gen={
 			"texture" : "redalert_battery_top_c.png",
 			"type" : "node"
 		},
+		"redalert:battery_5" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top.png",
+			"type" : "node"
+		},
+		"redalert:battery_5_c" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top_c.png",
+			"type" : "node"
+		},
+		"redalert:battery_6" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top.png",
+			"type" : "node"
+		},
+		"redalert:battery_6_c" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top_c.png",
+			"type" : "node"
+		},
+		"redalert:battery_7" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top.png",
+			"type" : "node"
+		},
+		"redalert:battery_7_c" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top_c.png",
+			"type" : "node"
+		},
+		"redalert:battery_8" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top.png",
+			"type" : "node"
+		},
+		"redalert:battery_8_c" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top_c.png",
+			"type" : "node"
+		},
+		"redalert:battery_9" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top.png",
+			"type" : "node"
+		},
+		"redalert:battery_9_c" : 
+		{
+			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.\nLuminance: 8",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"handy" : 1,
+				"handy_dig" : 12,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 8,
+				"pickaxey_dig_diamond" : 8,
+				"pickaxey_dig_gold" : 8,
+				"pickaxey_dig_iron" : 8,
+				"pickaxey_dig_stone" : 8,
+				"pickaxey_dig_wood" : 8,
+				"solid" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_battery_top_c.png",
+			"type" : "node"
+		},
+		"redalert:bot_station" : 
+		{
+			"desc" : "Bot Station\nBuilds and repairs bots",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_botstation_top.png",
+			"type" : "node"
+		},
 		"redalert:camera" : 
 		{
 			"desc" : "Security Camera\nWire it to a Security Monitor. Right-click to aim.",
@@ -3088,6 +3385,25 @@ WIKI.gen={
 			"texture" : "redalert_cell_netherite.png",
 			"type" : "craft"
 		},
+		"redalert:charge_pad" : 
+		{
+			"desc" : "Charging Pad\nSentry bots recharge on it",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 13,
+				"pickaxey_dig_diamond" : 13,
+				"pickaxey_dig_gold" : 13,
+				"pickaxey_dig_iron" : 13,
+				"pickaxey_dig_stone" : 13,
+				"pickaxey_dig_wood" : 13,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_pad_top.png",
+			"type" : "node"
+		},
 		"redalert:chest_cart" : 
 		{
 			"desc" : "Chest Cart\nRed cart with storage that picks up items beside the track",
@@ -3134,6 +3450,17 @@ WIKI.gen={
 			},
 			"mod" : "redalert",
 			"texture" : "redalert_dust_iron.png",
+			"type" : "craft"
+		},
+		"redalert:flour" : 
+		{
+			"desc" : "Flour",
+			"groups" : 
+			{
+				"craftitem" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flour.png",
 			"type" : "craft"
 		},
 		"redalert:forester_cart" : 
@@ -3218,7 +3545,7 @@ WIKI.gen={
 		},
 		"redalert:grinder" : 
 		{
-			"desc" : "Redstone Grinder\nOre becomes 2 dust (4 s, 1 power per second)",
+			"desc" : "Redstone Grinder\nGrinds ore into 2 dust and more (1 power per second)",
 			"groups" : 
 			{
 				"container" : 4,
@@ -3240,7 +3567,7 @@ WIKI.gen={
 		},
 		"redalert:grinder_on" : 
 		{
-			"desc" : "Redstone Grinder\nOre becomes 2 dust (4 s, 1 power per second)\nLuminance: 6",
+			"desc" : "Redstone Grinder\nGrinds ore into 2 dust and more (1 power per second)\nLuminance: 6",
 			"groups" : 
 			{
 				"container" : 4,
@@ -3353,6 +3680,195 @@ WIKI.gen={
 				"pickaxey_dig_iron" : 13,
 				"pickaxey_dig_stone" : 13,
 				"pickaxey_dig_wood" : 13,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_monitor_edge.png",
+			"type" : "node"
+		},
+		"redalert:monitor_big" : 
+		{
+			"desc" : "Large Security Monitor\nPower in at the back, cameras on the other sides",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 13,
+				"pickaxey_dig_diamond" : 13,
+				"pickaxey_dig_gold" : 13,
+				"pickaxey_dig_iron" : 13,
+				"pickaxey_dig_stone" : 13,
+				"pickaxey_dig_wood" : 13,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_monitor_edge.png",
+			"type" : "node"
+		},
+		"redalert:monitor_big_01" : 
+		{
+			"desc" : "Large Security Monitor\nPower in at the back, cameras on the other sides",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 13,
+				"pickaxey_dig_diamond" : 13,
+				"pickaxey_dig_gold" : 13,
+				"pickaxey_dig_iron" : 13,
+				"pickaxey_dig_stone" : 13,
+				"pickaxey_dig_wood" : 13,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_monitor_edge.png",
+			"type" : "node"
+		},
+		"redalert:monitor_big_01_signal" : 
+		{
+			"desc" : "Large Security Monitor\nPower in at the back, cameras on the other sides",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 13,
+				"pickaxey_dig_diamond" : 13,
+				"pickaxey_dig_gold" : 13,
+				"pickaxey_dig_iron" : 13,
+				"pickaxey_dig_stone" : 13,
+				"pickaxey_dig_wood" : 13,
+				"redstone_get_power" : 1,
+				"redstone_init" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_monitor_edge.png",
+			"type" : "node"
+		},
+		"redalert:monitor_big_10" : 
+		{
+			"desc" : "Large Security Monitor\nPower in at the back, cameras on the other sides",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 13,
+				"pickaxey_dig_diamond" : 13,
+				"pickaxey_dig_gold" : 13,
+				"pickaxey_dig_iron" : 13,
+				"pickaxey_dig_stone" : 13,
+				"pickaxey_dig_wood" : 13,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_monitor_edge.png",
+			"type" : "node"
+		},
+		"redalert:monitor_big_10_signal" : 
+		{
+			"desc" : "Large Security Monitor\nPower in at the back, cameras on the other sides",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 13,
+				"pickaxey_dig_diamond" : 13,
+				"pickaxey_dig_gold" : 13,
+				"pickaxey_dig_iron" : 13,
+				"pickaxey_dig_stone" : 13,
+				"pickaxey_dig_wood" : 13,
+				"redstone_get_power" : 1,
+				"redstone_init" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_monitor_edge.png",
+			"type" : "node"
+		},
+		"redalert:monitor_big_11" : 
+		{
+			"desc" : "Large Security Monitor\nPower in at the back, cameras on the other sides",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 13,
+				"pickaxey_dig_diamond" : 13,
+				"pickaxey_dig_gold" : 13,
+				"pickaxey_dig_iron" : 13,
+				"pickaxey_dig_stone" : 13,
+				"pickaxey_dig_wood" : 13,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_monitor_edge.png",
+			"type" : "node"
+		},
+		"redalert:monitor_big_11_signal" : 
+		{
+			"desc" : "Large Security Monitor\nPower in at the back, cameras on the other sides",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 13,
+				"pickaxey_dig_diamond" : 13,
+				"pickaxey_dig_gold" : 13,
+				"pickaxey_dig_iron" : 13,
+				"pickaxey_dig_stone" : 13,
+				"pickaxey_dig_wood" : 13,
+				"redstone_get_power" : 1,
+				"redstone_init" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_monitor_edge.png",
+			"type" : "node"
+		},
+		"redalert:monitor_big_signal" : 
+		{
+			"desc" : "Large Security Monitor\nPower in at the back, cameras on the other sides",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 13,
+				"pickaxey_dig_diamond" : 13,
+				"pickaxey_dig_gold" : 13,
+				"pickaxey_dig_iron" : 13,
+				"pickaxey_dig_stone" : 13,
+				"pickaxey_dig_wood" : 13,
+				"redstone_get_power" : 1,
+				"redstone_init" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_monitor_edge.png",
+			"type" : "node"
+		},
+		"redalert:monitor_signal" : 
+		{
+			"desc" : "Security Monitor\nPower in at the back, cameras on the other sides",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 13,
+				"pickaxey_dig_diamond" : 13,
+				"pickaxey_dig_gold" : 13,
+				"pickaxey_dig_iron" : 13,
+				"pickaxey_dig_stone" : 13,
+				"pickaxey_dig_wood" : 13,
+				"redstone_get_power" : 1,
+				"redstone_init" : 1,
 				"unmovable_by_piston" : 1
 			},
 			"mod" : "redalert",
@@ -3486,6 +4002,1292 @@ WIKI.gen={
 			"texture" : "redalert_powerhopper_item.png",
 			"type" : "node"
 		},
+		"redalert:power_station" : 
+		{
+			"desc" : "Power Station\nMakes and charges powered gear",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_station_top.png",
+			"type" : "node"
+		},
+		"redalert:powered_axe_diamond" : 
+		{
+			"desc" : "Powered Diamond Axe\nRuns on its battery (750 power), never breaks\nDurability: 1562 uses\nMining speed: Very fast\nDamage: 9\nFull punch interval: 1s",
+			"groups" : 
+			{
+				"axe" : 1,
+				"dig_speed_class" : 5,
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_diamondaxe.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 9
+				},
+				"interval" : 1,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_axe_diamond_empty" : 
+		{
+			"desc" : "Powered Diamond Axe\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_diamondaxe.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_axe_gold" : 
+		{
+			"desc" : "Powered Golden Axe\nRuns on its battery (500 power), never breaks\nDurability: 33 uses\nMining speed: Extremely fast\nDamage: 7\nFull punch interval: 1s",
+			"groups" : 
+			{
+				"axe" : 1,
+				"dig_speed_class" : 6,
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_goldaxe.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 7
+				},
+				"interval" : 1,
+				"max_level" : 2
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_axe_gold_empty" : 
+		{
+			"desc" : "Powered Golden Axe\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_goldaxe.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_axe_iron" : 
+		{
+			"desc" : "Powered Iron Axe\nRuns on its battery (300 power), never breaks\nDurability: 251 uses\nMining speed: Fast\nDamage: 9\nFull punch interval: 1.11s",
+			"groups" : 
+			{
+				"axe" : 1,
+				"dig_speed_class" : 4,
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_steelaxe.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 9
+				},
+				"interval" : 1.11111111,
+				"max_level" : 4
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_axe_iron_empty" : 
+		{
+			"desc" : "Powered Iron Axe\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_steelaxe.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_axe_netherite" : 
+		{
+			"desc" : "Powered Netherite Axe\nRuns on its battery (1000 power), never breaks\nDurability: 2031 uses\nMining speed: Extremely fast\nDamage: 10\nFull punch interval: 1s",
+			"groups" : 
+			{
+				"axe" : 1,
+				"dig_speed_class" : 6,
+				"disable_repair" : 1,
+				"fire_immune" : 1,
+				"offhand_item" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_netheriteaxe.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 10
+				},
+				"interval" : 1,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_axe_netherite_empty" : 
+		{
+			"desc" : "Powered Netherite Axe\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_netheriteaxe.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_boots_diamond" : 
+		{
+			"desc" : "Powered Diamond Boots\nRuns on its battery (750 power), never breaks\nFeet armor\nArmor points: 3\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_diamond" : 1,
+				"armor_feet" : 1,
+				"combat_armor" : 1,
+				"combat_armor_feet" : 1,
+				"disable_repair" : 1,
+				"mcl_armor_points" : 3,
+				"mcl_armor_toughness" : 2
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_boots_diamond.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_boots_diamond_empty" : 
+		{
+			"desc" : "Powered Diamond Boots\nEmpty: recharge it in a Power Station\nFeet armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_feet" : 1,
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_boots_diamond.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_boots_gold" : 
+		{
+			"desc" : "Powered Golden Boots\nRuns on its battery (500 power), never breaks\nFeet armor\nArmor points: 1\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_feet" : 1,
+				"armor_gold" : 1,
+				"combat_armor" : 1,
+				"combat_armor_feet" : 1,
+				"disable_repair" : 1,
+				"golden" : 1,
+				"mcl_armor_points" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_boots_gold.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_boots_gold_empty" : 
+		{
+			"desc" : "Powered Golden Boots\nEmpty: recharge it in a Power Station\nFeet armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_feet" : 1,
+				"disable_repair" : 1,
+				"golden" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_boots_gold.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_boots_iron" : 
+		{
+			"desc" : "Powered Iron Boots\nRuns on its battery (300 power), never breaks\nFeet armor\nArmor points: 2\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_feet" : 1,
+				"armor_iron" : 1,
+				"combat_armor" : 1,
+				"combat_armor_feet" : 1,
+				"disable_repair" : 1,
+				"mcl_armor_points" : 2
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_boots_iron.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_boots_iron_empty" : 
+		{
+			"desc" : "Powered Iron Boots\nEmpty: recharge it in a Power Station\nFeet armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_feet" : 1,
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_boots_iron.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_boots_netherite" : 
+		{
+			"desc" : "Powered Netherite Boots\nRuns on its battery (1000 power), never breaks\nFeet armor\nArmor points: 3\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_feet" : 1,
+				"armor_netherite" : 1,
+				"combat_armor" : 1,
+				"combat_armor_feet" : 1,
+				"disable_repair" : 1,
+				"fire_immune" : 1,
+				"mcl_armor_points" : 3,
+				"mcl_armor_toughness" : 3
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_boots_netherite.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_boots_netherite_empty" : 
+		{
+			"desc" : "Powered Netherite Boots\nEmpty: recharge it in a Power Station\nFeet armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_feet" : 1,
+				"disable_repair" : 1,
+				"fire_immune" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_boots_netherite.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_chestplate_diamond" : 
+		{
+			"desc" : "Powered Diamond Chestplate\nRuns on its battery (750 power), never breaks\nTorso armor\nArmor points: 8\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_diamond" : 1,
+				"armor_torso" : 1,
+				"combat_armor" : 1,
+				"combat_armor_torso" : 1,
+				"disable_repair" : 1,
+				"mcl_armor_points" : 8,
+				"mcl_armor_toughness" : 2
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_chestplate_diamond.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_chestplate_diamond_empty" : 
+		{
+			"desc" : "Powered Diamond Chestplate\nEmpty: recharge it in a Power Station\nTorso armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_torso" : 1,
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_chestplate_diamond.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_chestplate_gold" : 
+		{
+			"desc" : "Powered Golden Chestplate\nRuns on its battery (500 power), never breaks\nTorso armor\nArmor points: 5\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_gold" : 1,
+				"armor_torso" : 1,
+				"combat_armor" : 1,
+				"combat_armor_torso" : 1,
+				"disable_repair" : 1,
+				"golden" : 1,
+				"mcl_armor_points" : 5
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_chestplate_gold.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_chestplate_gold_empty" : 
+		{
+			"desc" : "Powered Golden Chestplate\nEmpty: recharge it in a Power Station\nTorso armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_torso" : 1,
+				"disable_repair" : 1,
+				"golden" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_chestplate_gold.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_chestplate_iron" : 
+		{
+			"desc" : "Powered Iron Chestplate\nRuns on its battery (300 power), never breaks\nTorso armor\nArmor points: 6\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_iron" : 1,
+				"armor_torso" : 1,
+				"combat_armor" : 1,
+				"combat_armor_torso" : 1,
+				"disable_repair" : 1,
+				"mcl_armor_points" : 6
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_chestplate_iron.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_chestplate_iron_empty" : 
+		{
+			"desc" : "Powered Iron Chestplate\nEmpty: recharge it in a Power Station\nTorso armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_torso" : 1,
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_chestplate_iron.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_chestplate_netherite" : 
+		{
+			"desc" : "Powered Netherite Chestplate\nRuns on its battery (1000 power), never breaks\nTorso armor\nArmor points: 8\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_netherite" : 1,
+				"armor_torso" : 1,
+				"combat_armor" : 1,
+				"combat_armor_torso" : 1,
+				"disable_repair" : 1,
+				"fire_immune" : 1,
+				"mcl_armor_points" : 8,
+				"mcl_armor_toughness" : 3
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_chestplate_netherite.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_chestplate_netherite_empty" : 
+		{
+			"desc" : "Powered Netherite Chestplate\nEmpty: recharge it in a Power Station\nTorso armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_torso" : 1,
+				"disable_repair" : 1,
+				"fire_immune" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_chestplate_netherite.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_helmet_diamond" : 
+		{
+			"desc" : "Powered Diamond Helmet\nRuns on its battery (750 power), never breaks\nHead armor\nArmor points: 3\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_diamond" : 1,
+				"armor_head" : 1,
+				"combat_armor" : 1,
+				"combat_armor_head" : 1,
+				"disable_repair" : 1,
+				"mcl_armor_points" : 3,
+				"mcl_armor_toughness" : 2
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_diamond.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_helmet_diamond_empty" : 
+		{
+			"desc" : "Powered Diamond Helmet\nEmpty: recharge it in a Power Station\nHead armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_head" : 1,
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_diamond.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_helmet_gold" : 
+		{
+			"desc" : "Powered Golden Helmet\nRuns on its battery (500 power), never breaks\nHead armor\nArmor points: 2\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_gold" : 1,
+				"armor_head" : 1,
+				"combat_armor" : 1,
+				"combat_armor_head" : 1,
+				"disable_repair" : 1,
+				"golden" : 1,
+				"mcl_armor_points" : 2
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_gold.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_helmet_gold_empty" : 
+		{
+			"desc" : "Powered Golden Helmet\nEmpty: recharge it in a Power Station\nHead armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_head" : 1,
+				"disable_repair" : 1,
+				"golden" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_gold.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_helmet_iron" : 
+		{
+			"desc" : "Powered Iron Helmet\nRuns on its battery (300 power), never breaks\nHead armor\nArmor points: 2\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_head" : 1,
+				"armor_iron" : 1,
+				"combat_armor" : 1,
+				"combat_armor_head" : 1,
+				"disable_repair" : 1,
+				"mcl_armor_points" : 2
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_iron.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_helmet_iron_empty" : 
+		{
+			"desc" : "Powered Iron Helmet\nEmpty: recharge it in a Power Station\nHead armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_head" : 1,
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_iron.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_helmet_netherite" : 
+		{
+			"desc" : "Powered Netherite Helmet\nRuns on its battery (1000 power), never breaks\nHead armor\nArmor points: 3\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_head" : 1,
+				"armor_netherite" : 1,
+				"combat_armor" : 1,
+				"combat_armor_head" : 1,
+				"disable_repair" : 1,
+				"fire_immune" : 1,
+				"mcl_armor_points" : 3,
+				"mcl_armor_toughness" : 3
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_netherite.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_helmet_netherite_empty" : 
+		{
+			"desc" : "Powered Netherite Helmet\nEmpty: recharge it in a Power Station\nHead armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_head" : 1,
+				"disable_repair" : 1,
+				"fire_immune" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_netherite.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_hoe_diamond" : 
+		{
+			"desc" : "Powered Diamond Hoe\nRuns on its battery (750 power), never breaks\nDurability: 1562 uses\nMining speed: Very fast\nDamage: 1\nFull punch interval: 0.25s",
+			"groups" : 
+			{
+				"dig_speed_class" : 5,
+				"disable_repair" : 1,
+				"hoe" : 1,
+				"offhand_item" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "farming_tool_diamondhoe.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 1
+				},
+				"interval" : 0.25,
+				"max_level" : 0
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_hoe_diamond_empty" : 
+		{
+			"desc" : "Powered Diamond Hoe\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "farming_tool_diamondhoe.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_hoe_gold" : 
+		{
+			"desc" : "Powered Golden Hoe\nRuns on its battery (500 power), never breaks\nDurability: 33 uses\nMining speed: Extremely fast\nDamage: 1\nFull punch interval: 1s",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"disable_repair" : 1,
+				"hoe" : 1,
+				"offhand_item" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "farming_tool_goldhoe.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 1
+				},
+				"interval" : 1,
+				"max_level" : 0
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_hoe_gold_empty" : 
+		{
+			"desc" : "Powered Golden Hoe\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "farming_tool_goldhoe.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_hoe_iron" : 
+		{
+			"desc" : "Powered Iron Hoe\nRuns on its battery (300 power), never breaks\nDurability: 251 uses\nMining speed: Fast\nDamage: 1\nFull punch interval: 0.33s",
+			"groups" : 
+			{
+				"dig_speed_class" : 4,
+				"disable_repair" : 1,
+				"hoe" : 1,
+				"offhand_item" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "farming_tool_steelhoe.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 1
+				},
+				"interval" : 0.33333332999999998,
+				"max_level" : 0
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_hoe_iron_empty" : 
+		{
+			"desc" : "Powered Iron Hoe\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "farming_tool_steelhoe.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_hoe_netherite" : 
+		{
+			"desc" : "Powered Netherite Hoe\nRuns on its battery (1000 power), never breaks\nDurability: 2031 uses\nMining speed: Extremely fast\nDamage: 4\nFull punch interval: 0.25s",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"disable_repair" : 1,
+				"fire_immune" : 1,
+				"hoe" : 1,
+				"offhand_item" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "farming_tool_netheritehoe.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 4
+				},
+				"interval" : 0.25,
+				"max_level" : 0
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_hoe_netherite_empty" : 
+		{
+			"desc" : "Powered Netherite Hoe\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "farming_tool_netheritehoe.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_leggings_diamond" : 
+		{
+			"desc" : "Powered Diamond Leggings\nRuns on its battery (750 power), never breaks\nLegs armor\nArmor points: 6\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_diamond" : 1,
+				"armor_legs" : 1,
+				"combat_armor" : 1,
+				"combat_armor_legs" : 1,
+				"disable_repair" : 1,
+				"mcl_armor_points" : 6,
+				"mcl_armor_toughness" : 2
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_leggings_diamond.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_leggings_diamond_empty" : 
+		{
+			"desc" : "Powered Diamond Leggings\nEmpty: recharge it in a Power Station\nLegs armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_legs" : 1,
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_leggings_diamond.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_leggings_gold" : 
+		{
+			"desc" : "Powered Golden Leggings\nRuns on its battery (500 power), never breaks\nLegs armor\nArmor points: 3\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_gold" : 1,
+				"armor_legs" : 1,
+				"combat_armor" : 1,
+				"combat_armor_legs" : 1,
+				"disable_repair" : 1,
+				"golden" : 1,
+				"mcl_armor_points" : 3
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_leggings_gold.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_leggings_gold_empty" : 
+		{
+			"desc" : "Powered Golden Leggings\nEmpty: recharge it in a Power Station\nLegs armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_legs" : 1,
+				"disable_repair" : 1,
+				"golden" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_leggings_gold.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_leggings_iron" : 
+		{
+			"desc" : "Powered Iron Leggings\nRuns on its battery (300 power), never breaks\nLegs armor\nArmor points: 5\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_iron" : 1,
+				"armor_legs" : 1,
+				"combat_armor" : 1,
+				"combat_armor_legs" : 1,
+				"disable_repair" : 1,
+				"mcl_armor_points" : 5
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_leggings_iron.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_leggings_iron_empty" : 
+		{
+			"desc" : "Powered Iron Leggings\nEmpty: recharge it in a Power Station\nLegs armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_legs" : 1,
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_leggings_iron.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_leggings_netherite" : 
+		{
+			"desc" : "Powered Netherite Leggings\nRuns on its battery (1000 power), never breaks\nLegs armor\nArmor points: 6\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_legs" : 1,
+				"armor_netherite" : 1,
+				"combat_armor" : 1,
+				"combat_armor_legs" : 1,
+				"disable_repair" : 1,
+				"fire_immune" : 1,
+				"mcl_armor_points" : 6,
+				"mcl_armor_toughness" : 3
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_leggings_netherite.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_leggings_netherite_empty" : 
+		{
+			"desc" : "Powered Netherite Leggings\nEmpty: recharge it in a Power Station\nLegs armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_legs" : 1,
+				"disable_repair" : 1,
+				"fire_immune" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_leggings_netherite.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_pick_diamond" : 
+		{
+			"desc" : "Powered Diamond Pickaxe\nRuns on its battery (750 power), never breaks\nDurability: 1562 uses\nMining speed: Very fast\nBlock breaking strength: 5\nDamage: 5\nFull punch interval: 0.83s",
+			"groups" : 
+			{
+				"dig_speed_class" : 5,
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"pickaxe" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_diamondpick.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 5
+				},
+				"interval" : 0.83333332999999998,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_pick_diamond_empty" : 
+		{
+			"desc" : "Powered Diamond Pickaxe\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_diamondpick.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_pick_gold" : 
+		{
+			"desc" : "Powered Golden Pickaxe\nRuns on its battery (500 power), never breaks\nDurability: 33 uses\nMining speed: Extremely fast\nBlock breaking strength: 2\nDamage: 2\nFull punch interval: 0.83s",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"pickaxe" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_goldpick.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 2
+				},
+				"interval" : 0.83333332999999998,
+				"max_level" : 2
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_pick_gold_empty" : 
+		{
+			"desc" : "Powered Golden Pickaxe\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_goldpick.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_pick_iron" : 
+		{
+			"desc" : "Powered Iron Pickaxe\nRuns on its battery (300 power), never breaks\nDurability: 251 uses\nMining speed: Fast\nBlock breaking strength: 4\nDamage: 4\nFull punch interval: 0.83s",
+			"groups" : 
+			{
+				"dig_speed_class" : 4,
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"pickaxe" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_steelpick.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 4
+				},
+				"interval" : 0.83333332999999998,
+				"max_level" : 4
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_pick_iron_empty" : 
+		{
+			"desc" : "Powered Iron Pickaxe\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_steelpick.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_pick_netherite" : 
+		{
+			"desc" : "Powered Netherite Pickaxe\nRuns on its battery (1000 power), never breaks\nDurability: 2031 uses\nMining speed: Extremely fast\nBlock breaking strength: 5\nDamage: 6\nFull punch interval: 0.83s",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"disable_repair" : 1,
+				"fire_immune" : 1,
+				"offhand_item" : 1,
+				"pickaxe" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_netheritepick.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 6
+				},
+				"interval" : 0.83333332999999998,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_pick_netherite_empty" : 
+		{
+			"desc" : "Powered Netherite Pickaxe\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_netheritepick.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_shovel_diamond" : 
+		{
+			"desc" : "Powered Diamond Shovel\nRuns on its battery (750 power), never breaks\nDurability: 1562 uses\nMining speed: Very fast\nDamage: 5\nFull punch interval: 1s",
+			"groups" : 
+			{
+				"dig_speed_class" : 5,
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"shovel" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_diamondshovel.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 5
+				},
+				"interval" : 1,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_shovel_diamond_empty" : 
+		{
+			"desc" : "Powered Diamond Shovel\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_diamondshovel.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_shovel_gold" : 
+		{
+			"desc" : "Powered Golden Shovel\nRuns on its battery (500 power), never breaks\nDurability: 33 uses\nMining speed: Extremely fast\nDamage: 2\nFull punch interval: 1s",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"shovel" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_goldshovel.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 2
+				},
+				"interval" : 1,
+				"max_level" : 2
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_shovel_gold_empty" : 
+		{
+			"desc" : "Powered Golden Shovel\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_goldshovel.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_shovel_iron" : 
+		{
+			"desc" : "Powered Iron Shovel\nRuns on its battery (300 power), never breaks\nDurability: 251 uses\nMining speed: Fast\nDamage: 4\nFull punch interval: 1s",
+			"groups" : 
+			{
+				"dig_speed_class" : 4,
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"shovel" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_steelshovel.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 4
+				},
+				"interval" : 1,
+				"max_level" : 4
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_shovel_iron_empty" : 
+		{
+			"desc" : "Powered Iron Shovel\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_steelshovel.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_shovel_netherite" : 
+		{
+			"desc" : "Powered Netherite Shovel\nRuns on its battery (1000 power), never breaks\nDurability: 2031 uses\nMining speed: Extremely fast\nDamage: 6\nFull punch interval: 1s",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"disable_repair" : 1,
+				"fire_immune" : 1,
+				"offhand_item" : 1,
+				"shovel" : 1,
+				"tool" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_netheriteshovel.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 6
+				},
+				"interval" : 1,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_shovel_netherite_empty" : 
+		{
+			"desc" : "Powered Netherite Shovel\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_netheriteshovel.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_sword_diamond" : 
+		{
+			"desc" : "Powered Diamond Sword\nRuns on its battery (750 power), never breaks\nDurability: 0 uses\nDamage: 7\nFull punch interval: 0.63s\nMining speed: Very fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 5,
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_diamondsword.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 7
+				},
+				"interval" : 0.625,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_sword_diamond_empty" : 
+		{
+			"desc" : "Powered Diamond Sword\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_diamondsword.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_sword_gold" : 
+		{
+			"desc" : "Powered Golden Sword\nRuns on its battery (500 power), never breaks\nDurability: 0 uses\nDamage: 4\nFull punch interval: 0.63s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_goldsword.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 4
+				},
+				"interval" : 0.625,
+				"max_level" : 2
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_sword_gold_empty" : 
+		{
+			"desc" : "Powered Golden Sword\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_goldsword.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_sword_iron" : 
+		{
+			"desc" : "Powered Iron Sword\nRuns on its battery (300 power), never breaks\nDurability: 0 uses\nDamage: 6\nFull punch interval: 0.63s\nMining speed: Fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 4,
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_steelsword.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 6
+				},
+				"interval" : 0.625,
+				"max_level" : 4
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_sword_iron_empty" : 
+		{
+			"desc" : "Powered Iron Sword\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_steelsword.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:powered_sword_netherite" : 
+		{
+			"desc" : "Powered Netherite Sword\nRuns on its battery (1000 power), never breaks\nDurability: 0 uses\nDamage: 9\nFull punch interval: 0.63s\nMining speed: Extremely fast",
+			"groups" : 
+			{
+				"dig_speed_class" : 6,
+				"disable_repair" : 1,
+				"fire_immune" : 1,
+				"offhand_item" : 1,
+				"sword" : 1,
+				"weapon" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_netheritesword.png^redalert_powered_mark.png",
+			"tool" : 
+			{
+				"damage" : 
+				{
+					"fleshy" : 9
+				},
+				"interval" : 0.625,
+				"max_level" : 5
+			},
+			"type" : "tool"
+		},
+		"redalert:powered_sword_netherite_empty" : 
+		{
+			"desc" : "Powered Netherite Sword\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "default_tool_netheritesword.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
 		"redalert:rsfurnace" : 
 		{
 			"desc" : "Redstone Furnace\nSmelts twice as fast, no fuel (1 power per second)",
@@ -3530,6 +5332,22 @@ WIKI.gen={
 			"mod" : "redalert",
 			"texture" : "redalert_rsfurnace_top.png",
 			"type" : "node"
+		},
+		"redalert:sentry_bot" : 
+		{
+			"desc" : "Sentry Bot\nGuards a spot and throws rocks at hostile mobs",
+			"groups" : null,
+			"mod" : "redalert",
+			"texture" : "redalert_sentry_item.png",
+			"type" : "craft"
+		},
+		"redalert:sentry_bot_broken" : 
+		{
+			"desc" : "Broken Sentry Bot\nRepair it at the Bot Station",
+			"groups" : null,
+			"mod" : "redalert",
+			"texture" : "redalert_sentry_broken.png",
+			"type" : "craft"
 		},
 		"redalert:solar" : 
 		{
@@ -7603,6 +9421,21 @@ WIKI.mod({
         ] },
         { shots: [ { img: "img/shots/redalert/cameras.jpg", cap: "A Security Monitor and a Large Security Monitor, each showing the live picture of its camera" }, { img: "img/shots/redalert/monitor.jpg", cap: "The monitor window: switch the screen, pick a camera, turn, tilt, swivel and change the view" } ] }
       ] },
+      { id: "bots", title: "Bots", blocks: [
+        { p: "**Sentry Bot:** a rebuilt snow golem that guards a spot and throws grey rocks at what is on its attack list: 2 damage, two rocks a second, range 10. A rock only ever hurts its target, so villagers and animals are safe. Right-click the ground with the bot item to set it up, then right-click the bot: put a cart battery into it and choose **Stationary** or **Patrol** (radius 4, 8 or 16 around its spot). A new bot attacks every monster, endermen and zombified piglins too; remove entries from the list, add them back, or add a player name (players are left alone while PvP is off). Only the owner can open the window or pick the bot up; it keeps its battery, list and health." },
+        { ul: [
+          "Each rock costs 1 power, walking costs 1 power per 5 blocks, standing guard is free. Empty, it cannot throw but crawls slowly to a pad if one is in reach; without a pad or a battery it stands still.",
+          "Below a quarter of its battery it walks to the nearest free, powered **Charging Pad** within 24 blocks of its spot, charges at up to 20 power per second and goes back. A hurt bot goes there too whenever it sees nothing to fight, and heals 1 health per second; on the pad it stays and throws until healed. The pad costs 1 more power per second while a bot uses it.",
+          "40 health. At 0 it drops as a **Broken Sentry Bot** with its battery and list; the Bot Station repairs it."
+        ] },
+        { p: "**Bot Station:** builds and repairs bots on a powered network, 10 seconds and 1 power per second. The parts may lie anywhere in its grid." },
+        { table: { head: ["What", "Recipe"], rows: [
+          ["Bot Station (crafting table)", "Iron ingot, redstone dust, iron ingot / power wire, crafting table, power wire / iron ingot, redstone dust, iron ingot"],
+          ["Charging Pad (crafting table)", "Three iron ingots / three power wire / three stone"],
+          ["Sentry Bot (Bot Station)", "2 snow blocks, 1 carved pumpkin, 2 iron ingots, 2 redstone dust, 4 cobblestone"],
+          ["Repair (Bot Station)", "Broken Sentry Bot and 2 iron ingots"]
+        ] } }
+      ] },
       { id: "trouble", title: "If something stays off", blocks: [
         { ul: [
           "**Is there enough power?** Look at the wire or a part: generation, demand and stored power are shown.",
@@ -8025,7 +9858,11 @@ WIKI.changes=[
   "2026-12-05: Red Alert Power Station and powered tools (iron, gold, diamond, netherite): made with the normal shape plus a battery, never break, recharge in the station.",
   "2026-12-05: Red Alert powered armour (iron, gold, diamond, netherite): made and charged in the Power Station, never breaks, each hit costs 1 power, no protection when empty.",
   "2026-12-05: Red Alert play-test world builder: Survival \"showcase\" world with a test yard.",
-  "2026-12-05: Red Alert Redstone Battery: the charge picture has 10 bars (one per 50 power) instead of 4."
+  "2026-12-05: Red Alert Redstone Battery: the charge picture has 10 bars (one per 50 power) instead of 4.",
+  "2026-12-05: Red Alert Sentry Bot, Charging Pad and Bot Station: a rock-throwing guard on a cart battery that stands or patrols, attacks an editable list, recharges and heals on a pad and can be repaired.",
+  "2026-12-05: Red Alert showcase test world is now Creative.",
+  "2026-12-05: Red Alert Sentry Bot with an empty battery crawls to a Charging Pad; fixed it not charging when placed on one.",
+  "2026-12-05: Red Alert Sentry Bot window updates at once when a battery is put in or taken out."
 ]
 ;
 WIKI.credits="# Credits and licenses\n\n## This project\nUnless a file or folder says otherwise, the code and original assets in this repository are licensed\nunder the GNU General Public License, version 3 or (at your option) any later version. See `LICENSE`.\n\n## Exceptions\n- **Wave Matrix music** (`mods/wavematrix/music/`): all rights reserved. Bundled only for use with this\n  project's Wave Matrix mod. See `mods/wavematrix/music/LICENSE`.\n- **Bee model, textures and sounds** (`mods/bees/models/`, `mods/bees/textures/`, `mods/bees/sounds/`): from the X Farming mod by SaKeL (https://content.luanti.org/packages/SaKeL/x_farming/), CC BY-SA 4.0, renamed only, see `LICENSE.txt` there. `bees_bee_features_angry.png` is our recolour of the eyes (`tools/make_bee_angry_eyes.py`), same license.\n- **Villager skins** (`mods/populations/textures/`): generated from Mineclonia's mcl_skins layers (MrRar; \"Pixel Perfection\" by XSSheep), CC BY-SA 4.0, attribution in `LICENSE.txt` there.\n- **Skindependence player models** (`mods/skindependence/models/skindependence_character*.b3d`): generated by `tools/make_skin_model.py` from Mineclonia's player models (mcl_armor; Mineclonia credits its 3D models to 22i, tobyplowy, epCode and pixelzone), with a 64x64 skin layout and extra outer-layer geometry. They keep the license of the Mineclonia models they come from.\n\n- **Medieval weapon textures** (`mods/medieval_weapons/textures/`): from the Medival Combat mod by jawmer (https://github.com/JustJawmer/Medival-Combat), CC BY 4.0, copied and recoloured (`tools/make_medieval_textures.py`); the weapon types follow that mod's ideas, the code is ours. See `LICENSE.txt` there.\n\n- **Fonts** (`launcher/assets/fonts/`, `wiki/fonts/`): Arimo and Cousine, SIL Open Font License 1.1, the copies that ship with Luanti. License texts beside the files.\n\n## Built on\n- **Luanti** (https://www.luanti.org), LGPL-2.1-or-later.\n- **Mineclonia** (https://codeberg.org/mineclonia/mineclonia), GPL-3.0-or-later. These mods run on top of it\n  and are not part of it.\n- The launcher is an Electron app (MIT) and bundles Electron/Chromium and their dependencies under their own licenses.\n\n## Not affiliated\nThis is a fan project, not made or endorsed by Mojang AB or Microsoft. It contains no Minecraft assets.\n"

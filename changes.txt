@@ -81,3 +81,7 @@ CHANGES
 - 2026-12-05: Red Alert powered armour (iron, gold, diamond, netherite): made and charged in the Power Station, never breaks, each hit costs 1 power, no protection when empty.
 - 2026-12-05: Red Alert play-test world builder: Survival "showcase" world with a test yard.
 - 2026-12-05: Red Alert Redstone Battery: the charge picture has 10 bars (one per 50 power) instead of 4.
+- 2026-12-05: Red Alert Sentry Bot, Charging Pad and Bot Station: a rock-throwing guard on a cart battery that stands or patrols, attacks an editable list, recharges and heals on a pad and can be repaired.
+- 2026-12-05: Red Alert showcase test world is now Creative.
+- 2026-12-05: Red Alert Sentry Bot with an empty battery crawls to a Charging Pad; fixed it not charging when placed on one.
+- 2026-12-05: Red Alert Sentry Bot window updates at once when a battery is put in or taken out.

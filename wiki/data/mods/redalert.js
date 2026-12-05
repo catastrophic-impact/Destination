@@ -99,6 +99,21 @@ WIKI.mod({
         ] },
         { shots: [ { img: "img/shots/redalert/cameras.jpg", cap: "A Security Monitor and a Large Security Monitor, each showing the live picture of its camera" }, { img: "img/shots/redalert/monitor.jpg", cap: "The monitor window: switch the screen, pick a camera, turn, tilt, swivel and change the view" } ] }
       ] },
+      { id: "bots", title: "Bots", blocks: [
+        { p: "**Sentry Bot:** a rebuilt snow golem that guards a spot and throws grey rocks at what is on its attack list: 2 damage, two rocks a second, range 10. A rock only ever hurts its target, so villagers and animals are safe. Right-click the ground with the bot item to set it up, then right-click the bot: put a cart battery into it and choose **Stationary** or **Patrol** (radius 4, 8 or 16 around its spot). A new bot attacks every monster, endermen and zombified piglins too; remove entries from the list, add them back, or add a player name (players are left alone while PvP is off). Only the owner can open the window or pick the bot up; it keeps its battery, list and health." },
+        { ul: [
+          "Each rock costs 1 power, walking costs 1 power per 5 blocks, standing guard is free. Empty, it cannot throw but crawls slowly to a pad if one is in reach; without a pad or a battery it stands still.",
+          "Below a quarter of its battery it walks to the nearest free, powered **Charging Pad** within 24 blocks of its spot, charges at up to 20 power per second and goes back. A hurt bot goes there too whenever it sees nothing to fight, and heals 1 health per second; on the pad it stays and throws until healed. The pad costs 1 more power per second while a bot uses it.",
+          "40 health. At 0 it drops as a **Broken Sentry Bot** with its battery and list; the Bot Station repairs it."
+        ] },
+        { p: "**Bot Station:** builds and repairs bots on a powered network, 10 seconds and 1 power per second. The parts may lie anywhere in its grid." },
+        { table: { head: ["What", "Recipe"], rows: [
+          ["Bot Station (crafting table)", "Iron ingot, redstone dust, iron ingot / power wire, crafting table, power wire / iron ingot, redstone dust, iron ingot"],
+          ["Charging Pad (crafting table)", "Three iron ingots / three power wire / three stone"],
+          ["Sentry Bot (Bot Station)", "2 snow blocks, 1 carved pumpkin, 2 iron ingots, 2 redstone dust, 4 cobblestone"],
+          ["Repair (Bot Station)", "Broken Sentry Bot and 2 iron ingots"]
+        ] } }
+      ] },
       { id: "trouble", title: "If something stays off", blocks: [
         { ul: [
           "**Is there enough power?** Look at the wire or a part: generation, demand and stored power are shown.",
