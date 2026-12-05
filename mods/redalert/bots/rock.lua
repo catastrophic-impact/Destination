@@ -9,6 +9,17 @@ local function aim_at(obj)
 	return vector.offset(obj:get_pos(), 0, (box[2] + box[5]) / 2, 0)
 end
 
+-- pushes the target away from the thrower, the way Mineclonia's arrows do
+local function knock(target, rock, dir, damage)
+	if not target:is_valid() then return end
+	local flat = vector.new(dir.x, 0, dir.z)
+	if vector.length(flat) < 0.001 then return end
+	flat = vector.normalize(flat)
+	local le = target:get_luaentity()
+	if le and le.is_mob then le:projectile_knockback(B.KNOCK, flat)
+	elseif target:is_player() then mcl_player.player_knockback(target, rock, flat, nil, damage) end
+end
+
 core.register_entity(NAME, {
 	initial_properties = {
 		visual = "sprite", textures = { "redalert_rock.png" }, visual_size = { x = 0.3, y = 0.3 },
@@ -23,6 +34,7 @@ core.register_entity(NAME, {
 		if left <= math.max(HIT, SPEED * dtime) then
 			local shooter = self.shooter and self.shooter:is_valid() and self.shooter or nil
 			mcl_util.deal_damage(target, B.DAMAGE, { type = "mob", source = shooter, direct = self.object })
+			knock(target, self.object, vector.direction(pos, to), B.DAMAGE)
 			return self.object:remove()
 		end
 		local node = core.registered_nodes[core.get_node(pos).name]

@@ -29,8 +29,24 @@ local function formspec(progress, note)
 	})
 end
 
+-- a shape the game has no recipe for (the bows): the same nine cells, or mirrored
+local function laid_out(items, shape)
+	local straight, mirrored = true, true
+	for y = 1, 3 do
+		for x = 1, 3 do
+			local name = items[(y - 1) * 3 + x]:get_name()
+			straight = straight and name == shape[y][x]
+			mirrored = mirrored and name == shape[y][4 - x]
+		end
+	end
+	return straight or mirrored
+end
+
 -- what the grid makes: the gear info, or nil
 local function shape_of(items)
+	for _, g in pairs(powered.bases) do
+		if g.own and laid_out(items, g.shape) then return g end
+	end
 	local netherite, diamond, probe = false, false, {}
 	for i, s in ipairs(items) do
 		local name = s:get_name()
@@ -115,7 +131,7 @@ local function touched(pos) core.get_meta(pos):set_int("progress", 0); refresh(p
 core.register_node(NAME, {
 	description = S("Power Station"),
 	_tt_help = S("Makes and charges powered gear"),
-	_doc_items_longdesc = S("Makes powered tools and armour: lay out the normal crafting shape, put the cart battery of the same metal beside it, and wait 10 seconds (netherite uses the same shape with netherite ingots). The charge slot refills powered gear and cart batteries, up to 20 power per second. Needs a powered network; 1 power per second of work."),
+	_doc_items_longdesc = S("Makes powered tools, armour, bows and crossbows: lay out the normal crafting shape (bows and crossbows take the metal in place of the sticks), put the cart battery of the same metal beside it, and wait 10 seconds (netherite uses the same shape with netherite ingots). The charge slot refills powered gear and cart batteries, up to 20 power per second. Needs a powered network; 1 power per second of work."),
 	paramtype2 = "facedir",
 	tiles = { "redalert_station_top.png", "redalert_rsfurnace_side.png", "redalert_rsfurnace_side.png", "redalert_rsfurnace_side.png", "redalert_rsfurnace_side.png", "redalert_station_front.png" },
 	groups = { pickaxey = 1, unmovable_by_piston = 1 },

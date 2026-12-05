@@ -161,6 +161,17 @@ local function walk(e, pos, dtime, speed)
 	else e:gopath(pos, speed, "walk") end
 end
 
+-- the last bit to the middle of a pad: slid there in small steps, which the path finder cannot do
+local function centre(e, pos, pad, dtime)
+	local dx, dz = pad.x - pos.x, pad.z - pos.z
+	local left = math.sqrt(dx * dx + dz * dz)
+	if left < 0.02 then return end
+	local k = math.min(1, 1.2 * dtime / left)
+	local v = e.object:get_velocity()
+	e.object:set_velocity(vector.new(0, v.y, 0))
+	e.object:set_pos(vector.new(pos.x + dx * k, math.max(pos.y, pad.y - 0.365), pos.z + dz * k))
+end
+
 local function throw_at(e, pos, target, dtime)
 	e:look_at(target:get_pos())
 	if (e._ra_reload or 0) > 0 or B.charge(e) < B.ROCK_COST then return end
@@ -218,12 +229,13 @@ local function duty(e, pos, dtime)
 	-- to a pad when low (enemies or not), or hurt with nothing to fight; once on it, a hurt bot stays and throws from there
 	local target = find_target(e, pos, dtime)
 	local hurt = e.health < B.HEALTH
-	local pad = (e._ra_seek or (hurt and (not target or (e._ra_pad and B.on_pad(pos, e._ra_pad))))) and B.seek_pad(e, dtime)
+	local pad = (e._ra_seek or (hurt and (not target or (e._ra_pad and B.at_pad(pos, e._ra_pad))))) and B.seek_pad(e, dtime)
 	if not pad and have <= 0 then B.release(e); stand(e); return "redalert_off" end
 	if pad then
-		if B.on_pad(pos, pad) then
+		if B.at_pad(pos, pad) then
 			stand(e)
 			B.occupy(pad, e)
+			centre(e, pos, pad, dtime)
 			if target then throw_at(e, pos, target, dtime) end
 			return "redalert_charging"
 		end

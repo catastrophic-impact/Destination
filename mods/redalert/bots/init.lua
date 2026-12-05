@@ -20,6 +20,8 @@ local B = {
 	PAD_REACH = 24,       -- pads this far from the post count
 	PAD_RATE = 20,        -- most power per second into a bot
 	PAD_HEAL = 1,         -- health per second on a pad
+	KNOCK = 0.5,          -- knockback of a rock (1 = like an arrow)
+	CENTRE = 0.15,        -- how close to the middle of a pad it must stand to charge
 	CRAWL = 0.6,          -- walking speed with an empty battery (of the normal speed)
 	RADII = { 4, 8, 16 }, -- patrol sizes
 	bots = {},            -- what the Bot Station builds: { name, item, broken, parts, repair }

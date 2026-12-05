@@ -85,3 +85,5 @@ CHANGES
 - 2026-12-05: Red Alert showcase test world is now Creative.
 - 2026-12-05: Red Alert Sentry Bot with an empty battery crawls to a Charging Pad; fixed it not charging when placed on one.
 - 2026-12-05: Red Alert Sentry Bot window updates at once when a battery is put in or taken out.
+- 2026-12-05: Red Alert sentry bot: rocks knock enemies back, the bot stands in the middle of the pad to charge, its window shows charge and health live; adding targets has its own page.
+- 2026-12-05: Red Alert: Power Bow and Power Crossbow (copper to netherite), no arrows: they shoot a red energy bolt and run on a built-in battery; made in the Power Station.

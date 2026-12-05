@@ -6,7 +6,7 @@ local F = core.formspec_escape
 local C = core.colorize
 local FORM = "redalert:sentry"
 local REACH = 10
-local open = {}  -- player name -> { e = bot, rows = list rows, add = monsters that can be added, sel = row }
+local open = {}  -- player name -> { e = bot, rows = list rows, add = monsters that can be added, sel = row, adding = page, seen = numbers shown }
 local invs = {}  -- inventory name -> bot
 
 local function may(e, player)
@@ -82,24 +82,52 @@ local function rows_of(names)
 	return rows
 end
 
-local function formspec(pname, note)
-	local o = open[pname]
-	local e = o.e
-	local on, off = {}, {}
+local function label(x, y, text) return "label[" .. x .. "," .. y .. ";" .. F(C(mcl_formspec.label_color, text)) .. "]" end
+
+-- the numbers the window shows; it is sent again when they change
+local function numbers(e)
+	local have, cap = B.charge(e)
+	return have, cap, math.ceil(e.health)
+end
+
+-- the attack list and what can still be added to it
+local function lists(o)
+	local e, on, off = o.e, {}, {}
 	for name, v in pairs(e._ra_targets) do if v then on[#on + 1] = name end end
 	for _, name in ipairs(B.monsters()) do if not e._ra_targets[name] then off[#off + 1] = name end end
 	o.rows, o.add = rows_of(on), rows_of(off)
 	o.sel = math.min(o.sel or 0, #o.rows)
+end
+
+-- the adding page has the text field and the dropdown: it is never refreshed on its own, which would wipe typing
+local function add_formspec(pname, note)
+	local o = open[pname]
 	local info = core.get_player_information(pname)
 	local lang = info and info.lang_code or ""
-	local listed, choices = {}, {}
-	for i, r in ipairs(o.rows) do listed[i] = F(r.text) end
+	local choices = {}
 	-- dropdown entries cannot carry translation markers
 	for i, r in ipairs(o.add) do choices[i] = F(core.get_translated_string(lang, r.text)) end
-	local function label(x, y, text) return "label[" .. x .. "," .. y .. ";" .. F(C(mcl_formspec.label_color, text)) .. "]" end
-	local have, cap = B.charge(e)
-	local radius = 1
-	for i, r in ipairs(B.RADII) do if r == e._ra_radius then radius = i end end
+	return table.concat({
+		"formspec_version[4]", "size[11.75,5]",
+		label(0.375, 0.375, S("Add target")),
+		#choices > 0 and (label(0.375, 1.05, S("Monster")) .. "dropdown[0.375,1.3;6,0.8;monster;" .. table.concat(choices, ",") .. ";1;true]button[6.6,1.3;1,0.8;addmob;+]")
+			or label(0.375, 1.7, S("Every monster is already on the list.")),
+		"field[0.375,2.75;6,0.8;player;" .. F(S("Player name")) .. ";]field_close_on_enter[player;false]",
+		"button[6.6,2.75;1,0.8;addplayer;+]",
+		label(0.375, 3.9, note or ""),
+		"button[8.4,3.85;3,0.8;back;" .. F(S("Back")) .. "]",
+	})
+end
+
+local function formspec(pname, note)
+	local o = open[pname]
+	local e = o.e
+	lists(o)
+	if o.adding then return add_formspec(pname, note) end
+	local listed = {}
+	for i, r in ipairs(o.rows) do listed[i] = F(r.text) end
+	local have, cap, health = numbers(e)
+	o.seen = have .. "/" .. cap .. "/" .. health
 	local id = inv_name(e)
 	return table.concat({
 		"formspec_version[4]", "size[11.75,14.2]",
@@ -107,17 +135,14 @@ local function formspec(pname, note)
 		label(0.375, 0.9, S("Battery")),
 		mcl_formspec.get_itemslot_bg_v4(0.375, 1.15, 1, 1), "list[detached:" .. id .. ";battery;0.375,1.15;1,1;]",
 		label(1.7, 1.4, cap > 0 and S("Charge: @1 / @2", have, cap) or S("No battery")),
-		label(1.7, 1.9, S("Health: @1 / @2", math.ceil(e.health), B.HEALTH)),
+		label(1.7, 1.9, S("Health: @1 / @2", health, B.HEALTH)),
 		"button[8.4,1.15;3,0.8;pickup;" .. F(S("Pick up")) .. "]",
 		"button[0.375,2.55;3,0.8;mode;" .. F(e._ra_mode == "patrol" and S("Patrolling") or S("Stationary")) .. "]",
-		label(3.7, 2.95, S("Patrol radius")),
-		"dropdown[6,2.55;1.6,0.8;radius;" .. table.concat(B.RADII, ",") .. ";" .. radius .. ";true]",
+		"button[3.6,2.55;4,0.8;radius;" .. F(S("Patrol radius: @1", e._ra_radius)) .. "]",
 		label(0.375, 3.8, S("Attacks")),
 		"textlist[0.375,4.05;7,3.6;list;" .. table.concat(listed, ",") .. ";" .. o.sel .. "]",
 		"button[7.65,4.05;3.7,0.8;remove;" .. F(S("Remove selected")) .. "]",
-		#choices > 0 and ("dropdown[7.65,5.15;2.6,0.8;monster;" .. table.concat(choices, ",") .. ";1;true]button[10.35,5.15;1,0.8;addmob;+]") or "",
-		"field[7.65,6.55;2.6,0.8;player;" .. F(S("Player name")) .. ";]field_close_on_enter[player;false]",
-		"button[10.35,6.55;1,0.8;addplayer;+]",
+		"button[7.65,5.15;3.7,0.8;adding;" .. F(S("Add target...")) .. "]",
 		label(0.375, 8.1, note or ""),
 		label(0.375, 8.7, S("Inventory")),
 		mcl_formspec.get_itemslot_bg_v4(0.375, 8.95, 9, 3), "list[current_player;main;0.375,8.95;9,3;9]",
@@ -166,26 +191,31 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		if not left:is_empty() then core.add_item(pos, left) end
 		return true
 	end
-	-- the radius arrives with every button press
-	local r = B.RADII[tonumber(fields.radius) or 0]
-	local changed = r and r ~= e._ra_radius
-	if changed then e._ra_radius = r end
+	if fields.quit and fields.key_enter_field ~= "player" then open[pname] = nil; return true end
 	if fields.list then
 		local ev = core.explode_textlist_event(fields.list)
 		if ev.type == "CHG" or ev.type == "DCL" then o.sel = ev.index end
-		if not changed then return true end
-	end
-	if fields.mode then
+	elseif fields.mode then
 		e._ra_mode = e._ra_mode == "patrol" and "stay" or "patrol"
+		show(pname)
+	elseif fields.radius then
+		local i = table.indexof(B.RADII, e._ra_radius)
+		e._ra_radius = B.RADII[i % #B.RADII + 1]
 		show(pname)
 	elseif fields.remove then
 		local row = o.rows[o.sel or 0]
 		if row then for _, name in ipairs(row.names) do e._ra_targets[name] = nil end end
 		show(pname)
+	elseif fields.adding or fields.back then
+		o.adding = fields.adding ~= nil
+		show(pname)
 	elseif fields.addmob then
 		local row = o.add[tonumber(fields.monster) or 0]
-		if row then for _, name in ipairs(row.names) do e._ra_targets[name] = true end end
-		show(pname)
+		if row then
+			for _, name in ipairs(row.names) do e._ra_targets[name] = true end
+			o.adding = false
+			show(pname)
+		end
 	elseif fields.addplayer or fields.key_enter_field == "player" then
 		local who = (fields.player or ""):trim()
 		if who == "" then return true end
@@ -193,13 +223,29 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		elseif #who > 20 or not who:match("^[%w_-]+$") then show(pname, S("That is not a player name."))
 		else
 			e._ra_targets["player:" .. who] = true
+			o.adding = false
 			show(pname, not core.settings:get_bool("enable_pvp", true) and S("Players are left alone while PvP is off.") or nil)
 		end
-	elseif changed then
-		show(pname)
 	end
-	if fields.quit then open[pname] = nil end
 	return true
+end)
+
+-- charge and health in an open window follow the bot
+local since = 0
+core.register_globalstep(function(dtime)
+	since = since + dtime
+	if since < 1 then return end
+	since = 0
+	for pname, o in pairs(open) do
+		local player, e = core.get_player_by_name(pname), o.e
+		if not player or player:get_hp() <= 0 or not near(e, player) then
+			open[pname] = nil
+			core.close_formspec(pname, FORM)
+		elseif not o.adding then
+			local have, cap, health = numbers(e)
+			if o.seen ~= have .. "/" .. cap .. "/" .. health then show(pname) end
+		end
+	end
 end)
 core.register_on_leaveplayer(function(player) open[player:get_player_name()] = nil end)
 

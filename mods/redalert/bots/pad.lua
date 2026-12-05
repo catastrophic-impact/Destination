@@ -11,7 +11,10 @@ local function holder(pos)
 	taken[hash(pos)] = nil
 end
 
-function B.on_pad(pos, pad) return math.abs(pos.x - pad.x) < 0.6 and math.abs(pos.z - pad.z) < 0.6 and math.abs(pos.y - pad.y) < 1.2 end
+-- at_pad: close enough to step to the middle; on_pad: standing in the middle, the only place it charges
+local function within(pos, pad, d) return math.abs(pos.x - pad.x) < d and math.abs(pos.z - pad.z) < d and math.abs(pos.y - pad.y) < 1.2 end
+function B.at_pad(pos, pad) return within(pos, pad, 0.6) end
+function B.on_pad(pos, pad) return within(pos, pad, B.CENTRE) end
 function B.release(e)
 	if e._ra_pad and taken[hash(e._ra_pad)] == e then taken[hash(e._ra_pad)] = nil end
 	e._ra_pad = nil

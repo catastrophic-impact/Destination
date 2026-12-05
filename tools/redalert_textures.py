@@ -52,6 +52,8 @@ dust('redalert_flour', (222, 212, 188, A), (250, 246, 232, A))
 mark = img((0, 0, 0, 0))
 for x, y in ((13, 9), (12, 10), (11, 11), (12, 11), (13, 11), (13, 12), (12, 13), (11, 14)): mark[y][x] = (255, 70, 50, A)
 save('redalert_powered_mark', mark)
+# the power bows' bolt: a bright streak along a red body
+pnglib.write(os.path.join(OUT, 'redalert_bolt.png'), 8, 8, [[(255, 220, 195, A) if y in (3, 4) else (255, 105, 70, A) if y in (2, 5) else (230, 30, 25, A) for x in range(8)] for y in range(8)])
 # power station: iron top with a socket, front with a red bolt
 top = img(METAL); border(top, METAL_D); rect(top, 3, 3, 12, 12, METAL_D); rect(top, 6, 6, 9, 9, BRIGHT); rect(top, 7, 7, 8, 8, GLOW); save('redalert_station_top', top)
 f = img(METAL_D); border(f, BLACK); rect(f, 3, 2, 12, 13, BLACK)
