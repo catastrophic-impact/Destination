@@ -71,7 +71,7 @@ WIKI.mod({
           "**Mining Cart:** needs a pickaxe and a shovel (the pickaxe for stone and ore, the shovel for dirt, sand and gravel) and rails in its three track slots. When it rolls to the end of its track it digs a tunnel 3 wide and 2 high, one block at a time at a quarter of a player's speed, lays a rail and rolls on. Each block costs as many power as the seconds it takes, so obsidian costs far more than dirt. It keeps enough charge to roll back to the Station Rail it came from and turns back when its charge runs low, when a block is too hard for its tools, when there is no floor or liquid ahead, when its storage is full or when it is out of rails. Without rails it does not dig. Ore inside the tunnel is collected as if you had mined it, Fortune and Silk Touch on its pickaxe included. Ores that give experience leave their orbs in the tunnel. A tick box in its window, **Pick up track on way back** (off to start with), makes it take up the rails it laid as it rolls home and put them back in its track slots; your own track stays. With it ticked each trip starts from your track again, so the tunnel can get no longer than the rails it carries.",
           "**Chest Cart:** a red cart with 27 slots of storage and a battery slot. Craft a minecart + chest + redstone dust. Charging, hoppers, lights, right-click and sneak-punch work like the other red carts. While charged and rolling it picks up any item lying within 2 blocks of the track; what does not fit stays."
         ] },
-        { shots: [ { img: "img/shots/redalert/station.jpg", cap: "A Station Rail with a Power Hopper on top, between normal rails" }, { img: "img/shots/redalert/forester.jpg", cap: "A charged Forester Cart" } ] },
+        { shots: [ { img: "img/shots/redalert/station.jpg", cap: "A Station Rail with a Power Hopper on top, between normal rails" }, { img: "img/shots/redalert/forester.jpg", cap: "A charged Forester Cart" }, { img: "img/shots/redalert/miner.jpg", cap: "The Mining Cart window: battery, pickaxe, shovel, three track slots, storage and the pick-up-track switch" } ] },
         { note: "Carts do not move by themselves: a player or a golden rail starts them." }
       ] },
       { id: "cameras", title: "Security cameras", blocks: [
@@ -88,7 +88,8 @@ WIKI.mod({
           "Cameras work only on a monitor's camera wire. A camera wired straight into your power network is not listed.",
           "Floor wire reaches a camera **one block step up or down**, unless a solid block sits above the lower end. The monitor's power side has a plug, and orange edges on its other faces point to it.",
           "The picture is **live**: your own game draws what the camera sees, with real textures, creatures and the real day and night (256 x 256 dots, up to 10 pictures a second, 48 blocks far). It is redrawn while you are within 32 blocks of the monitor. This needs the engine that comes with this game; a standard Luanti shows **no signal**."
-        ] }
+        ] },
+        { shots: [ { img: "img/shots/redalert/cameras.jpg", cap: "A single screen and a 2x2 screen, each showing the live picture of its camera" }, { img: "img/shots/redalert/monitor.jpg", cap: "The monitor window: switch the screen, pick a camera, turn, tilt, swivel and change the view" } ] }
       ] },
       { id: "trouble", title: "If something stays off", blocks: [
         { ul: [

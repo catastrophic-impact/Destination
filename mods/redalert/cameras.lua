@@ -244,13 +244,19 @@ local function can_draw(player)
 end
 redalert.camera_can_draw = can_draw
 
+-- The eye sits a little in front of the camera's middle, so the camera's own post and head are behind it (the engine does not draw
+-- anything closer than a few hundredths of a block to the eye, and a wide view looks steeply down at its own mount).
+local EYE_FORWARD = 0.25
 local function view_from(campos)
 	local _, pitch = aim(campos)
-	return { pos = vector.copy(campos), yaw = look_yaw(campos), pitch = pitch, fov = view_angle[view_of(campos)], range = SIGHT }
+	local yaw = look_yaw(campos)
+	local ry, rp = math.rad(yaw), math.rad(pitch) -- same direction as the engine: yaw, pitch down
+	local eye = vector.add(campos, vector.multiply(vector.new(-math.sin(ry) * math.cos(rp), -math.sin(rp), math.cos(ry) * math.cos(rp)), EYE_FORWARD))
+	return { pos = eye, yaw = yaw, pitch = pitch, fov = view_angle[view_of(campos)], range = SIGHT }
 end
 local function picture_of(campos)
 	local v = view_from(campos)
-	return ("[livecam:%.0f,%.0f,%.0f:%.1f:%d:%d:%d:%d:%d"):format(v.pos.x, v.pos.y, v.pos.z, v.yaw, v.pitch, v.fov, PIXELS, RATE, SIGHT)
+	return ("[livecam:%.2f,%.2f,%.2f:%.1f:%d:%d:%d:%d:%d"):format(v.pos.x, v.pos.y, v.pos.z, v.yaw, v.pitch, v.fov, PIXELS, RATE, SIGHT)
 end
 
 ---------------------------------------------------------------- the monitor

@@ -69,3 +69,5 @@ CHANGES
 - 2026-12-04: Red Alert cameras are now truly live (our engine draws them: real textures, creatures, day and night; 256 dots, 48 blocks far). Standard Luanti shows no signal; the grey night vision and the old server-drawn picture are gone.
 - 2026-12-04: Red Alert screens join up to 2x2.
 - 2026-12-05: vendor/ holds Mineclonia and Luanti at the pinned commits; the build scripts use them (no download).
+- 2026-12-05: Red Alert cameras: wide view no longer cuts off the bottom of the picture (eye a little in front of the camera, closer things are drawn).
+- 2026-12-05: the zoom key works again after sprinting or a speed effect (a leftover FOV setting from Mineclonia blocked it).

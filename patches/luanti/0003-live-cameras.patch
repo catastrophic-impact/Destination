@@ -367,7 +367,7 @@
 +	scene::ICameraSceneNode *camera = smgr->addCameraSceneNode(nullptr, c.pos - offset, c.pos - offset + dir * BS, -1, false);
 +	camera->setFOV(c.fov * core::DEGTORAD);
 +	camera->setAspectRatio(1.0f);
-+	camera->setNearValue(0.35f * BS);
++	camera->setNearValue(0.05f * BS);
 +	camera->setFarValue(100000.0f);
 +	camera->updateAbsolutePosition();
 +	smgr->setActiveCamera(camera);

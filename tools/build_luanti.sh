@@ -37,7 +37,9 @@ rm -rf "$SRC"; mkdir -p "$SRC" "$BUILD"
 tar -C "$REF" --exclude=.git -cf - . | tar -C "$SRC" -xf -
 for p in "$ROOT"/patches/luanti/*.patch; do
   [ -f "$p" ] || continue
-  (cd "$SRC" && git apply --whitespace=nowarn "$p") || { echo "PATCH FAILED: $(basename "$p") (upstream changed? see patches/README.md)" >&2; exit 1; }
+  # git apply SKIPS files silently (exit 0) when a patch has "diff --git" headers and the tree sits inside another repo: refuse such patches
+  out=$(cd "$SRC" && git apply -v --whitespace=nowarn "$p" 2>&1) || { echo "$out" >&2; echo "PATCH FAILED: $(basename "$p") (upstream changed? see patches/README.md)" >&2; exit 1; }
+  case "$out" in *"Skipped patch"*) echo "$out" >&2; echo "PATCH SKIPPED: $(basename "$p") (use plain --- a/ +++ b/ headers, no 'diff --git')" >&2; exit 1 ;; esac
   echo "applied $(basename "$p")"
 done
 

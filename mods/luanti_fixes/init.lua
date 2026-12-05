@@ -62,6 +62,7 @@ dofile(core.get_modpath("luanti_fixes") .. "/gamemode.lua")
 dofile(core.get_modpath("luanti_fixes") .. "/hardcore.lua")
 dofile(core.get_modpath("luanti_fixes") .. "/op.lua")
 dofile(core.get_modpath("luanti_fixes") .. "/creative_swap.lua")
+dofile(core.get_modpath("luanti_fixes") .. "/fovfix.lua")
 if core.get_modpath("mcl_craftguide") then dofile(core.get_modpath("luanti_fixes") .. "/recipebook.lua") end
 
 -- Mending is removed from the game (design decision: no XP repair; repair is anvil/grindstone only).
