@@ -3,7 +3,7 @@ local function log(s) core.log("action", "[REDALERT_TEST] " .. s) end
 local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. name .. (extra and (" (" .. extra .. ")") or "")) end
 local function N(p, n, p2) core.set_node(p, { name = n, param2 = p2 }) end
 local function is_live(s) return type(s) == "string" and s:sub(1, 9) == "[livecam:" end
-local function watching(cam) for _, v in ipairs(redalert.camera_watching("tester") or {}) do if vector.equals(v.pos, cam) then return v end end end
+local function watching(cam) for _, v in ipairs(redalert.camera_watching("tester") or {}) do if vector.distance(v.pos, cam) < 0.3 then return v end end end
 
 if storage:get_int("phase") == 1 then
 	core.after(3, function()
@@ -37,6 +37,7 @@ core.register_on_joinplayer(function(player)
 			-- a camera on the network side must not be listed
 			N(P(2, 1), "redalert:camera", 1)
 			local cams = redalert.monitor_cameras(mon)
+			redalert.monitor_choose(mon, cam)
 			check("the monitor lists the camera on its side line only", #cams == 1 and vector.equals(cams[1], cam), #cams .. " listed")
 			local net = redalert.walk(P(5, 0))
 			check("the camera line is not part of the power network", #net.batteries == 0, #net.batteries .. " batteries")
@@ -61,6 +62,7 @@ core.register_on_joinplayer(function(player)
 								local _, _, _, c = redalert.charge_at(bat)
 								check("screen off: no picture, no cost, line dim", redalert.monitor_picture(mon) == nil and c == 0 and core.get_node(P(5, 0)).param2 == 0, "cost " .. tostring(c) .. " wire " .. core.get_node(P(5, 0)).param2)
 								redalert.monitor_set(mon, true)
+								redalert.monitor_choose(mon, cam)
 								core.remove_node(cam)
 								core.after(3, function()
 									local _, _, _, c2 = redalert.charge_at(bat)

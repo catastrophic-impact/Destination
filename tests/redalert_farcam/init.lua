@@ -5,7 +5,7 @@ local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. nam
 local function N(p, n, p2) core.set_node(p, { name = n, param2 = p2 }) end
 local function loaded(p) return core.get_node_or_nil(p) ~= nil end
 local function active(p) return core.compare_block_status(p, "active") == true end
-local function watching(cam) for _, v in ipairs(redalert.camera_watching("tester") or {}) do if vector.equals(v.pos, cam) then return v end end end
+local function watching(cam) for _, v in ipairs(redalert.camera_watching("tester") or {}) do if vector.distance(v.pos, cam) < 0.3 then return v end end end
 
 core.register_on_joinplayer(function(player)
 	if player:get_player_name() ~= "tester" then return end
@@ -29,6 +29,7 @@ core.register_on_joinplayer(function(player)
 				core.after(25, function()
 					check("with the screen off the far camera is not in memory", not loaded(cam), core.compare_block_status(cam, "loaded") and "still loaded" or "unloaded")
 					redalert.monitor_set(mon, true)
+					redalert.monitor_choose(mon, cam)
 					core.after(5, function()
 						local cams = redalert.monitor_cameras(mon)
 						check("a camera 150 blocks away is listed", #cams == 1 and vector.equals(cams[1], cam), #cams .. " listed")

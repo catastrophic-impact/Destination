@@ -2,11 +2,12 @@
 -- and puts out through its tube, which points down (placed on a block or ceiling) or sideways (placed against a block's side).
 -- The Horizontal Power Hopper is a straight funnel: mouth on one end, tube on the other, takes in at the mouth. The screwdriver turns it
 -- any way, also mouth down (lifting items). Stock hoppers are left alone.
--- 5 slots. Hoppers' own item moves are reused (mcl_util.move_item_container).
+-- 5 slots, and 5 sample slots for sorting (sorting.lua). Hoppers' own item moves are reused (mcl_util.move_item_container).
 local S = core.get_translator("redalert")
 local F = core.formspec_escape
 local C = core.colorize
 local INTERVAL = 0.4
+local sorting = dofile(core.get_modpath("redalert") .. "/sorting.lua")
 
 local last = {}   -- hash -> time of the last move; a "done" pulse follows DONE_AFTER seconds after the last move
 local DONE_AFTER, PULSE = 2, 1
@@ -14,17 +15,20 @@ local lastmove = {} -- hash -> microsecond time of the last move
 function redalert.hopper_busy(pos, secs) local t = lastmove[core.hash_node_position(pos)]; return t ~= nil and (core.get_us_time() - t) < secs * 1e6 end
 
 local formspec = table.concat({
-	"formspec_version[4]", "size[11.75,8.175]",
+	"formspec_version[4]", "size[11.75,10.05]",
 	"label[0.375,0.375;" .. F(C(mcl_formspec.label_color, S("Power Hopper"))) .. "]",
 	mcl_formspec.get_itemslot_bg_v4(2.875, 0.75, 5, 1), "list[context;main;2.875,0.75;5,1;]",
-	"label[0.375,2.45;" .. F(C(mcl_formspec.label_color, S("Inventory"))) .. "]",
-	mcl_formspec.get_itemslot_bg_v4(0.375, 2.85, 9, 3), "list[current_player;main;0.375,2.85;9,3;9]",
-	mcl_formspec.get_itemslot_bg_v4(0.375, 6.8, 9, 1), "list[current_player;main;0.375,6.8;9,1;]",
+	"label[0.375,2.25;" .. F(C(mcl_formspec.label_color, S("Only take these (samples; empty = everything)"))) .. "]",
+	mcl_formspec.get_itemslot_bg_v4(2.875, 2.55, 5, 1), "list[context;filter;2.875,2.55;5,1;]",
+	"label[0.375,4.3;" .. F(C(mcl_formspec.label_color, S("Inventory"))) .. "]",
+	mcl_formspec.get_itemslot_bg_v4(0.375, 4.7, 9, 3), "list[current_player;main;0.375,4.7;9,3;9]",
+	mcl_formspec.get_itemslot_bg_v4(0.375, 8.65, 9, 1), "list[current_player;main;0.375,8.65;9,1;]",
 	"listring[context;main]", "listring[current_player;main]",
 })
 
 -- take one item out of the container at from_pos into the hopper
 local function pull(from_pos, pos)
+	if sorting.filtering(pos) then return sorting.pull(from_pos, pos) end
 	local node = core.get_node(from_pos)
 	local def = core.registered_nodes[node.name]
 	if not def or core.get_item_group(node.name, "container") == 0 then return false end
@@ -78,7 +82,7 @@ local function cart_move(pos, mouth, dir, dry, red_only)
 				for i = 1, src:get_size("main") do
 					local stack = src:get_stack("main", i)
 					local reserved = keep and held <= keep.count and core.get_item_group(stack:get_name(), keep.group) > 0
-					if not stack:is_empty() and not reserved and dst:room_for_item("main", stack:peek_item()) then
+					if not stack:is_empty() and not reserved and (mode ~= "pull" or red_only or sorting.accepts(pos, stack:get_name())) and dst:room_for_item("main", stack:peek_item()) then
 						if dry then return true end
 						dst:add_item("main", stack:take_item())
 						src:set_stack("main", i, stack)
@@ -111,7 +115,9 @@ local function list_of(def_pos, names)
 	local inv = core.get_meta(def_pos):get_inventory()
 	for _, n in ipairs(names) do if inv:get_size(n) > 0 then return inv, n end end
 end
-local function can_pull(from_pos, hinv)
+local function can_pull(from_pos, pos)
+	if sorting.filtering(pos) then return sorting.can_pull(from_pos, pos) end
+	local hinv = core.get_meta(pos):get_inventory()
 	local node = core.get_node(from_pos)
 	if core.get_item_group(node.name, "container") == 0 then return false end
 	if (core.registered_nodes[node.name] or {})._on_hopper_out then return true end
@@ -122,10 +128,14 @@ local function can_pull(from_pos, hinv)
 	end
 	return false
 end
-local function can_push(to_pos, hinv)
+local function can_push(pos, to_pos)
+	local hinv = core.get_meta(pos):get_inventory()
 	if hinv:is_empty("main") then return false end
 	local node = core.get_node(to_pos)
-	if (core.registered_nodes[node.name] or {})._on_hopper_in then return true end
+	local to_def = core.registered_nodes[node.name] or {}
+	if to_def._redalert_sorts then
+		if sorting.filtering(to_pos) then return sorting.allow_hopper_in(pos, to_pos) end
+	elseif to_def._on_hopper_in then return true end
 	local cg = core.get_item_group(node.name, "container")
 	if cg < 2 or cg > 6 then return false end
 	local inv, list = list_of(to_pos, { "src", "main" })
@@ -147,8 +157,7 @@ local function ends(pos)
 end
 local function has_work(pos)
 	local dir, mouth = ends(pos)
-	local hinv = core.get_meta(pos):get_inventory()
-	return can_push(vector.add(pos, dir), hinv) or can_pull(mouth, hinv) or cart_move(pos, mouth, dir, true)
+	return can_push(pos, vector.add(pos, dir)) or can_pull(mouth, pos) or cart_move(pos, mouth, dir, true)
 end
 
 local function on_timer(pos)
@@ -191,7 +200,7 @@ for i, b in ipairs(down) do flat[i] = tip(b) end
 local def = {
 	description = S("Power Hopper"),
 	_tt_help = S("A hopper for a powered network: takes in from the top, puts out through its tube"),
-	_doc_items_longdesc = S("Works like a hopper, but only on a powered network (1 power per second while it moves items). It takes in from the container or minecart above it and puts out where its tube points: down when placed on a block, sideways when placed against the side of a block."),
+	_doc_items_longdesc = S("Works like a hopper, but only on a powered network (1 power per second while it moves items). Sample slots in its window sort: with samples it takes in only those items. It takes in from the container or minecart above it and puts out where its tube points: down when placed on a block, sideways when placed against the side of a block."),
 	inventory_image = "redalert_powerhopper_item.png",
 	wield_image = "redalert_powerhopper_item.png",
 	tiles = { "redalert_powerhopper_top.png", "redalert_powerhopper_side.png" },
@@ -229,6 +238,7 @@ local def = {
 	on_construct = function(pos)
 		local meta = core.get_meta(pos)
 		meta:get_inventory():set_size("main", 5)
+		sorting.setup(meta)
 		meta:set_string("formspec", formspec)
 		core.get_node_timer(pos):start(INTERVAL)
 	end,
@@ -238,14 +248,12 @@ local def = {
 		last[h] = nil
 	end,
 	after_dig_node = mcl_util.drop_items_from_meta_container({ "main" }),
-	allow_metadata_inventory_put = function(pos, listname, index, stack, player)
-		if core.is_protected(pos, player:get_player_name()) then return 0 end
-		return stack:get_count()
-	end,
-	allow_metadata_inventory_take = function(pos, listname, index, stack, player)
-		if core.is_protected(pos, player:get_player_name()) then return 0 end
-		return stack:get_count()
-	end,
+	allow_metadata_inventory_put = sorting.allow_put,
+	allow_metadata_inventory_take = sorting.allow_take,
+	allow_metadata_inventory_move = sorting.allow_move,
+	_redalert_sorts = true,
+	_mcl_allow_hopper_in = sorting.allow_hopper_in,
+	_on_hopper_in = sorting.on_hopper_in,
 }
 local sideways = table.merge(def, {
 	node_box = { type = "fixed", fixed = side }, selection_box = selection(side), paramtype2 = "facedir",
@@ -286,11 +294,16 @@ for name, d in pairs({ ["redalert:power_hopper"] = def, ["redalert:power_hopper_
 end
 
 core.register_lbm({
-	label = "Restart Power Hopper timers",
+	label = "Restart Power Hopper timers and refresh their windows",
 	name = "redalert:power_hopper_timers",
 	nodenames = { "redalert:power_hopper", "redalert:power_hopper_on", "redalert:power_hopper_side", "redalert:power_hopper_side_on", "redalert:power_hopper_flat", "redalert:power_hopper_flat_on" },
 	run_at_every_load = true,
-	action = function(pos) core.get_node_timer(pos):start(INTERVAL) end,
+	action = function(pos)
+		local meta = core.get_meta(pos)
+		sorting.setup(meta) -- hoppers placed before sorting have no sample slots yet
+		meta:set_string("formspec", formspec)
+		core.get_node_timer(pos):start(INTERVAL)
+	end,
 })
 
 core.register_craft({

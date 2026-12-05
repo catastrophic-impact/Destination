@@ -18,9 +18,9 @@ for lit in (0, 1):
     body = BRIGHT if lit else RED
     top = img(body); border(top, DARK); rect(top, 6, 6, 9, 9, METAL); rect(top, 7, 7, 8, 8, METAL_L)
     save('redalert_battery_top' + ('_c' if lit else ''), top)
-    for lvl in range(5):
+    for lvl in range(11):
         s = img(body); border(s, DARK); rect(s, 4, 2, 11, 13, BLACK); rect(s, 5, 3, 10, 12, (40, 8, 10, A))
-        rows = lvl * 10 // 4  # the window has 10 rows (3..12)
+        rows = lvl  # the window has 10 rows (3..12), one per bar
         if rows: rect(s, 5, 13 - rows, 10, 12, GLOW if lit else BRIGHT)
         save('redalert_battery_side_%d%s' % (lvl, '_c' if lit else ''), s)
 # generator (own look: grey iron box, red band, fire window)
@@ -47,6 +47,16 @@ def dust(name, base, light):
 dust('redalert_dust_iron', (150, 130, 118, A), (205, 188, 176, A))
 dust('redalert_dust_gold', (214, 170, 40, A), (255, 235, 130, A))
 dust('redalert_dust_copper', (190, 100, 62, A), (120, 190, 150, A))
+dust('redalert_flour', (222, 212, 188, A), (250, 246, 232, A))
+# powered gear: a small bolt in the corner of the normal tool's picture
+mark = img((0, 0, 0, 0))
+for x, y in ((13, 9), (12, 10), (11, 11), (12, 11), (13, 11), (13, 12), (12, 13), (11, 14)): mark[y][x] = (255, 70, 50, A)
+save('redalert_powered_mark', mark)
+# power station: iron top with a socket, front with a red bolt
+top = img(METAL); border(top, METAL_D); rect(top, 3, 3, 12, 12, METAL_D); rect(top, 6, 6, 9, 9, BRIGHT); rect(top, 7, 7, 8, 8, GLOW); save('redalert_station_top', top)
+f = img(METAL_D); border(f, BLACK); rect(f, 3, 2, 12, 13, BLACK)
+for x, y in ((9, 3), (8, 4), (8, 5), (7, 6), (6, 7), (7, 7), (8, 7), (9, 7), (8, 8), (7, 9), (7, 10), (6, 11)): rect(f, x, y, x + 1, y, BRIGHT)
+rect(f, 0, 14, 15, 15, RED); save('redalert_station_front', f)
 # grinder: grey box, toothed top, two gear marks on the front
 top = img(METAL_D); border(top, BLACK)
 for x in range(2, 14, 2): rect(top, x, 3, x, 12, METAL_L)

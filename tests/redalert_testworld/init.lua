@@ -6,7 +6,8 @@ local CART = "mcl_minecarts:redalert_forester_minecart"
 local function P(x, y, z) return vector.new(x, G + y, z) end
 local function N(p, name, p2) core.set_node(p, { name = name, param2 = p2 or 0 }) end
 local guide = {
-	"RED ALERT TEST WORLD (type /guide to read this again, /hub to come back, /show for the display, /cameras for the screens)",
+	"SHOWCASE: a Survival world, always daytime. /guide = this text, /tests = what to test, /hub = start. HQ > Game mode gives Creative (flying); gear only drains in Survival.",
+	"TEST YARD (west): /gear /grind /sort /farm /mine /wires, plus /cameras and /show.",
 	"Supply chest: right here, next to where you start.",
 	"NORTH: the forest loop. A Forester Cart charges on the Station Rail, then runs the loop, chops and replants. Its barrel is the open one in the ground just south of the station.",
 	"NORTH-WEST of the loop: a log wall with no leaves. The cart must leave it alone.",
@@ -52,7 +53,7 @@ local CARTS = { ["redalert:forester_cart"] = true }
 local function items()
 	local list = {}
 	for name, def in pairs(core.registered_items) do
-		if name:sub(1, 9) == "redalert:" and core.get_item_group(name, "not_in_creative_inventory") == 0 and def.description ~= "" then list[#list + 1] = name end
+		if name:sub(1, 9) == "redalert:" and not redalert.powered.gear[name] and core.get_item_group(name, "not_in_creative_inventory") == 0 and def.description ~= "" then list[#list + 1] = name end
 	end
 	table.sort(list)
 	return list
@@ -64,6 +65,7 @@ core.register_entity(":redalert_testworld:label", {
 		local item = self.data
 		self.object:set_armor_groups({ immortal = 1 })
 		if item == "" then return end
+		if item:sub(1, 5) == "text:" then self.object:set_properties({ nametag = item:sub(6) }) return end
 		local def = core.registered_items[item]
 		local props = { nametag = ItemStack(item):get_short_description() }
 		if def and not core.registered_nodes[item] then props.visual, props.wield_item, props.textures = "wielditem", item, { item } end
@@ -110,7 +112,8 @@ end
 local function screens()
 	-- single screen at x 40, 2x2 at x 56..57; both face south, battery and generator behind
 	for _, x in ipairs({ 39, 40, 41, 55, 56, 57, 58 }) do N(P(x, 1, 2), STONE) end
-	for _, m in ipairs({ P(40, 2, 2), P(56, 2, 2), P(57, 2, 2), P(56, 3, 2), P(57, 3, 2) }) do N(m, "redalert:monitor", 0) end
+	N(P(40, 2, 2), "redalert:monitor", 0)
+	for _, b in ipairs({ { "", 56, 2 }, { "_10", 57, 2 }, { "_01", 56, 3 }, { "_11", 57, 3 } }) do N(P(b[2], b[3], 2), "redalert:monitor_big" .. b[1], 0) end
 	for _, x in ipairs({ 40, 56, 57 }) do
 		N(P(x, 1, 3), STONE); N(P(x, 1, 4), STONE)
 		battery(P(x, 2, 3)); generator(P(x, 2, 4))
@@ -138,6 +141,8 @@ local function screens()
 	-- 2x2, camera 2: east side, looking north into the pen, swivelling
 	wire(58, 2, 2); run_wire(59, 2, 64, 2); run_wire(64, 3, 64, 4); wire(64, 2, 5)
 	camera(64, 3, 6, 0, 20, 45)
+	redalert.monitor_choose(P(40, 2, 2), P(19, 4, 11))
+	redalert.monitor_choose(P(56, 2, 2), P(64, 3, 6))
 end
 local function check_cameras()
 	for _, m in ipairs({ P(40, 2, 2), P(56, 2, 2) }) do
@@ -148,8 +153,133 @@ local function check_cameras()
 	end
 end
 
+---------------------------------------------------------------- the test yard (west of the start): one station per thing to test
+local function chest(x, y, z, list)
+	local p = P(x, y, z)
+	N(p, "mcl_chests:chest_small", 0)
+	local inv = core.get_meta(p):get_inventory()
+	inv:set_size("main", 27)
+	for _, item in ipairs(list) do
+		local stack = ItemStack(item)
+		if core.registered_items[stack:get_name()] then inv:add_item("main", stack) else log("unknown item " .. stack:get_name()) end
+	end
+	return inv
+end
+local function sign(x, y, z, text) core.add_entity(P(x, y, z), "redalert_testworld:label", "text:" .. text) end
+local function power(x, z) battery(P(x, 1, z)); generator(P(x, 1, z + 1)) end
+local function cell(tier, charge) return redalert.cell_set(ItemStack("redalert:cell_" .. tier), charge or redalert.cell_capacity("redalert:cell_" .. tier)) end
+local function gear(name, charge)
+	local s = ItemStack("redalert:powered_" .. name)
+	return redalert.gear_set(s, charge or redalert.powered.gear[s:get_name()].cap)
+end
+local TIERS, TOOLS, ARMOUR = { "iron", "gold", "diamond", "netherite" }, { "pick", "axe", "shovel", "hoe", "sword" }, { "helmet", "chestplate", "leggings", "boots" }
+local tool_cart
+local function yard_cart(id, pos, dir, tools)
+	local o = core.add_entity(pos, "mcl_minecarts:redalert_" .. id .. "_minecart")
+	local e = o:get_luaentity()
+	e._railtype = core.get_item_group("mcl_minecarts:rail", "connect_to_raillike")
+	e._redalert_dir = dir
+	redalert.cart_give_battery(e, "iron")
+	for list, item in pairs(tools) do redalert.cart_give_tool(e, list, item) end
+	return { obj = o, e = e }
+end
+local carts = {}
+
+local function gear_station()
+	local x, z = -46, -10
+	sign(x, 3, z, "GEAR: Power Station")
+	N(P(x, 1, z), "redalert:power_station"); power(x - 1, z); N(P(x - 1, 1, z + 2), "redalert:solar")
+	local mats = { "mcl_core:iron_ingot 64", "mcl_core:gold_ingot 64", "mcl_core:diamond 64", "mcl_nether:netherite_ingot 32", "mcl_core:stick 32", cell("iron", 0), cell("gold", 0), cell("copper") }
+	for _, t in ipairs(TIERS) do mats[#mats + 1] = cell(t) end
+	for _, s in ipairs({ "mcl_farming:bread 64", "mcl_core:coal_lump 64", "mcl_crafting_table:crafting_table", "mcl_torches:torch 32" }) do mats[#mats + 1] = s end
+	chest(x + 2, 1, z, mats); sign(x + 2, 2.2, z, "materials + food")
+	local tools, armour = {}, {}
+	for _, t in ipairs(TIERS) do
+		for _, k in ipairs(TOOLS) do tools[#tools + 1] = gear(k .. "_" .. t) end
+		for _, k in ipairs(ARMOUR) do armour[#armour + 1] = gear(k .. "_" .. t) end
+	end
+	chest(x + 4, 1, z, tools); sign(x + 4, 2.6, z, "full tools")
+	chest(x + 6, 1, z, armour); sign(x + 6, 2.2, z, "full armour")
+	local low = { gear("pick_iron", 3), gear("sword_iron", 3), gear("hoe_iron", 2), cell("iron", 30) }
+	for _, k in ipairs(ARMOUR) do low[#low + 1] = gear(k .. "_iron", 3) end
+	chest(x + 8, 1, z, low); sign(x + 8, 2.6, z, "nearly empty")
+	-- things to dig, till and bump into
+	for dx = -9, -6 do for y = 1, 3 do N(P(x + dx, y, z + 1), "mcl_core:stone") N(P(x + dx, y, z + 2), y == 1 and "mcl_core:dirt" or "mcl_trees:tree_oak") end end
+	for dx = -9, -6 do N(P(x + dx, 0, z - 2), "mcl_core:dirt") end
+	N(P(x + 11, 0, z), "mcl_core:sand"); N(P(x + 11, 1, z), "mcl_core:cactus"); sign(x + 11, 2.4, z, "cactus: a safe hit")
+end
+
+local function grind_station()
+	local x, z = -46, 4
+	sign(x, 3, z, "GRINDER")
+	N(P(x, 1, z), "redalert:grinder"); power(x - 1, z)
+	chest(x + 2, 1, z, { "mcl_farming:wheat_item 16", "mcl_core:cobble 16", "mcl_core:gravel 16", "mcl_core:sandstone 8", "mcl_core:reeds 8", "mcl_mobitems:bone 8", "mcl_mobitems:blaze_rod 4",
+		"mcl_nether:quartz_block 4", "mcl_flowers:poppy 8", "mcl_flowers:dandelion 8", "mcl_flowers:sunflower 4", "mcl_wool:white 8", "mcl_wool:red 8",
+		"mcl_raw_ores:raw_iron 8", "mcl_raw_ores:raw_gold 8", "mcl_copper:raw_copper 8" })
+	sign(x + 2, 2.2, z, "things to grind")
+end
+
+local function sort_station()
+	local x, z = -58, 4
+	sign(x, 4, z, "SORTING: set samples first, then fill the top chest")
+	N(P(x, 0, z), "mcl_barrels:barrel_closed", 1); N(P(x, 1, z), "redalert:power_hopper"); chest(x, 2, z, {}); power(x - 1, z)
+	chest(x + 3, 1, z, { "mcl_core:cobble 32", "mcl_core:dirt 32", "mcl_core:iron_ingot 16", "mcl_core:coal_lump 16", "mcl_farming:wheat_item 16", "mcl_wool:red 8", "mcl_wool:white 8", "mcl_tools:pick_iron" })
+	sign(x + 3, 2.2, z, "mixed items")
+end
+
+local function farm_station()
+	local z = 18
+	sign(-45, 4, z, "HARVEST CART: waits for your punch (west)")
+	line(-62, -45, z)
+	station(-44, z); power(-43, z)
+	station(-63, z); power(-64, z)
+	for x = -60, -50 do
+		for _, dz in ipairs({ -4, 3 }) do N(P(x, 0, z + dz), "mcl_core:water_source") end
+		for _, dz in ipairs({ -2, -1, 1 }) do N(P(x, 0, z + dz), "mcl_farming:soil_wet"); N(P(x, 1, z + dz), "mcl_farming:wheat") end
+	end
+	sign(-55, 2.4, z - 2, "this row is 2 from the track: must stay")
+	N(P(-47, 0, z + 1), "mcl_core:sand"); N(P(-47, 1, z + 1), "mcl_core:cactus"); sign(-47, 2.6, z + 1, "cart must drive past")
+	carts.farm = yard_cart("harvest", P(-44, 1, z), vector.new(-1, 0, 0), { hoe = "mcl_farming:hoe_iron" })
+end
+
+local function mine_station()
+	local z = 28
+	sign(-60, 4, z, "MINING CART: waits for your punch (west)")
+	for x = -90, -71 do for dz = -3, 3 do for y = 1, 5 do N(P(x, y, z + dz), "mcl_core:stone") end end end
+	for _, o in ipairs({ { -72, 1, 0, "mcl_core:stone_with_coal" }, { -72, 2, 1, "mcl_core:stone_with_coal" }, { -73, 1, -1, "mcl_core:stone_with_iron" }, { -74, 2, 0, "mcl_core:stone_with_diamond" },
+		{ -75, 1, 1, "mcl_core:stone_with_redstone" }, { -76, 2, -1, "mcl_core:stone_with_coal" }, { -77, 1, 0, "mcl_core:stone_with_lapis" } }) do N(P(o[1], o[2], z + o[3]), o[4]) end
+	line(-70, -61, z)
+	station(-60, z); power(-59, z)
+	carts.mine = yard_cart("miner", P(-60, 1, z), vector.new(-1, 0, 0), { pick = "mcl_tools:pick_iron", shovel = "mcl_tools:shovel_iron", track = "mcl_minecarts:rail 64" })
+end
+
+local function wire_station()
+	local x, z = -80, -12
+	sign(x + 3, 7, z, "WIRES: floor, up the wall, onto the ceiling")
+	for dz = -2, 2 do
+		for y = 1, 5 do N(P(x, y, z + dz), STONE) end
+		for dx = 1, 4 do N(P(x + dx, 5, z + dz), STONE) end
+	end
+	battery(P(x + 5, 1, z)); generator(P(x + 6, 1, z))
+	for dx = 1, 4 do N(P(x + dx, 1, z), WIRE) end
+	for y = 2, 4 do N(P(x + 1, y, z), "redalert:wire_face_xn") end
+	for dx = 2, 3 do N(P(x + dx, 4, z), "redalert:wire_face_up") end
+	N(P(x + 4, 4, z), "mcl_redstone_lamp:lamp_off"); N(P(x + 4, 3, z), "mcl_redstone_torch:redstoneblock")
+end
+
+local function camera_lamps()
+	-- a lamp on top of each screen shows the motion signal; its power comes from a wire on the battery behind
+	N(P(40, 3, 3), WIRE); N(P(40, 3, 2), "mcl_redstone_lamp:lamp_off")
+	battery(P(56, 3, 3)); N(P(56, 4, 3), WIRE); N(P(56, 4, 2), "mcl_redstone_lamp:lamp_off")
+end
+
+local function yard()
+	for x = -74, -36 do N(P(x, 0, -4), "mcl_core:stonebrick") end
+	gear_station(); grind_station(); sort_station(); farm_station(); mine_station(); wire_station(); camera_lamps()
+end
+
 local function build()
-	for x = -30, 185 do for z = -22, 32 do
+	for x = -94, 185 do for z = -22, 34 do
 		if x <= 72 or (z >= -8 and z <= 8) then
 		for y = -4, -1 do N(P(x, y, z), "mcl_core:dirt") end
 		N(P(x, 0, z), "mcl_core:dirt_with_grass")
@@ -185,7 +315,10 @@ local function build()
 	end
 	display()
 	screens()
-	return cart(P(0, 1, 8), vector.new(1, 0, 0), 4)
+	yard()
+	local o, e = cart(P(0, 1, 8), vector.new(1, 0, 0), 4)
+	redalert.cart_give_battery(e, "iron"); redalert.cart_give_tool(e, "axe", "mcl_tools:axe_iron")
+	return o, e
 end
 
 local function count_logs(a, b) return #core.find_nodes_in_area(a, b, { "group:tree" }) end
@@ -193,13 +326,13 @@ local function barrel_items(p) local t = {}; for _, s in ipairs(core.get_meta(p)
 
 if storage:get_int("built") == 0 then
 	core.after(1, function()
-		local lo, hi = vector.new(-32, G - 8, -32), vector.new(187, G + 32, 40)
+		local lo, hi = vector.new(-96, G - 8, -32), vector.new(187, G + 32, 40)
 		local started = false
 		core.emerge_area(lo, hi, function(_, _, left)
 			if left > 0 or started then return end
 			started = true
 			core.after(2, function()
-				for x = -32, 176, 16 do for z = -32, 40, 16 do for y = 0, 16, 16 do core.forceload_block(vector.new(x, y, z), true, -1) end end end
+				for x = -96, 176, 16 do for z = -32, 40, 16 do for y = 0, 16, 16 do core.forceload_block(vector.new(x, y, z), true, -1) end end end
 				core.after(2, function()
 					local obj, e = build()
 					storage:set_int("built", 1)
@@ -208,7 +341,7 @@ if storage:get_int("built") == 0 then
 					log("built; forest loop logs " .. count_logs(P(-14, 1, 9), P(15, 12, 24)))
 					if not core.settings:get_bool("testworld_verify") then
 						core.after(3, function()
-							for x = -32, 176, 16 do for z = -32, 40, 16 do for y = 0, 16, 16 do core.forceload_free_block(vector.new(x, y, z), true) end end end
+							for x = -96, 176, 16 do for z = -32, 40, 16 do for y = 0, 16, 16 do core.forceload_free_block(vector.new(x, y, z), true) end end end
 							log("DONE"); core.request_shutdown()
 						end)
 						return
@@ -216,6 +349,13 @@ if storage:get_int("built") == 0 then
 					-- trial run: a second cart on the back-and-forth line, then watch
 					local o2, e2
 					core.after(1, function() o2, e2 = cart(P(-14, 1, -10), vector.new(1, 0, 0)) end)
+					redalert.motion_set(P(64, 3, 6), "on", true); redalert.motion_set(P(64, 3, 6), "others", true)
+					core.after(30, function() -- stands in for the player's punch
+						for id, c in pairs(carts) do
+							log("punch " .. id .. " found=" .. tostring(c.e._redalert_found) .. " charge " .. tostring(c.e._redalert_charge))
+							c.e._redalert_dir = vector.new(-1, 0, 0); c.obj:set_velocity(vector.new(-3, 0, 0))
+						end
+					end)
 					for i = 1, 12 do core.after(i * 15, function()
 						for n, c in ipairs({ { obj, e }, { o2, e2 } }) do
 							local p = c[1]:get_pos()
@@ -223,6 +363,11 @@ if storage:get_int("built") == 0 then
 								p and vector.length(c[1]:get_velocity()) or 0, tostring(c[2]._redalert_job ~= nil)))
 						end
 						log("loop barrel: " .. barrel_items(P(0, 0, 7)) .. " | line barrel: " .. barrel_items(P(14, 0, -11)))
+						for id, c in pairs(carts) do local p = c.obj:get_pos(); log(id .. " at " .. (p and core.pos_to_string(vector.round(p)) or "gone") .. " charge " .. tostring(c.e._redalert_charge)) end
+						local function name(x, y, z) return core.get_node(P(x, y, z)).name:gsub("^[^:]+:", "") end
+						log("lamps: wires " .. name(-76, 4, -12) .. " screen " .. name(40, 3, 2) .. " large " .. name(56, 4, 2) .. " wire " .. name(-78, 4, -12) .. " p2 " .. core.get_node(P(-78, 4, -12)).param2)
+						log("farm wheat row near " .. #core.find_nodes_in_area(P(-60, 1, 17), P(-50, 1, 17), "mcl_farming:wheat") .. " far " .. #core.find_nodes_in_area(P(-60, 1, 16), P(-50, 1, 16), "mcl_farming:wheat") .. " cactus " .. name(-47, 1, 19))
+						log("station " .. name(-46, 1, -10) .. " hopper " .. name(-58, 1, 4) .. " gear cactus " .. name(-35, 1, -10) .. " mine front " .. name(-71, 1, 28) .. " " .. name(-72, 1, 28))
 						log("wall logs " .. count_logs(P(-15, 1, 12), P(-15, 3, 16)))
 						if i == 12 then log("DONE"); core.request_shutdown() end
 					end) end
@@ -239,6 +384,32 @@ core.register_chatcommand("show", { description = "Test world: the display of ev
 core.register_chatcommand("cameras", { description = "Test world: the camera screens", func = function(name) return go(name, P(48, 1.5, -9), 0) end })
 core.register_chatcommand("guide", { description = "Test world guide", func = function(name) tell(name); return true end })
 core.register_chatcommand("hub", { description = "Back to the test world start", func = function(name) local p = core.get_player_by_name(name); if p then hub(p) end return true end })
+local TESTS = {
+	"1. /gear: build one tool and one armour piece in the Power Station; recharge a nearly empty one. Dig, till and hit with powered tools until one runs out.",
+	"2. /gear: wear armour, touch the cactus or type /husk. Does power drop per hit, does empty armour stop protecting, how does it look on you (F7)?",
+	"3. /cameras: right-click a screen > Motion; tick Monsters, Animals, Carts. Red outline and the lamp on top should react. Check picture, aim, swivel, view, zoom key (Z), lag.",
+	"4. /grind: try the inputs; 2 flour side by side make bread. Check the recipe book entries and its search.",
+	"5. /sort: put samples in the hopper's five slots, then move mixed items into the top chest. Only matches should reach the barrel below.",
+	"6. /farm: punch the cart west. It should work only the rows touching the track and drive past the cactus.",
+	"7. /mine: punch the cart west. Ore collected, XP orbs left. Then open it, tick Pick up track, and watch the next trip.",
+	"8. /wires: does the wire look joined at floor-wall and wall-ceiling corners, and is the lamp lit? Check the wire's inventory icon colour.",
+	"9. North of start: the Forester loop (chopping sound and particles). Swap in the 30-power Iron Cart Battery (/gear, nearly empty chest): it should still get home.",
+	"10. West of start: place a new Forester on the line; give it a cart battery; it should only work after a Station Rail stop and your punch.",
+}
+core.register_chatcommand("tests", { description = "Showcase: what to test", func = function(name) for _, l in ipairs(TESTS) do core.chat_send_player(name, l) end return true end })
+for cmd, t in pairs({ gear = { -42, -14 }, grind = { -45, 0 }, sort = { -57, 0 }, farm = { -43, 15 }, mine = { -62, 24 }, wires = { -73, -17, 45 } }) do
+	core.register_chatcommand(cmd, { description = "Showcase: go to the " .. cmd .. " test", func = function(name) return go(name, P(t[1], 1.5, t[2]), t[3] or 0) end })
+end
+core.register_chatcommand("husk", { description = "Showcase: a husk in front of you (it attacks in Survival)", func = function(name)
+	local p = core.get_player_by_name(name)
+	if p then local d = core.yaw_to_dir(p:get_look_horizontal()); core.add_entity(vector.add(p:get_pos(), vector.new(d.x * 4, 0.5, d.z * 4)), "mobs_mc:husk") end
+	return true
+end })
+local clock = 0
+core.register_globalstep(function(dt) -- always day: solar panels work and no night mobs
+	clock = clock + dt
+	if clock > 10 then clock = 0; core.set_timeofday(0.4) end
+end)
 core.register_on_joinplayer(function(player)
 	local name, meta = player:get_player_name(), player:get_meta()
 	core.after(4, function()

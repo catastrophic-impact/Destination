@@ -1,5 +1,12 @@
 local function log(s) core.log("action", "[REDALERT_SHOTS] " .. s) end
 local function N(p, n, p2) core.set_node(p, { name = n, param2 = p2 }) end
+-- a large monitor facing -z, from its bottom left block
+local function big(p)
+	for _, b in ipairs({ { "", 0, 0 }, { "_10", 1, 0 }, { "_01", 0, 1 }, { "_11", 1, 1 } }) do
+		core.set_node(vector.offset(p, b[2], b[3], 0), { name = "redalert:monitor_big" .. b[1], param2 = 0 })
+	end
+end
+
 core.register_on_joinplayer(function(player)
 	if player:get_player_name() ~= "tester" then return end
 	core.after(15, function()
@@ -18,6 +25,7 @@ core.register_on_joinplayer(function(player)
 		local cam = P(3, 2, 0)
 		N(P(3, 1, 0), "mcl_core:stonebrick"); N(cam, "redalert:camera", 1)
 		redalert.camera_turn(cam, 0, 15)
+		redalert.monitor_choose(mon, cam)
 		-- the watched scene: red wool left, blue wool right of the camera's view, a tree and a cow
 		for y = 1, 3 do N(P(0, y, 7), "mcl_wool:red"); N(P(1, y, 7), "mcl_wool:red") end
 		N(P(6, 1, 7), "mcl_wool:blue"); N(P(6, 2, 7), "mcl_wool:blue")
@@ -35,9 +43,10 @@ core.register_on_joinplayer(function(player)
 			-- a single screen and a 2x2, each with a battery behind and a camera standing on top
 			for _, s in ipairs({ { -5, 1 }, { 1, 2 } }) do
 				local x0, n = s[1], s[2]
-				for x = x0, x0 + n - 1 do for y = 1, n do N(P(x, y, 0), "redalert:monitor", 0) end end
+				if n == 1 then N(P(x0, 1, 0), "redalert:monitor", 0) else big(P(x0, 1, 0)) end
 				N(P(x0, 1, 1), "redalert:battery_0"); redalert.set_battery(P(x0, 1, 1), 500)
 				N(P(x0, n + 1, 0), "redalert:camera", 1); redalert.camera_turn(P(x0, n + 1, 0), 0, 15)
+				redalert.monitor_choose(P(x0, 1, 0), P(x0, n + 1, 0))
 				for y = 1, 3 do N(P(x0 - 1, y, 8), "mcl_wool:red") end
 				for y = 1, 2 do N(P(x0 + 3, y, 7), "mcl_wool:yellow") end
 				for y = 1, 5 do N(P(x0 + 1, y, 11), "mcl_trees:tree_oak") end

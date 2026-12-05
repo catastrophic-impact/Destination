@@ -71,3 +71,13 @@ CHANGES
 - 2026-12-05: vendor/ holds Mineclonia and Luanti at the pinned commits; the build scripts use them (no download).
 - 2026-12-05: Red Alert cameras: wide view no longer cuts off the bottom of the picture (eye a little in front of the camera, closer things are drawn).
 - 2026-12-05: the zoom key works again after sprinting or a speed effect (a leftover FOV setting from Mineclonia blocked it).
+- 2026-12-05: Red Alert camera code split into separate files (no change in behaviour); camera tests updated.
+- 2026-12-05: Red Alert monitors no longer join by themselves: new Large Security Monitor (2x2, one piece), you pick each screen's camera, one screen per camera, switching a screen off frees it, cameras can be named.
+- 2026-12-05: Red Alert cameras detect motion: choose what counts in the monitor window; the screen is outlined while it moves and 4 s after.
+- 2026-12-05: Red Alert monitors give a redstone signal on motion, on every side but the screen, as long as the outline shows.
+- 2026-12-05: Red Alert grinder: new recipes (flour for bread, flint, gravel, sand, sugar, bone meal, blaze powder, dye, string, quartz).
+- 2026-12-05: Red Alert Power Hoppers sort: five sample slots, with samples only those items are taken in.
+- 2026-12-05: Red Alert Power Station and powered tools (iron, gold, diamond, netherite): made with the normal shape plus a battery, never break, recharge in the station.
+- 2026-12-05: Red Alert powered armour (iron, gold, diamond, netherite): made and charged in the Power Station, never breaks, each hit costs 1 power, no protection when empty.
+- 2026-12-05: Red Alert play-test world builder: Survival "showcase" world with a test yard.
+- 2026-12-05: Red Alert Redstone Battery: the charge picture has 10 bars (one per 50 power) instead of 4.

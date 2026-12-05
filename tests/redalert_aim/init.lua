@@ -22,6 +22,7 @@ core.register_on_joinplayer(function(player)
 			N(bat, "redalert:battery_0"); redalert.set_battery(bat, 500)
 			N(P(4, 0), "redalert:wire"); N(P(5, 0), "redalert:wire"); N(P(6, 0), "redalert:wire")
 			N(cam, "redalert:camera", 1)
+			redalert.monitor_choose(mon, cam)
 			for x = 3, 11 do for y = 1, 3 do N(P(x, 6, y), x % 2 == 0 and "mcl_wool:red" or "mcl_wool:blue") end end
 			local function send(fields)
 				for _, f in ipairs(core.registered_on_player_receive_fields) do

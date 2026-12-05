@@ -1,4 +1,4 @@
--- Red Alert machines: grinder (ore -> 2 dust) and redstone furnace (cooks like a furnace, twice as fast, on power instead of fuel).
+-- Red Alert machines: grinder (ore -> 2 dust; more recipes in grinding.lua) and redstone furnace (cooks like a furnace, twice as fast, on power instead of fuel).
 -- A machine works only while its network is alive and costs 1 power per second of work. Lists: src (input; hoppers fill it), dst (output; hoppers empty it).
 local S = core.get_translator("redalert")
 local F = core.formspec_escape
@@ -10,7 +10,7 @@ local dusts = {
 	gold = { desc = S("Gold Dust"), ingot = "mcl_core:gold_ingot", ores = { "mcl_core:stone_with_gold", "mcl_deepslate:deepslate_with_gold", "mcl_raw_ores:raw_gold" } },
 	copper = { desc = S("Copper Dust"), ingot = "mcl_copper:copper_ingot", ores = { "mcl_copper:stone_with_copper", "mcl_deepslate:deepslate_with_copper", "mcl_raw_ores:raw_copper" } },
 }
-local grind = {} -- ore item name -> dust item name
+local grind = {} -- input item name -> { out = output itemstring, secs }
 for id, d in pairs(dusts) do
 	core.register_craftitem("redalert:dust_" .. id, {
 		description = d.desc,
@@ -19,7 +19,7 @@ for id, d in pairs(dusts) do
 		groups = { craftitem = 1, blast_furnace_smeltable = 1 },
 		_mcl_cooking_output = d.ingot,
 	})
-	for _, ore in ipairs(d.ores) do grind[ore] = "redalert:dust_" .. id end
+	for _, ore in ipairs(d.ores) do grind[ore] = { out = "redalert:dust_" .. id .. " 2", secs = 4 } end
 end
 
 local function machine_formspec(title, progress)
@@ -39,10 +39,10 @@ end
 
 -- recipe(stack) -> output ItemStack, seconds, rest of the input stack   (nil when the stack cannot be processed)
 local function grinder_recipe(stack)
-	local dust = grind[stack:get_name()]
-	if not dust then return nil end
+	local g = grind[stack:get_name()]
+	if not g then return nil end
 	local rest = ItemStack(stack); rest:take_item()
-	return ItemStack(dust .. " 2"), 4, rest
+	return ItemStack(g.out), g.secs, rest
 end
 local function furnace_recipe(stack)
 	local res, after = core.get_craft_result({ method = "cooking", width = 1, items = { stack } })
@@ -129,18 +129,18 @@ local function register_machine(id, title, recipe, tiles, longdesc, tt)
 	}))
 end
 
--- the recipe book shows where the dusts come from
-if core.global_exists("mcl_craftguide") then
-	mcl_craftguide.register_craft_type("redalert_grinder", { description = S("Redstone Grinder"), icon = "redalert_grinder_front_off.png" })
-	for ore, dust in pairs(grind) do
-		mcl_craftguide.register_craft({ type = "redalert_grinder", width = 1, items = { ore }, output = dust .. " 2" })
-	end
+-- the recipe book shows what the grinder makes
+local book = core.global_exists("mcl_craftguide")
+if book then mcl_craftguide.register_craft_type("redalert_grinder", { description = S("Redstone Grinder"), icon = "redalert_grinder_front_off.png" }) end
+function redalert.grinder_book(input, out)
+	if book then mcl_craftguide.register_craft({ type = "redalert_grinder", width = 1, items = { input }, output = out }) end
 end
+assert(loadfile(core.get_modpath("redalert") .. "/grinding.lua"))(grind, S)
 
 register_machine("grinder", S("Redstone Grinder"), grinder_recipe,
 	{ top = "redalert_grinder_top.png", side = "redalert_grinder_side.png", front_off = "redalert_grinder_front_off.png", front_on = "redalert_grinder_front_on.png" },
-	S("Grinds iron, gold and copper ore (or raw ore) into 2 dust. Needs a powered network; 1 power per second of work."),
-	S("Ore becomes 2 dust (4 s, 1 power per second)"))
+	S("Grinds iron, gold and copper ore (or raw ore) into 2 dust (4 s). Also, 2 s each: wheat into flour, cobblestone into gravel, gravel into flint, sandstone into 4 sand, sugar cane into 2 sugar, a bone into 4 bone meal, a blaze rod into 3 powder, a flower into double dye, wool into 3 string, a block of quartz into 4 quartz. Needs a powered network; 1 power per second of work."),
+	S("Grinds ore into 2 dust and more (1 power per second)"))
 register_machine("rsfurnace", S("Redstone Furnace"), furnace_recipe,
 	{ top = "redalert_rsfurnace_top.png", side = "redalert_rsfurnace_side.png", front_off = "redalert_rsfurnace_front_off.png", front_on = "redalert_rsfurnace_front_on.png" },
 	S("Cooks and smelts like a furnace, twice as fast, with power instead of fuel. Needs a powered network; 1 power per second of work."),

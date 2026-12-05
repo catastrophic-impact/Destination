@@ -187,7 +187,8 @@ core.register_on_placenode(function(pos, newnode) if matters(newnode.name) then 
 core.register_on_dignode(function(pos, oldnode) if matters(oldnode.name) then dirty_all = true end end)
 
 ---------------------------------------------------------------- battery
-local function battery_level(charge) if charge <= 0 then return 0 end return math.min(4, math.ceil(charge / (CAPACITY / 4))) end
+local BARS = 10             -- steps of the charge picture on the side of a battery
+local function battery_level(charge) if charge <= 0 then return 0 end return math.min(BARS, math.ceil(charge / (CAPACITY / BARS))) end
 local battery_names = {}
 local function battery_name(level, lit) return "redalert:battery_" .. level .. (lit and "_c" or "") end
 
@@ -200,7 +201,7 @@ local function battery_set(pos, charge, lit)
 end
 
 redalert.set_battery = battery_set
-for level = 0, 4 do
+for level = 0, BARS do
 	for _, lit in ipairs({ false, true }) do
 		local suffix = (lit and "_c" or "")
 		local name = battery_name(level, lit)
@@ -898,10 +899,13 @@ dofile(core.get_modpath("redalert") .. "/wallwire.lua")
 dofile(core.get_modpath("redalert") .. "/machines.lua")
 dofile(core.get_modpath("redalert") .. "/rails.lua")
 dofile(core.get_modpath("redalert") .. "/cartbattery.lua")
+dofile(core.get_modpath("redalert") .. "/powered.lua")
+dofile(core.get_modpath("redalert") .. "/poweredarmor.lua")
+dofile(core.get_modpath("redalert") .. "/powerstation.lua")
 dofile(core.get_modpath("redalert") .. "/carts.lua")
 dofile(core.get_modpath("redalert") .. "/powerhopper.lua")
 dofile(core.get_modpath("redalert") .. "/frame.lua")
-dofile(core.get_modpath("redalert") .. "/cameras.lua")
+dofile(core.get_modpath("redalert") .. "/cameras/init.lua")
 
 -- for tests
 redalert.step = step
