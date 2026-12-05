@@ -1,22 +1,25 @@
 -- Red Alert security cameras. A monitor takes power from the network through its back; power wire on its other sides is a camera
--- line. A switched-on monitor costs 1 power per second, 1 more while it shows a camera. The picture is drawn on the server in a
--- background thread (camrender.lua, one ray per dot) and shown as a "[png:" texture on a flat object in front of the screen.
--- Stock Luanti keeps every such texture until the player leaves (our engine patch luanti/0002 frees them), so only changed
--- pictures are sent.
+-- line. A switched-on monitor costs 1 power per second, 1 more while it shows a camera. The picture is live: each player's own
+-- game draws a second view of the world from the camera (object texture "[livecam:", engine patch luanti/0003) on a flat object
+-- in front of the screen. A game without that patch shows "no signal".
 local S = core.get_translator("redalert")
 local F = core.formspec_escape
 local hash = core.hash_node_position
 
 local CAMERA, MONITOR = "redalert:camera", "redalert:monitor"
-local RANGE = 24                   -- how far a camera sees (nodes)
+local SIGHT = 48                   -- how far a camera sees (nodes)
 local REACH = 200                  -- how far from its monitor a camera line is followed (nodes)
-local MAX_SIDE = 4                 -- monitors side by side join into screens up to this many blocks wide and high
-local FOV = math.tan(math.rad(40)) -- half the picture width at distance 1
-local FRAME_GAP = 0.24             -- seconds between the starts of two pictures of one screen (about 4 a second)
-local function dots(n) return math.max(64, 32 * n) end -- picture width of a screen n blocks wide
-local VIEW_DISTANCE = 32           -- nobody closer than this: the picture is not redrawn
+local MAX_SIDE = 2                 -- monitors side by side join into screens up to this many blocks wide and high
+local PIXELS, RATE = 256, 10       -- the live picture: dots across (every screen size) and pictures a second
+local TURN_GAP = 0.1               -- seconds between two angles sent for a swivelling camera
+local VIEW_DISTANCE = 32           -- nobody closer than this: the camera is not watched (the client redraws within the same distance)
+local MAX_VIEWS = 8                -- cameras one player can watch at a time (engine limit)
 local STEP, MIN_PITCH, MAX_PITCH = 15, -75, 75
 local NOSIGNAL = "redalert_nosignal.png"
+local SWINGS = { 0, 30, 45, 60, 90 } -- degrees to each side a swivelling camera sweeps (0 = holds still)
+local SWEEP, PAUSE = 8, 1          -- seconds from one side to the other, and resting at each side
+local VIEWS = { "normal", "wide", "zoom" }
+local view_angle = { normal = 80, wide = 110, zoom = 40 } -- degrees across the picture
 
 local function now() return core.get_us_time() / 1e6 end
 
@@ -34,6 +37,31 @@ local function head_at(pos)
 	end
 end
 local fed = {}    -- hash of a camera or wire on a fed line -> time until which it counts
+
+local function swing_of(pos) return core.get_meta(pos):get_int("swing") end
+local function view_of(pos)
+	local v = core.get_meta(pos):get_string("view")
+	return view_angle[v] and v or "normal"
+end
+local function half_width(pos) return math.tan(math.rad(view_angle[view_of(pos)] / 2)) end -- at distance 1
+
+-- where a swivelling camera is in its sweep at time t, in degrees from where it was aimed
+local function sweep(swing, t)
+	local half = SWEEP + PAUSE
+	local k = (t + SWEEP / 2) % (2 * half) -- t = 0: in the middle
+	local back = k >= half
+	if back then k = k - half end
+	local a = swing * (2 * math.min(1, k / SWEEP) - 1)
+	return back and -a or a
+end
+redalert.camera_sweep = sweep
+-- the direction the camera looks right now: it only swivels while a monitor feeds it
+local function look_yaw(pos)
+	local yaw, swing = core.get_meta(pos):get_int("yaw"), swing_of(pos)
+	if swing > 0 and (fed[hash(pos)] or 0) >= now() then yaw = yaw + sweep(swing, now()) end
+	return yaw % 360
+end
+redalert.camera_look = look_yaw
 
 -- leads: thin strips that draw the wire inside the camera's own block (down a step to it, or along the floor to its foot)
 local hdirs = { vector.new(1, 0, 0), vector.new(-1, 0, 0), vector.new(0, 0, 1), vector.new(0, 0, -1) }
@@ -95,8 +123,8 @@ local function show_head(pos)
 	sync_leads(pos)
 	local obj = head_at(pos) or core.add_entity(pos, "redalert:camera_head")
 	if not obj then return end
-	local yaw, pitch = aim(pos)
-	obj:set_rotation(vector.new(-math.rad(pitch), math.rad(yaw), 0))
+	local _, pitch = aim(pos)
+	obj:set_rotation(vector.new(-math.rad(pitch), math.rad(look_yaw(pos)), 0))
 end
 
 core.register_entity("redalert:camera_head", {
@@ -107,11 +135,18 @@ core.register_entity("redalert:camera_head", {
 	},
 	on_activate = function(self) self.object:set_armor_groups({ immortal = 1 }); self.wait = 0 end,
 	on_step = function(self, dtime)
+		local pos = vector.round(self.object:get_pos())
+		if core.get_node(pos).name ~= CAMERA then self.object:remove() return end
+		local _, pitch = aim(pos)
+		local yaw = look_yaw(pos)
+		if yaw ~= self.yaw or pitch ~= self.pitch then
+			self.yaw, self.pitch = yaw, pitch
+			self.object:set_rotation(vector.new(-math.rad(pitch), math.rad(yaw), 0))
+		end
 		self.wait = self.wait + dtime
 		if self.wait < 0.5 then return end
 		self.wait = 0
-		local pos = self.object:get_pos()
-		if core.get_node(vector.round(pos)).name ~= CAMERA then self.object:remove() else sync_leads(vector.round(pos)) end
+		sync_leads(pos)
 	end,
 })
 
@@ -124,17 +159,28 @@ local function turn(pos, dyaw, dpitch)
 end
 redalert.camera_turn = turn
 
+local function next_of(list, value)
+	for i, v in ipairs(list) do if v == value then return list[i % #list + 1] end end
+	return list[1]
+end
+local function cycle_swing(pos) core.get_meta(pos):set_int("swing", next_of(SWINGS, swing_of(pos))); show_head(pos) end
+local function cycle_view(pos) core.get_meta(pos):set_string("view", next_of(VIEWS, view_of(pos))) end
+redalert.camera_cycle_swing, redalert.camera_cycle_view = cycle_swing, cycle_view
+
 local compass = { [0] = S("north"), S("northwest"), S("west"), S("southwest"), S("south"), S("southeast"), S("east"), S("northeast") }
 local open_camera = {} -- player name -> pos
-local function camera_form(player, pos)
+local function looks(pos)
 	local yaw, pitch = aim(pos)
-	local c = uikit.cols(0.4, 7.2, 0.15, 2)
 	local tilt = (pitch > 0 and S("@1 degrees down", pitch)) or (pitch < 0 and S("@1 degrees up", -pitch)) or S("level")
+	return S("Looks @1, @2", compass[math.floor(yaw / 45 + 0.5) % 8], tilt)
+end
+local function camera_form(player, pos)
+	local c = uikit.cols(0.4, 7.2, 0.15, 2)
 	local name = player:get_player_name()
 	open_camera[name] = pos
 	core.show_formspec(name, "redalert:camera", table.concat({
 		uikit.begin(player, 8, 5.3), uikit.title(8, S("Security Camera")),
-		uikit.text(0.4, 1.0, 7.2, 0.5, S("Looks @1, @2", compass[math.floor(yaw / 45 + 0.5) % 8], tilt)),
+		uikit.text(0.4, 1.0, 7.2, 0.5, looks(pos)),
 		"button[", c[1].x, ",1.7;", c[1].w, ",0.75;left;", F(S("Turn left")), "]",
 		"button[", c[2].x, ",1.7;", c[2].w, ",0.75;right;", F(S("Turn right")), "]",
 		"button[", c[1].x, ",2.6;", c[1].w, ",0.75;up;", F(S("Tilt up")), "]",
@@ -146,7 +192,7 @@ end
 core.register_node(CAMERA, {
 	description = S("Security Camera"),
 	_tt_help = S("Wire it to a Security Monitor. Right-click to aim."),
-	_doc_items_longdesc = S("A camera for floors, walls and ceilings. Run power wire from it to the side, top or bottom of a Security Monitor: the monitor powers it and shows its picture. Floor wire also reaches a camera one block step up or down. Right-click the camera to turn and tilt it. A camera line is followed up to 200 blocks from the monitor, and the watched place stays loaded while someone is at the screen. In the dark it switches to a grey night-vision picture."),
+	_doc_items_longdesc = S("A camera for floors, walls and ceilings. Run power wire from it to the side, top or bottom of a Security Monitor: the monitor powers it and shows its picture. Floor wire also reaches a camera one block step up or down. Right-click the camera to turn and tilt it. The monitor window can also aim it, make it swivel from side to side (30, 45, 60 or 90 degrees each way, no extra power) and set its view to normal, wide or zoomed. It sees 48 blocks far. A camera line is followed up to 200 blocks from the monitor, and the watched place stays loaded while someone is at the screen. The live picture needs the engine that comes with this game."),
 	drawtype = "nodebox",
 	paramtype = "light",
 	paramtype2 = "wallmounted",
@@ -190,118 +236,21 @@ core.register_node(CAMERA, {
 })
 core.register_lbm({ label = "Red Alert: camera heads", name = "redalert:camera_heads", nodenames = { CAMERA }, run_at_every_load = true, action = function(pos) show_head(pos); redalert_update_wires_around(pos) end })
 
----------------------------------------------------------------- the picture (drawn by camrender.lua)
-local here = core.get_modpath("redalert")
-for _, file in ipairs({ "/camcolours.lua", "/camrender.lua" }) do
-	dofile(here .. file)
-	core.register_async_dofile(here .. file)
+---------------------------------------------------------------- the picture (drawn by each player's own game)
+-- only our engine can draw it, and says so in its version text
+local function can_draw(player)
+	local info = core.get_player_information(player:get_player_name())
+	return player.set_camera_views ~= nil and info ~= nil and (info.version_string or ""):find("livecam", 1, true) ~= nil
 end
-core.register_on_mods_loaded(function()
-	local names = {}
-	for name in pairs(core.registered_nodes) do names[core.get_content_id(name)] = name end
-	core.ipc_set("redalert:camnames", names)
-	core.ipc_set("redalert:camshapes", {})
-end)
+redalert.camera_can_draw = can_draw
 
--- an object has the colour of its first visible texture (a dropped item: of the item's picture)
-local function object_colour(obj, props)
-	local textures = props.textures or {}
-	if props.visual == "wielditem" or props.visual == "item" then
-		local def = core.registered_items[ItemStack(props.wield_item ~= "" and props.wield_item or textures[1] or ""):get_name()]
-		local image = def and (def.inventory_image ~= "" and def.inventory_image or def.tiles and def.tiles[1])
-		textures = { type(image) == "table" and image.name or image }
-	elseif not obj:is_player() and not obj:get_luaentity() then return nil end
-	for _, t in ipairs(textures) do
-		local c = redalert_camcolour(t)
-		if c then return c end
-	end
-	return obj:is_player() and { 230, 180, 140 } or { 150, 130, 120 }
+local function view_from(campos)
+	local _, pitch = aim(campos)
+	return { pos = vector.copy(campos), yaw = look_yaw(campos), pitch = pitch, fov = view_angle[view_of(campos)], range = SIGHT }
 end
-
-local DARK = 7 -- light at the camera below this: grey night vision
-local function dark(campos) return (core.get_node_light(campos) or 15) < DARK end
-redalert.camera_dark = dark
-
--- shapes of blocks that are not full cubes, as the background thread asks for them
-local shapes, shape_count, version = {}, 0, 0
-local connected = {} -- key -> the request, for shapes that change with the neighbours
-local function boxes_of(m)
-	return core.get_node_boxes("selection_box", vector.new(m.x, m.y, m.z), { name = m.name, param2 = m.param2 }) or {}
-end
-local function publish() version = version + 1; core.ipc_set("redalert:camshapes", shapes) end
-local function learn(missing)
-	if shape_count > 4000 then shapes, shape_count, connected = {}, 0, {} end
-	for _, m in ipairs(missing) do
-		if not shapes[m.key] then shape_count = shape_count + 1 end
-		shapes[m.key] = boxes_of(m)
-		if m.connected then connected[m.key] = m end
-	end
-	publish()
-end
-local since = 0
-core.register_globalstep(function(dtime) -- fences, panes and the like: look again every few seconds
-	since = since + dtime
-	if since < 3 or not next(connected) then return end
-	since = 0
-	local changed = false
-	for key, m in pairs(connected) do
-		local node = core.get_node(vector.new(m.x, m.y, m.z))
-		if node.name ~= m.name or node.param2 ~= m.param2 then
-			connected[key], shapes[key], shape_count, changed = nil, nil, shape_count - 1, true
-		else
-			local b = boxes_of(m)
-			if core.serialize(b) ~= core.serialize(shapes[key]) then shapes[key], changed = b, true end
-		end
-	end
-	if changed then publish() end
-end)
-
--- everything a picture needs, gathered on the main thread: a copy of the map the camera can see, and the objects in it
-local function prepare(campos, size)
-	local yaw, pitch = aim(campos)
-	yaw, pitch = math.rad(yaw), math.rad(pitch)
-	local f = vector.new(-math.sin(yaw) * math.cos(pitch), -math.sin(pitch), math.cos(yaw) * math.cos(pitch))
-	local r = vector.new(math.cos(yaw), 0, math.sin(yaw))
-	local u = vector.cross(f, r)
-	if u.y < 0 then u = vector.multiply(u, -1) end
-	local lo, hi = vector.copy(campos), vector.copy(campos)
-	local function grow(d)
-		local q = vector.add(campos, vector.multiply(vector.normalize(d), RANGE))
-		lo = vector.new(math.min(lo.x, q.x), math.min(lo.y, q.y), math.min(lo.z, q.z))
-		hi = vector.new(math.max(hi.x, q.x), math.max(hi.y, q.y), math.max(hi.z, q.z))
-	end
-	grow(f)
-	for _, a in ipairs({ -FOV, FOV }) do
-		grow(vector.add(f, vector.multiply(r, a))); grow(vector.add(f, vector.multiply(u, a)))
-		for _, b in ipairs({ -FOV, FOV }) do grow(vector.add(f, vector.add(vector.multiply(r, a), vector.multiply(u, b)))) end
-	end
-	local vm = core.get_voxel_manip()
-	vm:read_from_map(vector.round(vector.offset(lo, -1, -1, -1)), vector.round(vector.offset(hi, 1, 1, 1)))
-	local mobs = {}
-	for obj in core.objects_inside_radius(campos, RANGE) do
-		local props = obj:get_properties()
-		local box, colour = props and props.pointable ~= false and props.selectionbox, nil
-		if box then colour = object_colour(obj, props) end
-		if colour then
-			local p = obj:get_pos()
-			mobs[#mobs + 1] = { p.x + box[1], p.y + box[2], p.z + box[3], p.x + box[4], p.y + box[5], p.z + box[6], colour }
-		end
-	end
-	local time = core.get_timeofday()
-	return vm, { eye = campos, f = f, r = r, u = u, size = size, fov = FOV, range = RANGE, mobs = mobs, version = version,
-		night = dark(campos), evening = time < 0.21 or time > 0.79 }
-end
-
--- draw in the background; done(texture) is called on the main thread
-local function draw(campos, size, done, tries)
-	local vm, p = prepare(campos, size)
-	core.handle_async(function(v, q) return redalert_camrender(v, q) end, function(tex, missing)
-		if missing then
-			learn(missing)
-			if (tries or 0) < 3 then return draw(campos, size, done, (tries or 0) + 1) end
-		end
-		done(tex)
-	end, vm, p)
+local function picture_of(campos)
+	local v = view_from(campos)
+	return ("[livecam:%.0f,%.0f,%.0f:%.1f:%d:%d:%d:%d:%d"):format(v.pos.x, v.pos.y, v.pos.z, v.yaw, v.pitch, v.fov, PIXELS, RATE, SIGHT)
 end
 
 ---------------------------------------------------------------- the monitor
@@ -309,8 +258,8 @@ local function back_of(node) return core.facedir_to_dir(node.param2) end
 local sixdirs = { vector.new(1, 0, 0), vector.new(-1, 0, 0), vector.new(0, 1, 0), vector.new(0, -1, 0), vector.new(0, 0, 1), vector.new(0, 0, -1) }
 
 ---------------------------------------------------------------- joined screens
--- Monitors standing side by side in one wall, facing the same way, join into squares of 2x2 up to 4x4 (biggest squares first,
--- from the bottom). A screen = { n = blocks per side, origin = its bottom corner with the lowest x or z, members, back }.
+-- Monitors standing side by side in one wall, facing the same way, join into squares of 2x2
+-- (from the bottom). A screen = { n = blocks per side, origin = its bottom corner with the lowest x or z, members, back }.
 local function group_at(pos)
 	pos = vector.round(pos)
 	local node = core.get_node(pos)
@@ -435,27 +384,60 @@ local function scan(g)
 	return s
 end
 
-local function screen_object(g)
+local function screen_object(g, tex)
 	local a = g.back.x == 0 and "x" or "z"
 	local at = vector.subtract(g.origin, vector.multiply(g.back, 0.505))
 	at.y = at.y + (g.n - 1) / 2; at[a] = at[a] + (g.n - 1) / 2
 	local obj = core.add_entity(at, "redalert:screen", core.pos_to_string(g.origin))
 	if obj then
-		obj:set_properties({ visual_size = { x = g.n - 0.125, y = g.n - 0.125 } })
+		obj:set_properties({ visual_size = { x = g.n - 0.125, y = g.n - 0.125 }, textures = { tex, "blank.png" } })
 		obj:set_yaw(core.dir_to_yaw(vector.multiply(g.back, -1))) -- the first picture of the sprite faces the viewer
 	end
 	return obj
 end
-local function set_picture(m, tex)
-	if m.tex == tex then return end
-	m.tex = tex
-	m.sent = (m.sent or 0) + 1
-	m.obj:set_properties({ textures = { tex, "blank.png" } })
+local function drop_view(m)
+	if not m.view then return end
+	if m.view:get_pos() then m.view:remove() end
+	m.view, m.who, m.tex = nil, nil, NOSIGNAL
+	if m.obj:get_pos() then m.obj:set_observers(nil) end
 end
 local function darken(h)
 	local m = live[h]
-	if m and m.obj:get_pos() then m.obj:remove() end
+	if m then
+		drop_view(m)
+		if m.obj:get_pos() then m.obj:remove() end
+	end
 	live[h] = nil
+end
+-- A screen showing a camera is two objects in the same place: the live one, seen by the players whose game can draw it, and
+-- the "no signal" one, seen by everybody else.
+local function show_screen(m, t)
+	if not (m.cam and core.get_node(m.cam).name == CAMERA) then drop_view(m) return end
+	if m.view and not m.view:get_pos() then m.view, m.who = nil, nil end
+	local tex = m.tex
+	if not m.view or not (m.shown and vector.equals(m.shown, m.cam)) or t >= m.turn_at then
+		tex, m.shown, m.turn_at = picture_of(m.cam), vector.copy(m.cam), t + TURN_GAP
+	end
+	if not m.view then
+		m.view = screen_object(m, tex)
+		if not m.view then return end
+		m.tex, m.sent = tex, m.sent + 1
+	elseif tex ~= m.tex then
+		m.tex, m.sent = tex, m.sent + 1
+		m.view:set_properties({ textures = { tex, "blank.png" } })
+	end
+	local yes, no, who = {}, {}, {}
+	for _, p in ipairs(core.get_connected_players()) do
+		local name, can = p:get_player_name(), can_draw(p)
+		if can then yes[name] = true else no[name] = true end
+		who[#who + 1] = (can and "+" or "-") .. name
+	end
+	who = table.concat(who, " ")
+	if who ~= m.who then
+		m.who = who
+		m.view:set_observers(yes)
+		m.obj:set_observers(no)
+	end
 end
 
 core.register_entity("redalert:screen", {
@@ -464,7 +446,7 @@ core.register_entity("redalert:screen", {
 	on_activate = function(self, data) self.object:set_armor_groups({ immortal = 1 }); self.at = core.string_to_pos(data or "") end,
 	on_step = function(self)
 		local m = self.at and live[hash(self.at)]
-		if not m or m.obj ~= self.object or core.get_node(self.at).name ~= MONITOR then self.object:remove() end
+		if not m or (m.obj ~= self.object and m.view ~= self.object) or core.get_node(self.at).name ~= MONITOR then self.object:remove() end
 	end,
 })
 
@@ -502,16 +484,15 @@ local function monitor_step(pos, powered, wants, show, got)
 	local m = live[h]
 	if not (m and m.n == g.n and m.obj:get_pos()) then
 		darken(h)
-		local obj = screen_object(g)
+		local obj = screen_object(g, NOSIGNAL)
 		if not obj then return end
-		m = { pos = vector.copy(g.origin), n = g.n, obj = obj, tex = NOSIGNAL, started = 0 }
+		m = { pos = vector.copy(g.origin), origin = g.origin, back = g.back, n = g.n, obj = obj, tex = NOSIGNAL, sent = 0, turn_at = 0 }
 		live[h] = m
 	end
 	m.expires = now() + 2.5
 	local cam = got > need and s.cam or nil
-	if not cam or not (m.cam and vector.equals(m.cam, cam)) then m.job = nil end
 	m.cam = cam
-	if not cam then set_picture(m, NOSIGNAL) end
+	show_screen(m, now())
 	show(title, (cam and S("Showing a camera")) or (s.cam and S("No signal: not enough power for the camera")) or S("No signal"))
 end
 
@@ -530,15 +511,19 @@ local held = {} -- block hash -> a position in it that is forceloaded
 local function view_blocks(campos, out)
 	core.load_area(campos)
 	if core.get_node(campos).name ~= CAMERA then return end
-	local yaw, pitch = aim(campos)
-	yaw, pitch = math.rad(yaw), math.rad(pitch)
-	local f = vector.new(-math.sin(yaw) * math.cos(pitch), -math.sin(pitch), math.cos(yaw) * math.cos(pitch))
-	local r = vector.new(math.cos(yaw), 0, math.sin(yaw))
+	local base, pitch = aim(campos)
+	pitch = math.rad(pitch)
+	local FOV, swing = half_width(campos), swing_of(campos)
 	local lo, hi = vector.copy(campos), vector.copy(campos)
-	for _, side in ipairs({ -FOV, 0, FOV }) do
-		local q = vector.add(campos, vector.multiply(vector.normalize(vector.add(f, vector.multiply(r, side))), RANGE))
-		lo = vector.new(math.min(lo.x, q.x), math.min(lo.y, q.y), math.min(lo.z, q.z))
-		hi = vector.new(math.max(hi.x, q.x), math.max(hi.y, q.y), math.max(hi.z, q.z))
+	for step = -2, 2 do -- the whole sweep of a swivelling camera
+		local yaw = math.rad(base + swing * step / 2)
+		local f = vector.new(-math.sin(yaw) * math.cos(pitch), -math.sin(pitch), math.cos(yaw) * math.cos(pitch))
+		local r = vector.new(math.cos(yaw), 0, math.sin(yaw))
+		for _, side in ipairs({ -FOV, 0, FOV }) do
+			local q = vector.add(campos, vector.multiply(vector.normalize(vector.add(f, vector.multiply(r, side))), SIGHT))
+			lo = vector.new(math.min(lo.x, q.x), math.min(lo.y, q.y), math.min(lo.z, q.z))
+			hi = vector.new(math.max(hi.x, q.x), math.max(hi.y, q.y), math.max(hi.z, q.z))
+		end
 	end
 	for x = math.floor(lo.x / 16), math.floor(hi.x / 16) do
 		for y = math.floor(lo.y / 16), math.floor(hi.y / 16) do
@@ -549,10 +534,34 @@ local function view_blocks(campos, out)
 		end
 	end
 end
+local function watched_by(m, player) return can_draw(player) and vector.distance(player:get_pos(), m.pos) <= VIEW_DISTANCE end
 local function watched_near(m)
-	for _, p in ipairs(core.get_connected_players()) do if vector.distance(p:get_pos(), m.pos) <= VIEW_DISTANCE then return true end end
+	for _, p in ipairs(core.get_connected_players()) do if watched_by(m, p) then return true end end
 	return false
 end
+-- tell the engine which cameras each player watches, so that the blocks and objects there are sent to them (nearest screens first)
+local watching = {} -- player name -> the views last set
+local function watch()
+	for _, player in ipairs(core.get_connected_players()) do
+		local near = {}
+		for _, m in pairs(live) do
+			if m.cam and core.get_node(m.cam).name == CAMERA and watched_by(m, player) then
+				near[#near + 1] = { d = vector.distance(player:get_pos(), m.pos), cam = m.cam }
+			end
+		end
+		table.sort(near, function(a, b) return a.d < b.d end)
+		local views, seen = {}, {}
+		for _, n in ipairs(near) do
+			local h = hash(n.cam)
+			if not seen[h] and #views < MAX_VIEWS then seen[h] = true; views[#views + 1] = view_from(n.cam) end
+		end
+		local name = player:get_player_name()
+		if views[1] or watching[name] then player:set_camera_views(views) end
+		watching[name] = views[1] and views or nil
+	end
+end
+redalert.camera_watching = function(name) return watching[name] end -- for tests
+core.register_on_leaveplayer(function(player) watching[player:get_player_name()] = nil end)
 local function hold()
 	local want = {}
 	for _, m in pairs(live) do
@@ -569,7 +578,7 @@ redalert.camera_held = function() local n = 0; for _ in pairs(held) do n = n + 1
 local hold_wait = 0
 core.register_globalstep(function(dtime)
 	hold_wait = hold_wait + dtime
-	if hold_wait >= 0.5 then hold_wait = 0; hold() end
+	if hold_wait >= 0.5 then hold_wait = 0; hold(); watch() end
 end)
 
 core.register_globalstep(function()
@@ -583,33 +592,14 @@ core.register_globalstep(function()
 	end
 	for h, m in pairs(live) do
 		if m.expires < t or core.get_node(m.pos).name ~= MONITOR then darken(h) -- no longer stepped: off the network
-		elseif m.cam and not m.job and t - m.started >= FRAME_GAP then
-			if watched_near(m) and core.get_node(m.cam).name == CAMERA then
-				local job = {} -- a screen that changes camera or shape meanwhile drops this picture
-				m.job, m.started = job, t
-				draw(m.cam, dots(m.n), function(tex)
-					if live[h] ~= m or m.job ~= job or not m.obj:get_pos() then return end
-					m.job, m.took = nil, now() - m.started
-					set_picture(m, tex)
-				end)
-			end
+		else show_screen(m, t)
 		end
 	end
 end)
 
--- for tests: the picture a monitor shows now, and how many pictures it has sent
-function redalert.monitor_picture(pos) local m = live[hash(group_at(pos).origin)]; if m then return m.tex, m.sent or 0, m.took end end
-
--- for tests: draw one whole picture at once on the main thread
-function redalert.draw_now(campos, size)
-	local tex, missing
-	for _ = 1, 4 do
-		tex, missing = redalert_camrender(prepare(campos, size))
-		if not missing then break end
-		learn(missing)
-	end
-	return tex
-end
+-- for tests: the texture of a lit screen ("no signal" or the live camera) and how often it was changed
+function redalert.monitor_picture(pos) local m = live[hash(group_at(pos).origin)]; if m then return m.tex, m.sent end end
+function redalert.monitor_objects(pos) local m = live[hash(group_at(pos).origin)]; if m then return m.obj, m.view end end
 
 local open_monitor = {} -- player name -> pos
 local function where(from, p)
@@ -628,19 +618,32 @@ local function monitor_form(player, pos)
 		if s.cam and vector.equals(p, s.cam) then sel = i end
 	end
 	local name = player:get_player_name()
-	open_monitor[name] = { pos = g.origin, cams = s.cams }
+	open_monitor[name] = { pos = g.origin, cams = s.cams, cam = s.cam }
 	local leader = leader_of(g)
 	local state = core.get_meta(leader):get_string("redalert_state")
 	if not redalert.in_network(leader) then state = S("Not on a powered network (power comes in at the back)")
 	elseif not is_on(g) then state = S("Screen off")
 	elseif state == "" then state = S("Starting") end
 	local title = g.n > 1 and S("Security Monitor (@1x@2)", g.n, g.n) or S("Security Monitor")
-	local fs = { uikit.begin(player, 9, 8.4), uikit.title(9, title),
-		uikit.toggle(0.4, 1.0, 8.2, 0.75, "on", S("Screen"), is_on(g)),
-		uikit.text(0.4, 1.95, 8.2, 0.5, state) }
-	if #rows > 0 then fs[#fs + 1] = "textlist[0.4,2.6;8.2,4.4;cams;" .. table.concat(rows, ",") .. ";" .. sel .. ";false]"
-	else fs[#fs + 1] = uikit.text(0.4, 2.8, 8.2, 2, S("No cameras. Run power wire from a camera to a side, the top or the bottom of this monitor.")) end
-	fs[#fs + 1] = "button_exit[3,7.3;3,0.75;done;" .. F(S("Done")) .. "]"
+	-- the window stands at the left edge and leaves the world undimmed: the monitor itself is the preview while aiming
+	local w, h = 6, 9.8
+	local fs = { uikit.begin(player, w, h, "bgcolor[#00000000;true;#00000000]", "position[0.02,0.5]anchor[0,0.5]"),
+		uikit.panel(0, 0, w, h), uikit.title(w, title),
+		uikit.toggle(0.3, 0.9, 5.4, 0.7, "on", S("Screen"), is_on(g)),
+		uikit.text(0.3, 1.75, 5.4, 0.8, state) }
+	if #rows > 0 then fs[#fs + 1] = "textlist[0.3,2.65;5.4,2.6;cams;" .. table.concat(rows, ",") .. ";" .. sel .. ";false]"
+	else fs[#fs + 1] = uikit.text(0.3, 2.8, 5.4, 2.4, S("No cameras. Run power wire from a camera to a side, the top or the bottom of this monitor.")) end
+	if s.cam then
+		local c = uikit.cols(0.3, 5.4, 0.15, 2)
+		local function button(col, y, id, label) fs[#fs + 1] = "button[" .. c[col].x .. "," .. y .. ";" .. c[col].w .. ",0.7;" .. id .. ";" .. F(label) .. "]" end
+		local swing, view = swing_of(s.cam), view_of(s.cam)
+		fs[#fs + 1] = uikit.text(0.3, 5.4, 5.4, 0.8, looks(s.cam))
+		button(1, 6.25, "left", S("Turn left")); button(2, 6.25, "right", S("Turn right"))
+		button(1, 7.05, "up", S("Tilt up")); button(2, 7.05, "down", S("Tilt down"))
+		button(1, 7.85, "swing", swing > 0 and S("Swivel: @1", swing) or S("Swivel: Off"))
+		button(2, 7.85, "view", (view == "wide" and S("View: Wide")) or (view == "zoom" and S("View: Zoom")) or S("View: Normal"))
+	end
+	fs[#fs + 1] = "button_exit[1.5,8.85;3,0.7;done;" .. F(S("Done")) .. "]"
 	core.show_formspec(name, "redalert:monitor", table.concat(fs))
 end
 
@@ -658,7 +661,7 @@ local function choose(pos, cam)
 	remember(g, cam)
 	scan(g)
 	local m = live[hash(g.origin)]
-	if m then m.job = nil; m.cam = m.cam and cam end
+	if m then m.cam = m.cam and cam end
 end
 redalert.monitor_choose = choose
 
@@ -681,7 +684,18 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		monitor_form(player, open.pos)
 	elseif fields.cams then
 		local ev = core.explode_textlist_event(fields.cams)
-		if (ev.type == "CHG" or ev.type == "DCL") and open.cams[ev.index] then choose(open.pos, open.cams[ev.index]) end
+		if (ev.type == "CHG" or ev.type == "DCL") and open.cams[ev.index] then
+			choose(open.pos, open.cams[ev.index])
+			monitor_form(player, open.pos)
+		end
+	elseif fields.left or fields.right or fields.up or fields.down or fields.swing or fields.view then
+		local cam = open.cam
+		if not cam or core.get_node(cam).name ~= CAMERA or core.is_protected(cam, name) then return true end
+		if fields.left then turn(cam, STEP, 0) elseif fields.right then turn(cam, -STEP, 0)
+		elseif fields.up then turn(cam, 0, -STEP) elseif fields.down then turn(cam, 0, STEP)
+		elseif fields.swing then cycle_swing(cam)
+		else cycle_view(cam) end
+		monitor_form(player, open.pos)
 	end
 	return true
 end)
@@ -689,7 +703,7 @@ end)
 core.register_node(MONITOR, {
 	description = S("Security Monitor"),
 	_tt_help = S("Power in at the back, cameras on the other sides"),
-	_doc_items_longdesc = S("Shows the picture of a Security Camera. Power wire on its back (the plug; the orange edges point to it) brings power from your network; power wire on its sides, top or bottom leads to cameras. Monitors side by side in a wall, facing the same way, join into one big screen of 2x2, 3x3 or 4x4 blocks; 3x3 and 4x4 have a sharper picture. A switched-on screen uses 1 power per second for each of its blocks, and 1 more while it shows a camera. Power may come in at the back of any block."),
+	_doc_items_longdesc = S("Shows the picture of a Security Camera. Power wire on its back (the plug; the orange edges point to it) brings power from your network; power wire on its sides, top or bottom leads to cameras. Monitors side by side in a wall, facing the same way, join into one big screen of 2x2 blocks. A switched-on screen uses 1 power per second for each of its blocks, and 1 more while it shows a camera. Power may come in at the back of any block."),
 	paramtype2 = "facedir",
 	drawtype = "nodebox",
 	paramtype = "light",

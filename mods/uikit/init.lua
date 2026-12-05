@@ -82,11 +82,12 @@ end
 -- Select the player's settings for the helpers below without starting a screen (for hand-built headers). Returns the settings table.
 function uikit.use(player) ctx = uikit.get(player); return ctx end
 
--- Start a screen for `player`: header + theme styles + the player's background. Optional extra = more header elements.
-function uikit.begin(player, w, h, extra)
+-- Start a screen for `player`: header + theme styles + the player's background. Optional extra = more header elements,
+-- place = "position[x,y]anchor[x,y]" for a window away from the middle (the engine wants these right after size[]).
+function uikit.begin(player, w, h, extra, place)
 	ctx = uikit.get(player)
 	-- no_prepend[] drops the game's own light window frame; the world shows behind our panels (how much: the player's Background setting).
-	return string.format("formspec_version[6]size[%s,%s]no_prepend[]bgcolor[#00000000;true;%s]%s%s", w, h, choice(ctx, "bg").color, extra or "", uikit.styles(ctx))
+	return string.format("formspec_version[6]size[%s,%s]%sno_prepend[]bgcolor[#00000000;true;%s]%s%s", w, h, place or "", choice(ctx, "bg").color, extra or "", uikit.styles(ctx))
 end
 
 -- A panel (glass = translucent with a thin light border, or solid).

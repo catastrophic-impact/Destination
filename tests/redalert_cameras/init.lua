@@ -2,7 +2,8 @@ local storage = core.get_mod_storage()
 local function log(s) core.log("action", "[REDALERT_TEST] " .. s) end
 local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. name .. (extra and (" (" .. extra .. ")") or "")) end
 local function N(p, n, p2) core.set_node(p, { name = n, param2 = p2 }) end
-local function is_png(s) return type(s) == "string" and s:sub(1, 5) == "[png:" end
+local function is_live(s) return type(s) == "string" and s:sub(1, 9) == "[livecam:" end
+local function watching(cam) for _, v in ipairs(redalert.camera_watching("tester") or {}) do if vector.equals(v.pos, cam) then return v end end end
 
 if storage:get_int("phase") == 1 then
 	core.after(3, function()
@@ -12,7 +13,7 @@ if storage:get_int("phase") == 1 then
 		core.after(5, function()
 			local _, _, _, cost = redalert.charge_at(vector.offset(mon, 0, 0, 1))
 			local tex = redalert.monitor_picture(mon)
-			check("after a restart the monitor is still on and watching its camera", tex ~= nil and cost == 2, "cost " .. tostring(cost) .. ", screen " .. tostring(tex ~= nil))
+			check("after a restart the monitor is still on and watching its camera", is_live(tex) and cost == 2, "cost " .. tostring(cost) .. ", screen " .. tostring(tex ~= nil))
 			log("PERSIST_DONE"); core.request_shutdown()
 		end)
 	end)
@@ -45,15 +46,16 @@ core.register_on_joinplayer(function(player)
 					local b, _, _, cost = redalert.charge_at(bat)
 					check("watching a camera costs 2 per second", cost == 2 and a - b >= 8 and a - b <= 12, "cost " .. tostring(cost) .. ", " .. a .. " -> " .. b)
 					local tex, sent = redalert.monitor_picture(mon)
-					check("the monitor shows a picture", is_png(tex), tex and (#tex .. " bytes"))
+					check("the tester's game can draw cameras (needs LT_ENGINE with patch 0003)", redalert.camera_can_draw(player))
+					check("the monitor shows the live picture, 256 dots, 10 a second, 48 far", is_live(tex) and tex:find(":80:256:10:48$") ~= nil, tostring(tex))
+					check("the engine is told to watch that camera", watching(cam) ~= nil and watching(cam).range == 48)
+					local plain, view = redalert.monitor_objects(mon)
+					check("the live screen is for this player, no signal for the others", view ~= nil and view:get_observers().tester == true and not (plain:get_observers() or { tester = true }).tester)
 					check("the camera line wire is painted as fed", core.get_node(P(5, 0)).param2 == 1)
 					core.after(3, function()
 						local _, sent2 = redalert.monitor_picture(mon)
-						check("a still scene is not sent again", sent2 == sent, sent .. " -> " .. tostring(sent2))
-						for x = 5, 9 do for y = 1, 3 do N(P(x, 4, y), "mcl_wool:red") end end
-						core.after(2, function()
-							local tex3, sent3 = redalert.monitor_picture(mon)
-							check("a changed scene gives a new picture", sent3 > sent2 and tex3 ~= tex, tostring(sent3))
+						check("a camera that holds still sends nothing new", sent2 == sent, sent .. " -> " .. tostring(sent2))
+						core.after(0.1, function()
 							redalert.monitor_set(mon, false)
 							core.after(4, function()
 								local _, _, _, c = redalert.charge_at(bat)
@@ -112,7 +114,7 @@ core.register_on_joinplayer(function(player)
 											local f = tonumber(w:match("_(%x+)$") or "0", 16)
 											check("the wire is drawn climbing to it", bit.band(f, 0x20) ~= 0, w)
 											core.after(4, function()
-												check("picture is back with power", is_png(redalert.monitor_picture(mon)))
+												check("picture is back with power", is_live(redalert.monitor_picture(mon)))
 												storage:set_string("monitor", core.pos_to_string(mon)); storage:set_int("phase", 1)
 												log("SCENARIO_DONE"); core.after(1, core.request_shutdown)
 											end)

@@ -32,12 +32,12 @@ core.register_on_joinplayer(function(player)
 		local function shot(name, next_step) log("SHOT_READY " .. name); core.after(11, next_step) end
 		if core.settings:get_bool("redalert_camwall") then
 			for x = -12, 14 do for z = -12, 24 do N(P(x, 0, z), "mcl_core:dirt_with_grass"); for y = 1, 9 do N(P(x, y, z), "air") end end end
-			-- 2x2, 3x3 and 4x4 screens, each with a battery behind and a camera standing on top
-			for _, s in ipairs({ { -6, 2 }, { -2, 3 }, { 3, 4 } }) do
+			-- a single screen and a 2x2, each with a battery behind and a camera standing on top
+			for _, s in ipairs({ { -5, 1 }, { 1, 2 } }) do
 				local x0, n = s[1], s[2]
 				for x = x0, x0 + n - 1 do for y = 1, n do N(P(x, y, 0), "redalert:monitor", 0) end end
 				N(P(x0, 1, 1), "redalert:battery_0"); redalert.set_battery(P(x0, 1, 1), 500)
-				N(P(x0 + 1, n + 1, 0), "redalert:camera", 1); redalert.camera_turn(P(x0 + 1, n + 1, 0), 0, 15)
+				N(P(x0, n + 1, 0), "redalert:camera", 1); redalert.camera_turn(P(x0, n + 1, 0), 0, 15)
 				for y = 1, 3 do N(P(x0 - 1, y, 8), "mcl_wool:red") end
 				for y = 1, 2 do N(P(x0 + 3, y, 7), "mcl_wool:yellow") end
 				for y = 1, 5 do N(P(x0 + 1, y, 11), "mcl_trees:tree_oak") end
@@ -52,8 +52,8 @@ core.register_on_joinplayer(function(player)
 				N(P(x0 + 3, 1, 4), "mcl_flowers:poppy"); N(P(x0 + 2, 0, 4), "mcl_core:water_source"); N(P(x0, 1, 3), "mcl_furnaces:furnace")
 			end
 			core.after(10, function()
-				view(P(0, 1.5, -7), 0, -2)
-				local function refill() for _, x in ipairs({ -6, -2, 3 }) do redalert.set_battery(P(x, 1, 1), 500) end end
+				view(P(-1, 0.5, -4.5), 0, -2)
+				local function refill() for _, x in ipairs({ -5, 1 }) do redalert.set_battery(P(x, 1, 1), 500) end end
 				refill()
 				core.after(4, function() shot("redalert_screens", function()
 					core.set_timeofday(0); refill()
@@ -89,11 +89,14 @@ core.register_on_joinplayer(function(player)
 			return
 		end
 		core.after(6, function()
-			log("DIAG state " .. core.get_meta(mon):get_string("redalert_state") .. " tex " .. tostring(redalert.monitor_picture(mon) and #redalert.monitor_picture(mon)))
+			log("DIAG state " .. core.get_meta(mon):get_string("redalert_state") .. " tex " .. tostring(redalert.monitor_picture(mon)))
 			shot("redalert_cam_scene", function()
 				redalert.camera_turn(cam, 0, 30)
 				view(P(6, 1, 0), 90, 12)
 				core.after(3, function() shot("redalert_cam_side", function()
+					redalert.set_battery(P(0, 2, 1), 500)
+					redalert.camera_turn(cam, 0, -15); redalert.camera_cycle_swing(cam)
+					view(P(0, 0.5, -2.5), 0, -4)
 					core.registered_nodes["redalert:monitor"].on_rightclick(mon, core.get_node(mon), player)
 					core.after(2, function() shot("redalert_cam_monitorwin", function() log("SHOTS_DONE"); core.request_shutdown("done") end) end)
 				end) end)

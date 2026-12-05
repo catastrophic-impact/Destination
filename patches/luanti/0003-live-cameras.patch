@@ -1,0 +1,781 @@
+--- a/src/client/client.cpp
++++ b/src/client/client.cpp
+@@ -1448,13 +1448,18 @@
+ 
+ void Client::sendReady()
+ {
++	// mods read this from get_player_information().version_string
++	std::string version = g_version_hash;
++	if (g_settings->getBool("live_cameras"))
++		version += " livecam";
++
+ 	NetworkPacket pkt(TOSERVER_CLIENT_READY,
+-			1 + 1 + 1 + 1 + 2 + sizeof(char) * strlen(g_version_hash) + 2);
++			1 + 1 + 1 + 1 + 2 + version.size() + 2);
+ 
+ 	pkt << (u8) VERSION_MAJOR << (u8) VERSION_MINOR << (u8) VERSION_PATCH
+-		<< (u8) 0 << (u16) strlen(g_version_hash);
++		<< (u8) 0 << (u16) version.size();
+ 
+-	pkt.putRawString(g_version_hash, (u16) strlen(g_version_hash));
++	pkt.putRawString(version.c_str(), (u16) version.size());
+ 	pkt << (u16)FORMSPEC_API_VERSION;
+ 	Send(&pkt);
+ }
+--- a/src/client/clientmap.cpp
++++ b/src/client/clientmap.cpp
+@@ -747,6 +747,55 @@
+ 	g_profiler->avg("MapBlocks drawn [#]", m_drawlist.size());
+ }
+ 
++void ClientMap::beginView(v3f pos, v3f dir, f32 fov, f32 range)
++{
++	m_view_active = true;
++	m_saved_position = m_camera_position;
++	m_camera_position = pos;
++	m_saved_drawlist.swap(m_drawlist);
++	m_dynamic_buffers.swap(m_view_buffers);
++	m_needs_update_transparent_meshes = true;
++	m_drawlist = decltype(m_drawlist)(MapBlockComparer(getContainerPos(floatToInt(pos, BS), MAP_BLOCKSIZE)));
++
++	// a cone around the square picture
++	const f32 half = std::atan(std::tan(fov / 2) * 1.4143f);
++	for (auto &sector_it : m_sectors) {
++		const MapSector *sector = sector_it.second;
++		for (const auto &entry : sector->getBlocks()) {
++			MapBlock *block = entry.second.get();
++			MapBlockMesh *mesh = block->mesh;
++			if (!mesh)
++				continue;
++			const v3f center = intToFloat(block->getPosRelative(), BS) + mesh->getBoundingSphereCenter();
++			const f32 radius = mesh->getBoundingRadius();
++			const v3f to = center - pos;
++			const f32 d = to.getLength();
++			if (d > range + radius)
++				continue;
++			if (d > radius) {
++				const f32 angle = std::acos(rangelim(to.dotProduct(dir) / d, -1.0f, 1.0f));
++				if (angle > half + std::asin(radius / d))
++					continue;
++			}
++			block->resetUsageTimer();
++			block->refGrab();
++			m_drawlist.emplace(block->getPos(), block);
++		}
++	}
++}
++
++void ClientMap::endView()
++{
++	for (auto &i : m_drawlist)
++		i.second->refDrop();
++	m_drawlist.clear();
++	m_drawlist.swap(m_saved_drawlist);
++	m_dynamic_buffers.swap(m_view_buffers);
++	m_camera_position = m_saved_position;
++	m_needs_update_transparent_meshes = true;
++	m_view_active = false;
++}
++
+ void ClientMap::touchMapBlocks()
+ {
+ 	// This function is only needed when using the BFS culler, since it does not
+@@ -1086,7 +1135,7 @@
+ 		v3f mesh_sphere_center = intToFloat(block->getPosRelative(), BS)
+ 				+ block_mesh->getBoundingSphereCenter();
+ 		f32 mesh_sphere_radius = block_mesh->getBoundingRadius();
+-		if (is_frustum_culled(mesh_sphere_center, mesh_sphere_radius))
++		if (!m_view_active && is_frustum_culled(mesh_sphere_center, mesh_sphere_radius))
+ 			continue;
+ 
+ 		// Mesh animation
+--- a/src/client/clientmap.h
++++ b/src/client/clientmap.h
+@@ -93,6 +93,9 @@
+ 		v3s16 *p_blocks_min, v3s16 *p_blocks_max, float range=-1.0f);
+ 
+ 	void updateDrawList();
++	// live cameras: swap in a block list for another viewpoint (position in world coordinates), and back
++	void beginView(v3f pos, v3f dir, f32 fov, f32 range);
++	void endView();
+ 	/// @brief clears m_drawlist and m_keeplist
+ 	void clearDrawList();
+ 
+@@ -179,6 +182,10 @@
+ 	// not all blocks contain a mesh)
+ 	std::vector<MapBlock*> m_keeplist;
+ 	std::map<v3s16, MapBlock*> m_drawlist_shadow;
++	bool m_view_active = false;
++	std::map<v3s16, MapBlock*, MapBlockComparer> m_saved_drawlist{MapBlockComparer(v3s16())};
++	CachedMeshBuffers m_view_buffers;
++	v3f m_saved_position;
+ 	bool m_needs_update_drawlist;
+ 	CachedMeshBuffers m_dynamic_buffers;
+ 
+--- a/src/client/CMakeLists.txt
++++ b/src/client/CMakeLists.txt
+@@ -43,6 +43,7 @@
+ 	${CMAKE_CURRENT_SOURCE_DIR}/clientenvironment.cpp
+ 	${CMAKE_CURRENT_SOURCE_DIR}/clientlauncher.cpp
+ 	${CMAKE_CURRENT_SOURCE_DIR}/clientmap.cpp
++	${CMAKE_CURRENT_SOURCE_DIR}/livecam.cpp
+ 	${CMAKE_CURRENT_SOURCE_DIR}/clientmedia.cpp
+ 	${CMAKE_CURRENT_SOURCE_DIR}/clientobject.cpp
+ 	${CMAKE_CURRENT_SOURCE_DIR}/clouds.cpp
+--- a/src/client/content_cao.cpp
++++ b/src/client/content_cao.cpp
+@@ -3,6 +3,7 @@
+ // Copyright (C) 2010-2013 celeron55, Perttu Ahola <celeron55@gmail.com>
+ 
+ #include "content_cao.h"
++#include "client/livecam.h"
+ #include <IBillboardSceneNode.h>
+ #include <ICameraSceneNode.h>
+ #include <IMeshManipulator.h>
+@@ -565,6 +566,7 @@
+ 	// the scene nodes that used them are gone
+ 	if (!m_transient_textures.empty())
+ 		freeTransientTextures();
++	releaseCameras();
+ 
+ 	if (m_matrixnode) {
+ 		m_matrixnode->remove();
+@@ -1325,10 +1327,21 @@
+ 	// picture) does not pile up in the texture cache. The previous ones are
+ 	// freed once the materials no longer point at them.
+ 	std::vector<std::pair<std::string, video::ITexture *>> transient;
++	std::vector<std::pair<std::string, scene::ISceneNode *>> cameras;
+ 	const bool use_transient = m_prop.visual != OBJECTVISUAL_MESH &&
+ 			g_settings->getBool("transient_png_textures");
+ 	auto apply = [&] (video::SMaterial &material, const std::string &name) {
+ 		video::ITexture *own = nullptr;
++		if (str_starts_with(name, "[livecam:")) {
++			video::IVideoDriver *driver = m_smgr->getVideoDriver();
++			if (video::ITexture *view = livecam::acquire(name, driver, getSceneNode())) {
++				cameras.emplace_back(name, getSceneNode());
++				material.setTexture(0, view);
++				material.TextureLayers[0].MinFilter = video::ETMINF_NEAREST_MIPMAP_NEAREST;
++				material.TextureLayers[0].MagFilter = video::ETMAGF_LINEAR;
++			}
++			return;
++		}
+ 		if (use_transient && str_starts_with(name, "[png:")) {
+ 			for (const auto &it : transient) {
+ 				if (it.first == name)
+@@ -1416,6 +1429,8 @@
+ 		}
+ 	}
+ 	freeTransientTextures();
++	releaseCameras();
++	m_cameras = cameras;
+ 	for (const auto &it : transient)
+ 		m_transient_textures.push_back(it.second);
+ 
+@@ -1424,6 +1439,13 @@
+ 		updateMeshCulling();
+ }
+ 
++void GenericCAO::releaseCameras()
++{
++	for (const auto &it : m_cameras)
++		livecam::release(it.first, m_smgr->getVideoDriver(), it.second);
++	m_cameras.clear();
++}
++
+ void GenericCAO::freeTransientTextures()
+ {
+ 	for (video::ITexture *texture : m_transient_textures)
+@@ -2016,7 +2038,8 @@
+ 	if (!m_is_local_player)
+ 		return;
+ 
+-	const bool hidden = m_client->getCamera()->getCameraMode() == CAMERA_MODE_FIRST;
++	// a live camera sees the player's own body
++	const bool hidden = !livecam::drawing && m_client->getCamera()->getCameraMode() == CAMERA_MODE_FIRST;
+ 
+ 	scene::ISceneNode *node = getSceneNode();
+ 
+--- a/src/client/content_cao.h
++++ b/src/client/content_cao.h
+@@ -298,6 +298,9 @@
+ 	// Textures of inline images made for this object (see updateTextures)
+ 	std::vector<video::ITexture *> m_transient_textures;
+ 	void freeTransientTextures();
++	// live cameras this object shows
++	std::vector<std::pair<std::string, scene::ISceneNode *>> m_cameras;
++	void releaseCameras();
+ 
+ 	void updateAnimation(u16 track_nr);
+ 	void setLocalPlayerAnimation(LocalPlayerAnimation local_anim, float speed);
+--- a/src/client/game.cpp
++++ b/src/client/game.cpp
+@@ -6,6 +6,7 @@
+ 
+ #include <cmath>
+ #include <csignal>
++#include "client/livecam.h"
+ #include "client/gameui.h"
+ #include "client/inputhandler.h"
+ #include "client/texturepaths.h"
+@@ -3687,6 +3688,7 @@
+ 	*/
+ 	TimeTaker tt_draw("Draw scene", nullptr, PRECISION_MICRO);
+ 	this->driver->beginScene(true, true, sky_color);
++	livecam::render(this->client, sky_color);
+ 
+ 	const LocalPlayer *player = this->client->getEnv().getLocalPlayer();
+ 	bool draw_wield_tool = (this->m_game_ui->m_flags.show_hud &&
+--- a/src/client/livecam.cpp
++++ b/src/client/livecam.cpp
+@@ -0,0 +1,209 @@
++// Luanti
++// SPDX-License-Identifier: LGPL-2.1-or-later
++
++#include "livecam.h"
++#include "client.h"
++#include "camera.h"
++#include "clientmap.h"
++#include "content_cao.h"
++#include "localplayer.h"
++#include "renderingengine.h"
++#include "constants.h"
++#include "settings.h"
++#include "log.h"
++#include "porting.h"
++#include "util/string.h"
++#include <ICameraSceneNode.h>
++#include <ISceneManager.h>
++#include <IRenderTarget.h>
++#include <IVideoDriver.h>
++#include <cmath>
++#include <map>
++#include <sstream>
++#include <vector>
++
++namespace livecam
++{
++
++bool drawing = false;
++
++// nodes between viewer and screen up to which a picture is redrawn
++static constexpr float WATCH_DISTANCE = 32;
++
++struct Cam {
++	v3f pos;
++	float yaw = 0, pitch = 0, fov = 80, rate = 10, range = 48;
++	u32 size = 256;
++	video::ITexture *color = nullptr, *depth = nullptr;
++	video::IRenderTarget *target = nullptr;
++	std::vector<scene::ISceneNode *> screens;
++	double due = 0;
++};
++
++static std::map<std::string, Cam> cams;
++
++static bool parse(const std::string &name, Cam &c)
++{
++	std::vector<std::string> p = str_split(name.substr(9), ':');
++	if (p.size() != 7)
++		return false;
++	std::vector<std::string> at = str_split(p[0], ',');
++	if (at.size() != 3)
++		return false;
++	c.pos = v3f(stof(at[0]), stof(at[1]), stof(at[2])) * BS;
++	c.yaw = stof(p[1]);
++	c.pitch = stof(p[2]);
++	c.fov = rangelim(stof(p[3]), 10.0f, 150.0f);
++	c.size = rangelim(stoi(p[4]), 32, 1024);
++	c.rate = rangelim(stof(p[5]), 0.1f, 1000.0f);
++	c.range = rangelim(stof(p[6]), 8.0f, 200.0f);
++	return true;
++}
++
++// one render target per camera position and size: a new angle or view changes it in place
++static std::string key_of(const Cam &c)
++{
++	std::ostringstream os;
++	os << c.pos.X << "," << c.pos.Y << "," << c.pos.Z << ":" << c.size;
++	return os.str();
++}
++
++video::ITexture *acquire(const std::string &name, video::IVideoDriver *driver, scene::ISceneNode *screen)
++{
++	Cam c;
++	if (!g_settings->getBool("live_cameras") || !parse(name, c))
++		return nullptr;
++	const std::string key = key_of(c);
++	auto it = cams.find(key);
++	if (it == cams.end()) {
++		const core::dimension2du size(c.size, c.size);
++		const std::string id = "livecam#" + key;
++		c.color = driver->addRenderTargetTexture(size, id.c_str(), video::ECF_A8R8G8B8);
++		c.depth = driver->addRenderTargetTexture(size, (id + "#depth").c_str(),
++				driver->queryTextureFormat(video::ECF_D24) ? video::ECF_D24 : video::ECF_D24S8);
++		c.target = driver->addRenderTarget();
++		if (!c.color || !c.depth || !c.target) {
++			errorstream << "livecam: cannot make a render target" << std::endl;
++			return nullptr;
++		}
++		c.target->setTexture(c.color, c.depth);
++		it = cams.emplace(key, c).first;
++	} else {
++		Cam &old = it->second;
++		old.yaw = c.yaw;
++		old.pitch = c.pitch;
++		old.fov = c.fov;
++		old.rate = c.rate;
++		old.range = c.range;
++	}
++	it->second.screens.push_back(screen);
++	return it->second.color;
++}
++
++void release(const std::string &name, video::IVideoDriver *driver, scene::ISceneNode *screen)
++{
++	Cam c;
++	if (!parse(name, c))
++		return;
++	auto it = cams.find(key_of(c));
++	if (it == cams.end())
++		return;
++	auto &screens = it->second.screens;
++	for (auto s = screens.begin(); s != screens.end(); ++s) {
++		if (*s == screen) {
++			screens.erase(s);
++			break;
++		}
++	}
++	if (!screens.empty())
++		return;
++	driver->removeRenderTarget(it->second.target);
++	driver->removeTexture(it->second.color);
++	driver->removeTexture(it->second.depth);
++	cams.erase(it);
++}
++
++static void draw(Client *client, Cam &c, video::SColor sky)
++{
++	scene::ISceneManager *smgr = client->getSceneManager();
++	video::IVideoDriver *driver = smgr->getVideoDriver();
++	ClientMap &map = client->getEnv().getClientMap();
++
++	const float yaw = c.yaw * core::DEGTORAD, pitch = c.pitch * core::DEGTORAD;
++	const v3f dir(-std::sin(yaw) * std::cos(pitch), -std::sin(pitch), std::cos(yaw) * std::cos(pitch));
++	const v3f offset = intToFloat(client->getCamera()->getOffset(), BS);
++
++	scene::ICameraSceneNode *main_camera = smgr->getActiveCamera();
++	scene::ICameraSceneNode *camera = smgr->addCameraSceneNode(nullptr, c.pos - offset, c.pos - offset + dir * BS, -1, false);
++	camera->setFOV(c.fov * core::DEGTORAD);
++	camera->setAspectRatio(1.0f);
++	camera->setNearValue(0.35f * BS);
++	camera->setFarValue(100000.0f);
++	camera->updateAbsolutePosition();
++	smgr->setActiveCamera(camera);
++
++	std::vector<bool> shown;
++	for (auto &it : cams) {
++		for (auto *s : it.second.screens) {
++			shown.push_back(s->isVisible());
++			s->setVisible(false);
++		}
++	}
++
++	GenericCAO *self = client->getEnv().getLocalPlayer()->getCAO();
++	drawing = true;
++	if (self)
++		self->updateMeshCulling();
++	map.beginView(c.pos, dir, c.fov * core::DEGTORAD, c.range * BS);
++
++	const core::dimension2du window = driver->getScreenSize();
++	driver->setRenderTargetEx(c.target, video::ECBF_ALL, sky);
++	driver->OnResize(c.color->getSize());
++	smgr->drawAll();
++	driver->setTransform(video::ETS_WORLD, core::IdentityMatrix);
++	driver->setRenderTargetEx(nullptr, video::ECBF_NONE, sky);
++	driver->OnResize(window);
++
++	map.endView();
++	drawing = false;
++	if (self)
++		self->updateMeshCulling();
++	size_t i = 0;
++	for (auto &it : cams) {
++		for (auto *s : it.second.screens)
++			s->setVisible(shown[i++]);
++	}
++	smgr->setActiveCamera(main_camera);
++	camera->remove();
++}
++
++// a picture is only redrawn while one of its screens is near the viewer; further away it keeps the last one
++static bool watched(const Cam &c, const v3f &viewer)
++{
++	for (auto *s : c.screens) {
++		if (s->getAbsolutePosition().getDistanceFrom(viewer) <= WATCH_DISTANCE * BS)
++			return true;
++	}
++	return false;
++}
++
++void render(Client *client, video::SColor sky)
++{
++	if (cams.empty())
++		return;
++	const double t = porting::getTimeUs() / 1e6;
++	const v3f viewer = client->getSceneManager()->getActiveCamera()->getAbsolutePosition();
++
++	// at most one camera per frame: the most overdue one
++	Cam *next = nullptr;
++	for (auto &it : cams) {
++		if (it.second.due <= t && (!next || it.second.due < next->due) && watched(it.second, viewer))
++			next = &it.second;
++	}
++	if (next) {
++		draw(client, *next, sky);
++		next->due = std::max(next->due + 1.0 / next->rate, t);
++	}
++}
++
++}
+--- a/src/client/livecam.h
++++ b/src/client/livecam.h
+@@ -0,0 +1,23 @@
++// Luanti
++// SPDX-License-Identifier: LGPL-2.1-or-later
++// Live cameras (setting live_cameras). An object texture "[livecam:x,y,z:yaw:pitch:fov:size:rate:range" is a second view
++// of the world, drawn by this client into a texture (position in nodes, angles in degrees, rate in pictures per second).
++
++#pragma once
++
++#include <string>
++
++class Client;
++namespace video { class ITexture; class IVideoDriver; class SColor; }
++namespace scene { class ISceneNode; }
++
++namespace livecam
++{
++	// true while a camera picture is being drawn
++	extern bool drawing;
++	// the texture of a camera (made on first use); screen = the node that shows it, hidden while cameras draw
++	video::ITexture *acquire(const std::string &name, video::IVideoDriver *driver, scene::ISceneNode *screen);
++	void release(const std::string &name, video::IVideoDriver *driver, scene::ISceneNode *screen);
++	// call once per frame inside the scene, before the main view
++	void render(Client *client, video::SColor sky);
++}
+--- a/src/defaultsettings.cpp
++++ b/src/defaultsettings.cpp
+@@ -298,6 +298,7 @@
+ 	settings->setDefault("crosshair_alpha", "255");
+ 	settings->setDefault("recent_chat_messages", "6");
+ 	settings->setDefault("transient_png_textures", "true");
++	settings->setDefault("live_cameras", "true");
+ 	settings->setDefault("chat_bottom_left", "true");
+ 	settings->setDefault("chat_width_percent", "40");
+ 	settings->setDefault("chat_bottom_margin", "100");
+--- a/src/script/lua_api/l_object.cpp
++++ b/src/script/lua_api/l_object.cpp
+@@ -1632,6 +1632,40 @@
+ 	return 0;
+ }
+ 
++// set_camera_views(self, views)
++int ObjectRef::l_set_camera_views(lua_State *L)
++{
++	NO_MAP_LOCK_REQUIRED;
++	ObjectRef *ref = checkObject<ObjectRef>(L, 1);
++	PlayerSAO *sao = getplayersao(ref);
++	if (sao == nullptr)
++		return 0;
++
++	std::vector<PlayerSAO::CameraView> views;
++	if (lua_istable(L, 2)) {
++		const int count = MYMIN((int)lua_objlen(L, 2), 8);
++		for (int i = 1; i <= count; i++) {
++			lua_rawgeti(L, 2, i);
++			const int t = lua_gettop(L);
++			luaL_checktype(L, t, LUA_TTABLE);
++			PlayerSAO::CameraView view;
++			lua_getfield(L, t, "pos");
++			view.pos = checkFloatPos(L, -1);
++			lua_pop(L, 1);
++			const f32 yaw = getfloatfield_default(L, t, "yaw", 0) * core::DEGTORAD;
++			const f32 pitch = getfloatfield_default(L, t, "pitch", 0) * core::DEGTORAD;
++			view.dir = v3f(-std::sin(yaw) * std::cos(pitch), -std::sin(pitch), std::cos(yaw) * std::cos(pitch));
++			view.fov = rangelim(getfloatfield_default(L, t, "fov", 80), 10.0f, 150.0f) * core::DEGTORAD;
++			view.range = rangelim(getfloatfield_default(L, t, "range", 48), 8.0f, 96.0f) * BS;
++			views.push_back(view);
++			lua_pop(L, 1);
++		}
++	}
++	sao->setCameraViews(std::move(views));
++	lua_pushboolean(L, true);
++	return 1;
++}
++
+ // get_fov(self)
+ int ObjectRef::l_get_fov(lua_State *L)
+ {
+@@ -3141,6 +3175,7 @@
+ 	luamethod(ObjectRef, set_look_pitch),
+ 	luamethod(ObjectRef, get_fov),
+ 	luamethod(ObjectRef, set_fov),
++	luamethod(ObjectRef, set_camera_views),
+ 	luamethod(ObjectRef, get_breath),
+ 	luamethod(ObjectRef, set_breath),
+ 	luamethod(ObjectRef, get_attribute),
+--- a/src/script/lua_api/l_object.h
++++ b/src/script/lua_api/l_object.h
+@@ -253,6 +253,9 @@
+ 	// set_fov(self, degrees, is_multiplier, transition_time)
+ 	static int l_set_fov(lua_State *L);
+ 
++	// set_camera_views(self, { {pos=, yaw=, pitch=, fov=, range=}, ... }) (degrees, nodes)
++	static int l_set_camera_views(lua_State *L);
++
+ 	// set_look_vertical(self, radians)
+ 	static int l_set_look_vertical(lua_State *L);
+ 
+--- a/src/server/activeobjectmgr.cpp
++++ b/src/server/activeobjectmgr.cpp
+@@ -159,7 +159,8 @@
+ 		v3f player_pos, const std::string &player_name,
+ 		f32 radius, f32 player_radius,
+ 		const std::set<u16> &current_objects,
+-		std::vector<u16> &added_objects)
++		std::vector<u16> &added_objects,
++		const std::function<bool(v3f)> &also)
+ {
+ 	/*
+ 		Go through the object list,
+@@ -183,9 +184,9 @@
+ 		f32 distance_f = object->getBasePosition().getDistanceFrom(player_pos);
+ 		if (object->getType() == ACTIVEOBJECT_TYPE_PLAYER) {
+ 			// Discard if too far
+-			if (distance_f > player_radius && player_radius != 0)
++			if (distance_f > player_radius && player_radius != 0 && !(also && also(object->getBasePosition())))
+ 				continue;
+-		} else if (distance_f > radius)
++		} else if (distance_f > radius && !(also && also(object->getBasePosition())))
+ 			continue;
+ 
+ 		if (!object->isEffectivelyObservedBy(player_name))
+--- a/src/server/activeobjectmgr.h
++++ b/src/server/activeobjectmgr.h
+@@ -39,7 +39,8 @@
+ 			v3f player_pos, const std::string &player_name,
+ 			f32 radius, f32 player_radius,
+ 			const std::set<u16> &current_objects,
+-			std::vector<u16> &added_objects);
++			std::vector<u16> &added_objects,
++			const std::function<bool(v3f)> &also = nullptr);
+ 
+ private:
+ 	k_d_tree::DynamicKdTrees<3, f32, u16> m_spatial_index;
+--- a/src/server/clientiface.cpp
++++ b/src/server/clientiface.cpp
+@@ -100,9 +100,6 @@
+ 		m_nearest_unsent_d = 0;
+ 	}
+ 
+-	if (m_nothing_to_send_pause_timer >= 0)
+-		return;
+-
+ 	RemotePlayer *player = env->getPlayer(peer_id);
+ 	// This can happen sometimes; clients and players are not in perfect sync.
+ 	if (!player)
+@@ -118,6 +115,37 @@
+ 		return;
+ 	}
+ 
++	// live cameras first (their own share of the queue; no sight or occlusion tests from the player)
++	std::set<v3s16> camera_picked;
++	if (!sao->getCameraViews().empty()) {
++		const u16 share = MYMAX(1, m_max_simul_sends / 2);
++		u32 emerging = 0;
++		for (const auto &view : sao->getCameraViews()) {
++			for (const v3s16 &p : view.blocks) {
++				if (m_blocks_sending.size() + camera_picked.size() >= m_max_simul_sends ||
++						camera_picked.size() >= share || emerging >= share)
++					break;
++				MapBlock *block = env->getMap().getBlockNoCreateNoEx(p);
++				if (block)
++					block->resetUsageTimer();
++				if (m_blocks_sent.count(p) || m_blocks_sending.count(p) || camera_picked.count(p))
++					continue;
++				if (!block || !block->isGenerated()) {
++					emerging++;
++					if (!emerge->isBlockInQueue(p) && !emerge->enqueueBlockEmerge(peer_id, p, true))
++						emerging = share;
++					continue;
++				}
++				const f32 dist = (intToFloat(p * MAP_BLOCKSIZE, BS) - view.pos).getLength();
++				dest.emplace_back(dist, p, peer_id);
++				camera_picked.insert(p);
++			}
++		}
++	}
++
++	if (m_nothing_to_send_pause_timer >= 0)
++		return;
++
+ 	v3f playerpos = sao->getBasePosition();
+ 	// if the player is attached, get the velocity from the attached object
+ 	LuaEntitySAO *lsao = getAttachedObject(sao, env);
+@@ -158,7 +186,7 @@
+ 	/*
+ 		Number of blocks sending + number of blocks selected for sending
+ 	*/
+-	u32 num_blocks_selected = m_blocks_sending.size();
++	u32 num_blocks_selected = m_blocks_sending.size() + camera_picked.size();
+ 
+ 	/*
+ 		next time d will be continued from the d from which the nearest
+@@ -313,7 +341,7 @@
+ 			}
+ 
+ 			// Don't send blocks that are currently being transferred
+-			if (m_blocks_sending.find(p) != m_blocks_sending.end())
++			if (m_blocks_sending.find(p) != m_blocks_sending.end() || camera_picked.count(p))
+ 				continue;
+ 
+ 			/*
+--- a/src/server/player_sao.cpp
++++ b/src/server/player_sao.cpp
+@@ -4,6 +4,9 @@
+ // Copyright (C) 2013-2020 Luanti core developers & community
+ 
+ #include "player_sao.h"
++#include "mapblock.h"
++#include <cmath>
++#include <algorithm>
+ #include "nodedef.h"
+ #include "remoteplayer.h"
+ #include "scripting_server.h"
+@@ -771,3 +774,47 @@
+ {
+ 	return m_prop.zoom_fov;
+ }
++
++void PlayerSAO::setCameraViews(std::vector<CameraView> views)
++{
++	for (CameraView &view : views) {
++		// the map blocks in a cone around the square picture
++		const f32 half = std::atan(std::tan(view.fov / 2) * 1.4143f);
++		const f32 radius = MAP_BLOCKSIZE * BS * 0.87f;
++		const v3s16 center = getNodeBlockPos(floatToInt(view.pos, BS));
++		const s16 reach = std::ceil(view.range / (MAP_BLOCKSIZE * BS)) + 1;
++		std::vector<std::pair<f32, v3s16>> found;
++		for (s16 x = -reach; x <= reach; x++)
++		for (s16 y = -reach; y <= reach; y++)
++		for (s16 z = -reach; z <= reach; z++) {
++			const v3s16 p = center + v3s16(x, y, z);
++			if (blockpos_over_max_limit(p))
++				continue;
++			const v3f middle = intToFloat(p * MAP_BLOCKSIZE, BS) + v3f((MAP_BLOCKSIZE * 0.5f - 0.5f) * BS);
++			const v3f to = middle - view.pos;
++			const f32 d = to.getLength();
++			if (d > view.range + radius)
++				continue;
++			if (d > radius * 2) {
++				const f32 angle = std::acos(rangelim(to.dotProduct(view.dir) / d, -1.0f, 1.0f));
++				if (angle > half + std::asin(radius / d))
++					continue;
++			}
++			found.emplace_back(d, p);
++		}
++		std::sort(found.begin(), found.end(), [] (const auto &a, const auto &b) { return a.first < b.first; });
++		view.blocks.clear();
++		for (const auto &it : found)
++			view.blocks.push_back(it.second);
++	}
++	m_camera_views = std::move(views);
++}
++
++bool PlayerSAO::isInCameraView(v3f p) const
++{
++	for (const CameraView &view : m_camera_views) {
++		if (p.getDistanceFrom(view.pos) <= view.range)
++			return true;
++	}
++	return false;
++}
+--- a/src/server/player_sao.h
++++ b/src/server/player_sao.h
+@@ -94,6 +94,17 @@
+ 	f32 getFov() const { return m_fov; }
+ 	void setWantedRange(const s16 range);
+ 	s16 getWantedRange() const { return m_wanted_range; }
++
++	// live cameras: places this player watches through a screen; the blocks and objects there are sent too
++	struct CameraView {
++		v3f pos; // BS units
++		v3f dir;
++		f32 fov, range; // radians, BS units
++		std::vector<v3s16> blocks; // nearest first
++	};
++	void setCameraViews(std::vector<CameraView> views);
++	const std::vector<CameraView> &getCameraViews() const { return m_camera_views; }
++	bool isInCameraView(v3f p) const;
+ 	void setCameraInverted(bool camera_inverted) { m_camera_inverted = camera_inverted; }
+ 	bool getCameraInverted() const { return m_camera_inverted; }
+ 
+@@ -216,6 +227,7 @@
+ 	f32 m_pitch = 0.0f;
+ 	f32 m_fov = 0.0f;
+ 	s16 m_wanted_range = 0.0f;
++	std::vector<CameraView> m_camera_views;
+ 
+ 	bool m_camera_inverted = false; // this is not stored in the player db
+ 
+--- a/src/serverenvironment.cpp
++++ b/src/serverenvironment.cpp
+@@ -1241,7 +1241,8 @@
+ 	m_ao_manager.getAddedActiveObjectsAroundPos(
+ 		playersao->getBasePosition(), playersao->getPlayer()->getName(),
+ 		radius_f, player_radius_f,
+-		current_objects, added_objects);
++		current_objects, added_objects,
++		[playersao] (v3f p) { return playersao->isInCameraView(p); });
+ }
+ 
+ /*
+@@ -1293,6 +1294,8 @@
+ 			? distance_f <= player_radius_f || player_radius_f == 0
+ 			: distance_f <= radius_f;
+ 
++		in_range = in_range || playersao->isInCameraView(object->getBasePosition());
++
+ 		if (!in_range || !object->isEffectivelyObservedBy(player_name))
+ 			removed_objects.emplace_back(false, id); // out of range or not observed anymore
+ 	}
+--- a/builtin/settingtypes.txt
++++ b/builtin/settingtypes.txt
+@@ -946,6 +946,10 @@
+ #    instead of keeping every one until you leave the world.
+ transient_png_textures (Free replaced object images) bool true
+ 
++#    Draw the live camera pictures that a server puts on objects (a second view of the world).
++#    Takes effect when you join a world.
++live_cameras (Live camera screens) bool true
++
+ #    Show the recent chat in the bottom left corner instead of across the top of the screen.
+ chat_bottom_left (Recent chat in the bottom left) bool true
+ 
+--- a/doc/lua_api.md
++++ b/doc/lua_api.md
+@@ -9344,6 +9344,14 @@
+         * `0`: player is drowning
+         * max: bubbles bar is not shown
+         * See [Object properties](#object-properties) for more information
++* `set_camera_views(views)`: places this player watches through a screen (live cameras), at most 8.
++    * `views` = `{ {pos=, yaw=, pitch=, fov=, range=}, ... }`, degrees and nodes; `range` is at most 96.
++      An empty table or `nil` ends it.
++    * The map blocks in each view and the objects within `range` of it are sent to the player
++      however far away they are. The caller keeps the area loaded (e.g. forceload).
++    * The picture itself is drawn by the client from an object texture
++      `"[livecam:x,y,z:yaw:pitch:fov:size:rate:range"` (size in pixels, rate in pictures per second).
++      A client that can draw it has `livecam` in `get_player_information().version_string`.
+ * `set_fov(fov, is_multiplier, transition_time)`: Sets player's FOV
+     * `fov`: Numeric field of View (FOV) value.
+     * `is_multiplier`: Set to `true` if the FOV value is a multiplier.

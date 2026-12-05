@@ -5,6 +5,7 @@ local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. nam
 local function N(p, n, p2) core.set_node(p, { name = n, param2 = p2 }) end
 local function loaded(p) return core.get_node_or_nil(p) ~= nil end
 local function active(p) return core.compare_block_status(p, "active") == true end
+local function watching(cam) for _, v in ipairs(redalert.camera_watching("tester") or {}) do if vector.equals(v.pos, cam) then return v end end end
 
 core.register_on_joinplayer(function(player)
 	if player:get_player_name() ~= "tester" then return end
@@ -31,16 +32,17 @@ core.register_on_joinplayer(function(player)
 					core.after(5, function()
 						local cams = redalert.monitor_cameras(mon)
 						check("a camera 150 blocks away is listed", #cams == 1 and vector.equals(cams[1], cam), #cams .. " listed")
-						check("the monitor shows its picture", tostring(redalert.monitor_picture(mon)):sub(1, 5) == "[png:")
+						check("the monitor shows its picture", tostring(redalert.monitor_picture(mon)):sub(1, 9) == "[livecam:")
+						check("the engine is told to watch the far camera", watching(cam) ~= nil)
 						check("the watched place is active", active(cam) and active(P(FAR, 1, 8)), redalert.camera_held() .. " blocks held")
 						core.after(15, function()
 							check("it stays active while watched", active(cam) and redalert.camera_held() > 0 and redalert.camera_held() <= 27, redalert.camera_held() .. " blocks held")
 							player:set_pos(P(1, 3, -45))
 							core.after(2, function()
-								check("nobody at the screen: released", redalert.camera_held() == 0, redalert.camera_held() .. " held")
+								check("nobody at the screen: released, not watched", redalert.camera_held() == 0 and not watching(cam), redalert.camera_held() .. " held")
 								player:set_pos(P(1, 3, -4))
 								core.after(3, function()
-									check("back at the screen: held again", redalert.camera_held() > 0)
+									check("back at the screen: held and watched again", redalert.camera_held() > 0 and watching(cam) ~= nil)
 									redalert.monitor_set(mon, false)
 									core.after(25, function()
 										check("screen off: released and unloaded", redalert.camera_held() == 0 and not active(cam) and not loaded(cam), redalert.camera_held() .. " held, loaded " .. tostring(loaded(cam)))

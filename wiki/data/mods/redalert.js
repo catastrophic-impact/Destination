@@ -76,17 +76,18 @@ WIKI.mod({
       ] },
       { id: "cameras", title: "Security cameras", blocks: [
         { table: { head: ["Block", "What it does", "Recipe"], rows: [
-          ["Security Monitor", "Shows the live picture of one camera (64 x 64 dots; 3x3 screens 96, 4x4 screens 128). **Power comes in at its back** from your network; power wire on its sides, top or bottom leads to cameras. Right-click: switch the screen on or off and pick a camera", "Iron row on top; glass, redstone lamp, glass in the middle; iron, redstone dust, iron below"],
-          ["Security Camera", "Goes on a floor, wall or ceiling. Right-click it to turn it left or right and tilt it up or down in steps. It is powered by its monitor", "Iron rows on top and bottom; glass, glass or glass pane, redstone dust in the middle"]
+          ["Security Monitor", "Shows the live picture of one camera. **Power comes in at its back** from your network; power wire on its sides, top or bottom leads to cameras. Right-click: switch the screen on or off, pick a camera and aim it", "Iron row on top; glass, redstone lamp, glass in the middle; iron, redstone dust, iron below"],
+          ["Security Camera", "Goes on a floor, wall or ceiling. Right-click it to turn it left or right and tilt it up or down in steps (or do it from the monitor). It is powered by its monitor", "Iron rows on top and bottom; glass, glass or glass pane, redstone dust in the middle"]
         ] } },
         { ul: [
+          "The monitor window sits at the left of your screen so you can watch the monitor while you **turn and tilt** the shown camera. **Swivel** makes it sweep 30, 45, 60 or 90 degrees to each side of where it is aimed (8 seconds across, a short rest at each end) at no extra power; it moves only while a monitor feeds it. **View** switches between normal, wide and zoom.",
           "A switched-on screen uses **1 power per second, and 1 more while it shows a camera**. Cameras nobody is watching cost nothing, and so does a screen that is off.",
-          "Monitors side by side in a wall, facing the same way, **join into one big screen of 2x2, 3x3 or 4x4**. Each block uses 1 power per second, plus 1 for the camera (5, 10 or 17). Power may come into the back of any block; camera wire into any outer side.",
+          "Monitors side by side in a wall, facing the same way, **join into one big screen of 2x2**. Each block uses 1 power per second, plus 1 for the camera (5 for a 2x2). Power may come into the back of any block; camera wire into any outer side.",
           "With only 1 power per second to spare (one Solar Generator) the screen lights up but shows **no signal**. It shows the same when the chosen camera is gone or its wire is cut.",
           "A camera can be up to **200 blocks** from its monitor. While someone is within 32 blocks of a switched-on screen, the place its camera looks at stays loaded.",
           "Cameras work only on a monitor's camera wire. A camera wired straight into your power network is not listed.",
           "Floor wire reaches a camera **one block step up or down**, unless a solid block sits above the lower end. The monitor's power side has a plug, and orange edges on its other faces point to it.",
-          "The picture is simple: one flat colour per block face, taken from the block's texture. When it is dark at the camera it shows a **grey night-vision picture**. It is redrawn up to about 4 times a second while a player is within 32 blocks of the monitor; the camera sees 24 blocks."
+          "The picture is **live**: your own game draws what the camera sees, with real textures, creatures and the real day and night (256 x 256 dots, up to 10 pictures a second, 48 blocks far). It is redrawn while you are within 32 blocks of the monitor. This needs the engine that comes with this game; a standard Luanti shows **no signal**."
         ] }
       ] },
       { id: "trouble", title: "If something stays off", blocks: [
