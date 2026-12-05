@@ -147,6 +147,28 @@ local function dig(e, d)
 	redalert.cart_set_charge(e, e._redalert_charge - d.cost)
 end
 
+-- "Pick up track": on the way home the rails it laid since the last station go back into the cart, each one once the cart has left it
+local function pick_up_track(e)
+	local laid, pos, v = e._redalert_laid, e.object:get_pos(), e.object:get_velocity()
+	while laid and laid[#laid] do
+		local p = laid[#laid]
+		local dx, dz = pos.x - p.x, pos.z - p.z
+		if dx * dx + dz * dz <= 1 or dx * v.x + dz * v.z <= 0 then return end -- still on it, or not moving away from it
+		laid[#laid] = nil
+		if core.get_node(p).name == "mcl_minecarts:rail" then
+			core.remove_node(p)
+			local slots = core.get_inventory({ type = "detached", name = "redalert_slots_" .. e._inv_id })
+			local left = slots and slots:add_item("track", ItemStack("mcl_minecarts:rail")) or ItemStack("mcl_minecarts:rail")
+			if not left:is_empty() then
+				left = mcl_entity_invs.load_inv(e, e._inv_size):add_item("main", left)
+				mcl_entity_invs.save_inv(e)
+				if not left:is_empty() then core.add_item(p, left) end
+			end
+			redalert.cart_slots_changed(e)
+		end
+	end
+end
+
 -- returns true while the cart is busy (the motor stays off then)
 local function work(e, dtime)
 	local pos = e.object:get_pos()
@@ -178,10 +200,13 @@ local function work(e, dtime)
 		local slots = core.get_inventory({ type = "detached", name = "redalert_slots_" .. e._inv_id })
 		slots:remove_item("track", ItemStack("mcl_minecarts:rail"))
 		core.set_node(step.lay, { name = "mcl_minecarts:rail" })
+		e._redalert_laid = e._redalert_laid or {}
+		table.insert(e._redalert_laid, step.lay)
 		job.moving, job.wait = hash(step.lay), 0
 		mcl_minecarts:set_velocity(e, job.dir, 3)
 		return true
 	end
+	if e._redalert_home and (e._redalert_opts or {}).pickup then pick_up_track(e) end
 	if e._redalert_charge <= 0 or e._redalert_home or not e._redalert_found then return false end
 	e._redalert_look = (e._redalert_look or 0) + dtime
 	if e._redalert_look < 0.3 then return false end
@@ -212,7 +237,7 @@ redalert.register_cart({
 	id = "miner",
 	description = S("Mining Cart"),
 	tt_help = S("Red cart that digs a tunnel at the end of its track and lays rails"),
-	longdesc = S("A red cart that digs. When it rolls to the end of its track with charge, a pickaxe or shovel and rails, it stops and digs on: the block ahead and the one above it, then the blocks to its left and right and the ones above them (a tunnel 3 wide and 2 high), lays a rail from its track slots and rolls into the new cell. It works at a quarter of a player's speed with the tool in its slots, and power is the time it works: a block costs as many power as the seconds it takes. It keeps enough charge to roll back to the Station Rail it came from (1 power per 5 blocks) and turns back when its charge runs low, when a block is too hard for its tools, when there is no floor or liquid ahead, when its storage is full or when it has no rails. It digs nothing until it has stopped at a powered Station Rail once, and does nothing without a battery, a tool or rails. Ore in the tunnel is collected as if you had mined it, Fortune and Silk Touch included, and experience orbs are left where it dug. It comes with a wooden pickaxe and shovel; better tools dig harder blocks and faster. Sneak and punch to pick it up."),
+	longdesc = S("A red cart that digs. When it rolls to the end of its track with charge, a pickaxe or shovel and rails, it stops and digs on: the block ahead and the one above it, then the blocks to its left and right and the ones above them (a tunnel 3 wide and 2 high), lays a rail from its track slots and rolls into the new cell. It works at a quarter of a player's speed with the tool in its slots, and power is the time it works: a block costs as many power as the seconds it takes. It keeps enough charge to roll back to the Station Rail it came from (1 power per 5 blocks) and turns back when its charge runs low, when a block is too hard for its tools, when there is no floor or liquid ahead, when its storage is full or when it has no rails. It digs nothing until it has stopped at a powered Station Rail once, and does nothing without a battery, a tool or rails. With the Pick up track on way back box ticked it takes up the rails it laid as it rolls home. Ore in the tunnel is collected as if you had mined it, Fortune and Silk Touch included, and experience orbs are left where it dug. It comes with a wooden pickaxe and shovel; better tools dig harder blocks and faster. Sneak and punch to pick it up."),
 	mesh_of = "mcl_minecarts:tnt_minecart",
 	textures = { load_top, load_top, load_side, load_side, load_side, load_side },
 	slots = 27,
@@ -222,5 +247,6 @@ redalert.register_cart({
 		{ list = "shovel", group = "shovel", label = S("Shovel"), start = "mcl_tools:shovel_wood" },
 		{ list = "track", item = "mcl_minecarts:rail", size = 3, label = S("Track") },
 	},
+	checks = { { key = "pickup", label = S("Pick up track on way back") } },
 	work = work,
 })

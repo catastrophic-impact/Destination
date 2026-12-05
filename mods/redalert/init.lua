@@ -62,17 +62,24 @@ end
 
 local function is_wire(def) return def and (def.groups.redalert_wire or 0) > 0 end
 
-local function build_net(start, map)
-	local net = { gates = {}, leaves = {}, wires = {}, members = {}, batteries = {}, gens = {}, solars = {}, machines = {}, consumers = {}, size = 0, charge = 0, capacity = 0 }
+local function build_net(start, map, peek)
+	local get_node_or_nil = peek or get_node_or_nil -- how nodes are read (camera lines also load what is not in memory)
+	local net = { gates = {}, leaves = {}, wires = {}, members = {}, batteries = {}, gens = {}, solars = {}, machines = {}, cameras = {}, consumers = {}, size = 0, charge = 0, capacity = 0 }
 	local seen, queue, qi = { [hash(start)] = true }, {}, 1
 	local function conductor_of(p)
 		local node = get_node_or_nil(p)
 		if not node or classify(node.name) ~= "m" then return nil end
 		return core.registered_nodes[node.name]
 	end
-	local function visit(q) -- a neighbour of a conductor: queue it when it conducts, else attach it as a consumer
+	-- a node with _redalert_port (the security monitor) is part of a network through that one side only
+	local function open_to(q, from)
+		local n = get_node_or_nil(q)
+		local d = n and core.registered_nodes[n.name]
+		return not (d and d._redalert_port) or vector.equals(vector.add(q, d._redalert_port(n)), from)
+	end
+	local function visit(q, from) -- a neighbour of a conductor: queue it when it conducts, else attach it as a consumer
 		local h = hash(q)
-		if seen[h] then return end
+		if seen[h] or not open_to(q, from) then return end
 		local node = get_node_or_nil(q)
 		if not node then return end
 		local c = classify(node.name)
@@ -99,7 +106,7 @@ local function build_net(start, map)
 		if d and d._mcl_redstone and d._mcl_redstone.update then net.consumers[1] = { pos = start, def = d } end
 		for _, dir in ipairs(sixdirs) do
 			local q = vector.add(start, dir)
-			if conductor_of(q) then seen[hash(q)] = true; queue[#queue + 1] = q end
+			if conductor_of(q) and open_to(q, start) then seen[hash(q)] = true; queue[#queue + 1] = q end
 		end
 	end
 	while qi <= #queue do
@@ -115,25 +122,40 @@ local function build_net(start, map)
 			elseif kind == "generator" then net.gens[#net.gens + 1] = p
 			elseif kind == "solar" then net.solars[#net.solars + 1] = p
 			elseif kind == "machine" then net.machines[#net.machines + 1] = p
+			elseif kind == "camera" then net.cameras[#net.cameras + 1] = p
 			end
 			if net.size < MAX_NET then
 				if is_wire(def) then net.wires[#net.wires + 1] = p end
 				if is_wire(def) and not def._redalert_face then
 					for _, d in ipairs(hdirs) do -- wires: four sides, climbing one step; up/down only to non-wire parts
 						local q = vector.add(p, d)
-						visit(q)
+						visit(q, p)
 						local up, down = vector.add(q, UP), vector.add(q, DOWN)
 						local nu, nd = get_node_or_nil(up), get_node_or_nil(down)
-						if nu and is_wire(core.registered_nodes[nu.name]) then visit(up) end
-						if nd and is_wire(core.registered_nodes[nd.name]) then visit(down) end
+						if nu and is_wire(core.registered_nodes[nu.name]) then visit(up, p) end
+						if nd and is_wire(core.registered_nodes[nd.name]) then visit(down, p) end
+						-- a camera one step up or down connects too
+						if nu and redalert.is_camera(nu.name) and redalert.step_clear(p) then visit(up, p) end
+						if nd and redalert.is_camera(nd.name) and redalert.step_clear(down) then visit(down, p) end
 					end
 					for _, q in ipairs({ vector.add(p, UP), vector.add(p, DOWN) }) do
 						local n2 = get_node_or_nil(q)
 						local d2 = n2 and core.registered_nodes[n2.name]
-						if n2 and (not is_wire(d2) or d2._redalert_face) then visit(q) end
+						if n2 and (not is_wire(d2) or d2._redalert_face) then visit(q, p) end
 					end
+				elseif def._redalert_port then
+					local q = vector.add(p, def._redalert_port(nn))
+					visit(q, p)
 				else
-					for _, d in ipairs(sixdirs) do visit(vector.add(p, d)) end
+					for _, d in ipairs(sixdirs) do visit(vector.add(p, d), p) end
+					if def._redalert == "camera" then -- and the floor wires one step up or down
+						for _, d in ipairs(hdirs) do
+							local up, down = vector.add(vector.add(p, d), UP), vector.add(vector.add(p, d), DOWN)
+							local nu, nd = get_node_or_nil(up), get_node_or_nil(down)
+							if nu and redalert.is_floor_wire(nu.name) and redalert.step_clear(p) then visit(up, p) end
+							if nd and redalert.is_floor_wire(nd.name) and redalert.step_clear(down) then visit(down, p) end
+						end
+					end
 				end
 			end
 		end
@@ -153,6 +175,8 @@ local function net_at(pos)
 	return member_map[h] or lazy_map[h] or build_net(vector.round(pos), lazy_map)
 end
 redalert.net_at = net_at
+-- a fresh walk from pos that is not remembered (the monitor looks along its camera lines with this)
+function redalert.walk(pos, peek) return build_net(pos, {}, peek) end
 
 ---------------------------------------------------------------- anchors (batteries, generators, solar)
 local anchors = {} -- hash -> pos
@@ -615,7 +639,12 @@ local function run_net(net, new_on)
 	-- machines and charging carts (held on a Station Rail) share the rest, 1 unit at a time in turns: a machine takes up to 1,
 	-- a cart up to what it can charge in a second
 	local sharers = {}
-	for _, d in ipairs(machines) do sharers[#sharers + 1] = { d = d, room = 1, got = 0 } end
+	local extra = 0 -- machines take 1 unit, unless they ask for more (_redalert_units: the monitor with a camera showing)
+	for _, d in ipairs(machines) do
+		local units = d.def._redalert_units and d.def._redalert_units(d.pos) or 1
+		extra = extra + units - 1
+		sharers[#sharers + 1] = { d = d, room = units, got = 0 }
+	end
 	for _, d in ipairs(devices) do
 		if d.def._redalert_charge and served[d.h] then
 			local room = d.def._redalert_charge(d.pos)
@@ -632,7 +661,7 @@ local function run_net(net, new_on)
 	end
 	for _, c in ipairs(sharers) do
 		if c.got > 0 then
-			if c.charges then c.d.def._redalert_charged(c.d.pos, c.got) else served[c.d.h] = true; running = running + 1 end
+			if c.charges then c.d.def._redalert_charged(c.d.pos, c.got) else served[c.d.h] = true; c.d.got = c.got; running = running + c.got end
 		end
 	end
 	local used = budget - left
@@ -648,7 +677,7 @@ local function run_net(net, new_on)
 	net.spare = total + (sun - from_sun - store_sun) + (fire - from_fire - store_fire)
 	net.made, net.cost = from_sun + from_fire + store_sun + store_fire, used
 	net.alive = budget > 0
-	local demand = #first + #machines
+	local demand = #first + #machines + extra
 	net.stats = { supply = sun + fire, demand = demand, running = running, charge = total, capacity = net.capacity, delta = total - start }
 	local colour = (not net.alive and 0) or (demand > running and 2) or 1
 	if net.wire_colour ~= colour then net.wire_colour = colour; paint_wires(net.wires, colour) end
@@ -663,7 +692,7 @@ local function run_net(net, new_on)
 		set_state(net, p.pos, S("Solar Generator"), p.lit and S("In daylight: +@1 per second", SOLAR_RATE) or (precipitation(p.pos) and S("No power in rain or snow")) or S("Needs daylight"))
 	end
 	share_charge(net, total, total > start)
-	for _, d in ipairs(devices) do d.def._redalert_step(d.pos, served[d.h] == true, d.wants, function(title, state) set_state(net, d.pos, title, state) end) end
+	for _, d in ipairs(devices) do d.def._redalert_step(d.pos, served[d.h] == true, d.wants, function(title, state) set_state(net, d.pos, title, state) end, d.got or 0) end
 	for _, d in ipairs(first) do
 		if served[d.h] and thing[d.h] then redalert.latch.set(thing[d.h], true) end
 		if d.signal then new_on[d.h] = served[d.h] == true end
@@ -872,8 +901,10 @@ dofile(core.get_modpath("redalert") .. "/cartbattery.lua")
 dofile(core.get_modpath("redalert") .. "/carts.lua")
 dofile(core.get_modpath("redalert") .. "/powerhopper.lua")
 dofile(core.get_modpath("redalert") .. "/frame.lua")
+dofile(core.get_modpath("redalert") .. "/cameras.lua")
 
 -- for tests
 redalert.step = step
+function redalert.in_network(pos) return member_map[hash(pos)] ~= nil end
 function redalert.charge_at(pos) local n = net_at(pos); return n.charge, n.alive, n.made, n.cost end
 function redalert.stats_at(pos) return net_at(pos).stats end

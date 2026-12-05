@@ -16,7 +16,7 @@ Destination = Mineclonia (unchanged, at the commit in `patches/BASE.txt`) + `pat
 
 | Mod | What it does |
 | --- | --- |
-| `redalert` | **Red Alert**: redstone signals, power lets things act. Doors and pistons pay when they move, lamps while lit; a lever, button or pressure plate worked by hand makes a little power of its own. Batteries, coal and solar generators, orange power wire for floors, walls and ceilings, Power Frames and Junctions, grinder, powered furnace, Power Hopper, Wood and Station Rails, cart batteries (copper to netherite), and powered carts with a battery slot and tools: Forester, Harvest, Mining and Chest Cart. Tool carts start working once they have stopped at a powered Station Rail. A world feature, on by default and fixed when the world is created. |
+| `redalert` | **Red Alert**: redstone signals, power lets things act. Doors and pistons pay when they move, lamps while lit; a lever, button or pressure plate worked by hand makes a little power of its own. Batteries, coal and solar generators, orange power wire for floors, walls and ceilings, Power Frames and Junctions, grinder, powered furnace, Power Hopper, Wood and Station Rails, cart batteries (copper to netherite), and powered carts with a battery slot and tools: Forester, Harvest, Mining (which can take its track up again on the way back) and Chest Cart. Tool carts start working once they have stopped at a powered Station Rail. Security Cameras and Monitors: a live low-resolution picture, grey night vision in the dark, monitors that join into screens up to 4x4, and cameras up to 200 blocks away. A world feature, on by default and fixed when the world is created. |
 | `dungeoneer` | Linear dungeons in their own dimension: a portal and keys (tiers 1-6), nine dungeon types, monsters placed by hand, a boss with abilities, loot chests and automatic clean-up. |
 | `legendary` | God-themed legendary gear with special effects, found in dungeons or struck by lightning. |
 | `medieval_weapons` | Nine weapon types in six materials, found as dungeon loot. |
@@ -62,9 +62,10 @@ The launcher only goes online when you press a button (Check for updates, Search
 ### Developer tooling
 - `tools/build_game.sh <dest>`: builds the game (needs only `sh`, `git` and `tar`; fetches Mineclonia when `reference/mineclonia` is missing).
 - `tools/lt`: the dev tool: `lt buildgame`, `lt sync`, `lt test <mod>` (real server and client), `lt single <mod>` (starts like the launcher does), `lt shots` (screenshots). Set `LT_GAME=destination` to run against the built game.
+- `tools/redalert_camcolours.py`: recomputes the block and mob colours of the security cameras from the built game's textures (run after a Mineclonia update).
 - `tools/make_villager_skins.py`: generates the villager skins (`generate`, or `preview OUT.png [boy|girl]`).
 - `tests/`: test and probe mods.
-- `patches/`: patch sets for upstream games (Mineclonia: none today; Luanti: the recent chat in the bottom left corner) and **`patches/MINECLONIA_CHANGES.md`**, the list of every place our mods wrap, override or depend on Mineclonia internals, with a checklist for after each upstream update. Keep it current.
+- `patches/`: patch sets for upstream games (Mineclonia: none today; Luanti: the recent chat in the bottom left corner, and freeing of old live camera pictures) and **`patches/MINECLONIA_CHANGES.md`**, the list of every place our mods wrap, override or depend on Mineclonia internals, with a checklist for after each upstream update. Keep it current.
 - `tui_launcher/`: an older terminal launcher, not maintained.
 
 ## Playing

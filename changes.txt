@@ -57,3 +57,11 @@ CHANGES
 - 2026-12-04: Recipe book: "Used in" button and category tabs. Red Alert Mining Cart leaves experience orbs.
 - 2026-12-04: Typed text is visible again in the recipe book search box (and other old-style screens).
 - 2026-12-04: Red Alert tool carts (Forester, Harvest, Mining) do no work until they have stopped at a powered Station Rail; the Forester keeps enough charge for the way back before it starts a tree.
+- 2026-12-04: Red Alert Mining Cart: new switch 'Pick up track on way back' takes up the rails it laid as it rolls home.
+- 2026-12-04: Luanti (our build): pictures sent to objects as text, such as a live camera feed, no longer pile up in memory.
+- 2026-12-04: Red Alert security cameras, first version: Security Camera (floor, wall, ceiling; turn and tilt) and Security Monitor with a live picture, power in at the back, cameras on the other sides.
+- 2026-12-04: Red Alert: floor wire reaches a Security Camera one block step up or down (drawn to it); the Security Monitor's power side has a plug and orange edges.
+- 2026-12-04: Red Alert: Security Monitors side by side join into 2x2, 3x3 and 4x4 screens with a sharper picture; 1 power per second per block plus 1 for the camera.
+- 2026-12-04: Red Alert cameras: pictures are drawn in the background, much faster: up to about 4 a second, 64x64 on a single monitor, proper shapes for slabs, stairs, fences, panes and torches.
+- 2026-12-04: Red Alert cameras: block and mob colours now come from their textures; grey night-vision picture when it is dark at the camera.
+- 2026-12-04: Red Alert cameras work up to 200 blocks from their monitor; the watched place stays loaded while someone is at the screen.

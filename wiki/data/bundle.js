@@ -3010,6 +3010,84 @@ WIKI.gen={
 			"texture" : "redalert_battery_top_c.png",
 			"type" : "node"
 		},
+		"redalert:camera" : 
+		{
+			"desc" : "Security Camera\nWire it to a Security Monitor. Right-click to aim.",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"creative_breakable" : 1,
+				"dig_by_piston" : 1,
+				"handy" : 1,
+				"handy_dig" : 7,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 4,
+				"pickaxey_dig_diamond" : 4,
+				"pickaxey_dig_gold" : 4,
+				"pickaxey_dig_iron" : 4,
+				"pickaxey_dig_stone" : 4,
+				"pickaxey_dig_wood" : 4,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_camera_item.png",
+			"type" : "node"
+		},
+		"redalert:cell_copper" : 
+		{
+			"desc" : "Copper Cart Battery\nGoes into the battery slot of a red cart. Stores 200 power.",
+			"groups" : 
+			{
+				"redalert_cell" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cell_copper.png",
+			"type" : "craft"
+		},
+		"redalert:cell_diamond" : 
+		{
+			"desc" : "Diamond Cart Battery\nGoes into the battery slot of a red cart. Stores 750 power.",
+			"groups" : 
+			{
+				"redalert_cell" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cell_diamond.png",
+			"type" : "craft"
+		},
+		"redalert:cell_gold" : 
+		{
+			"desc" : "Gold Cart Battery\nGoes into the battery slot of a red cart. Stores 500 power.",
+			"groups" : 
+			{
+				"redalert_cell" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cell_gold.png",
+			"type" : "craft"
+		},
+		"redalert:cell_iron" : 
+		{
+			"desc" : "Iron Cart Battery\nGoes into the battery slot of a red cart. Stores 300 power.",
+			"groups" : 
+			{
+				"redalert_cell" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cell_iron.png",
+			"type" : "craft"
+		},
+		"redalert:cell_netherite" : 
+		{
+			"desc" : "Netherite Cart Battery\nGoes into the battery slot of a red cart. Stores 1000 power.",
+			"groups" : 
+			{
+				"redalert_cell" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cell_netherite.png",
+			"type" : "craft"
+		},
 		"redalert:chest_cart" : 
 		{
 			"desc" : "Chest Cart\nRed cart with storage that picks up items beside the track",
@@ -3183,6 +3261,18 @@ WIKI.gen={
 			"texture" : "redalert_grinder_top.png",
 			"type" : "node"
 		},
+		"redalert:harvest_cart" : 
+		{
+			"desc" : "Harvest Cart\nRed cart that harvests and replants crops beside the track, and can till",
+			"groups" : 
+			{
+				"minecart" : 1,
+				"transport" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cart_harvest_item.png",
+			"type" : "craft"
+		},
 		"redalert:junction" : 
 		{
 			"desc" : "Junction\nPower plus signal: takes a signal from redstone wire and gives it to the blocks touching it",
@@ -3236,6 +3326,37 @@ WIKI.gen={
 			},
 			"mod" : "redalert",
 			"texture" : "(redstone_redstone_block.png^[colorizehsl:24:90:22)^redalert_plug.png^redalert_signal_on.png",
+			"type" : "node"
+		},
+		"redalert:miner_cart" : 
+		{
+			"desc" : "Mining Cart\nRed cart that digs a tunnel at the end of its track and lays rails",
+			"groups" : 
+			{
+				"minecart" : 1,
+				"transport" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cart_miner_item.png",
+			"type" : "craft"
+		},
+		"redalert:monitor" : 
+		{
+			"desc" : "Security Monitor\nPower in at the back, cameras on the other sides",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 13,
+				"pickaxey_dig_diamond" : 13,
+				"pickaxey_dig_gold" : 13,
+				"pickaxey_dig_iron" : 13,
+				"pickaxey_dig_stone" : 13,
+				"pickaxey_dig_wood" : 13,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_monitor_edge.png",
 			"type" : "node"
 		},
 		"redalert:power_hopper" : 
@@ -7383,7 +7504,7 @@ WIKI.mod({
 });
 WIKI.mod({
   id: "redalert", name: "Red Alert", group: "World", icon: "R", hue: 12, featured: false,
-  summary: "A power system for redstone: generators, solar panels, batteries, power wire and machines. Redstone signals; power lets things act.",
+  summary: "A power system for redstone: generators, solar panels, batteries, power wire, machines and security cameras. Redstone signals; power lets things act.",
   page: {
     requires: "Mineclonia, uikit (included)",
     install: "Server (works in single player too)",
@@ -7451,11 +7572,26 @@ WIKI.mod({
           "**Forester Cart:** needs an axe. While charged and rolling it stops at a tree directly beside the track (either side) and chops it at a quarter of the speed a player would have with that axe, a log after another from the top; each log costs as many power as the seconds it takes. It stores the logs and what the leaves drop (saplings, sticks, apples), lets vines on the trunk go, replants from its own saplings and drives on. While charged and working it also picks up any item lying within 2 blocks of the track. Only trees with natural leaves are chopped, so wood you built is left alone. It skips a tree it cannot store, or cannot pay for in full and still keep enough charge for the way to a station (1 power per 5 blocks driven since the last Station Rail, plus 1). Hoppers leave it up to 16 saplings; you can load saplings in by hand. Large 2x2 trees will not regrow right beside a rail.",
           "The Forester breaks a tree log by log from the top. A log you take yourself costs it nothing; pushed or punched away, the rest of the tree falls at once, and it remembers its tree through a restart.",
           "**Harvest Cart:** needs a hoe. It stops where there is work in the block directly to the left or right of the track (all carts, ordinary ones too, roll past cactus beside the track; only running head-on into one breaks them) and does it one task at a time. It harvests full-grown wheat, carrots, potatoes and beetroot and replants that spot from its own stock (every crop gives back at least one seed), cuts sugar cane and cactus from the second block up (the bottom block stays and regrows), and breaks melons and pumpkins that grow beside their stem. A tick box in its window turns **Tilling** on: it then makes farmland out of dirt, grass and path, but only where water is close enough to keep it wet, and never plants on land it did not just harvest. After every task it pauses and pays power for the pause: wood hoe 10 s, stone 7, copper 5, iron 4, gold 3, diamond 2, netherite 1.",
-          "**Mining Cart:** needs a pickaxe and a shovel (the pickaxe for stone and ore, the shovel for dirt, sand and gravel) and rails in its three track slots. When it rolls to the end of its track it digs a tunnel 3 wide and 2 high, one block at a time at a quarter of a player's speed, lays a rail and rolls on. Each block costs as many power as the seconds it takes, so obsidian costs far more than dirt. It keeps enough charge to roll back to the Station Rail it came from and turns back when its charge runs low, when a block is too hard for its tools, when there is no floor or liquid ahead, when its storage is full or when it is out of rails. Without rails it does not dig. Ore inside the tunnel is collected as if you had mined it, Fortune and Silk Touch on its pickaxe included. Ores that give experience leave their orbs in the tunnel.",
+          "**Mining Cart:** needs a pickaxe and a shovel (the pickaxe for stone and ore, the shovel for dirt, sand and gravel) and rails in its three track slots. When it rolls to the end of its track it digs a tunnel 3 wide and 2 high, one block at a time at a quarter of a player's speed, lays a rail and rolls on. Each block costs as many power as the seconds it takes, so obsidian costs far more than dirt. It keeps enough charge to roll back to the Station Rail it came from and turns back when its charge runs low, when a block is too hard for its tools, when there is no floor or liquid ahead, when its storage is full or when it is out of rails. Without rails it does not dig. Ore inside the tunnel is collected as if you had mined it, Fortune and Silk Touch on its pickaxe included. Ores that give experience leave their orbs in the tunnel. A tick box in its window, **Pick up track on way back** (off to start with), makes it take up the rails it laid as it rolls home and put them back in its track slots; your own track stays. With it ticked each trip starts from your track again, so the tunnel can get no longer than the rails it carries.",
           "**Chest Cart:** a red cart with 27 slots of storage and a battery slot. Craft a minecart + chest + redstone dust. Charging, hoppers, lights, right-click and sneak-punch work like the other red carts. While charged and rolling it picks up any item lying within 2 blocks of the track; what does not fit stays."
         ] },
         { shots: [ { img: "img/shots/redalert/station.jpg", cap: "A Station Rail with a Power Hopper on top, between normal rails" }, { img: "img/shots/redalert/forester.jpg", cap: "A charged Forester Cart" } ] },
         { note: "Carts do not move by themselves: a player or a golden rail starts them." }
+      ] },
+      { id: "cameras", title: "Security cameras", blocks: [
+        { table: { head: ["Block", "What it does", "Recipe"], rows: [
+          ["Security Monitor", "Shows the live picture of one camera (64 x 64 dots; 3x3 screens 96, 4x4 screens 128). **Power comes in at its back** from your network; power wire on its sides, top or bottom leads to cameras. Right-click: switch the screen on or off and pick a camera", "Iron row on top; glass, redstone lamp, glass in the middle; iron, redstone dust, iron below"],
+          ["Security Camera", "Goes on a floor, wall or ceiling. Right-click it to turn it left or right and tilt it up or down in steps. It is powered by its monitor", "Iron rows on top and bottom; glass, glass or glass pane, redstone dust in the middle"]
+        ] } },
+        { ul: [
+          "A switched-on screen uses **1 power per second, and 1 more while it shows a camera**. Cameras nobody is watching cost nothing, and so does a screen that is off.",
+          "Monitors side by side in a wall, facing the same way, **join into one big screen of 2x2, 3x3 or 4x4**. Each block uses 1 power per second, plus 1 for the camera (5, 10 or 17). Power may come into the back of any block; camera wire into any outer side.",
+          "With only 1 power per second to spare (one Solar Generator) the screen lights up but shows **no signal**. It shows the same when the chosen camera is gone or its wire is cut.",
+          "A camera can be up to **200 blocks** from its monitor. While someone is within 32 blocks of a switched-on screen, the place its camera looks at stays loaded.",
+          "Cameras work only on a monitor's camera wire. A camera wired straight into your power network is not listed.",
+          "Floor wire reaches a camera **one block step up or down**, unless a solid block sits above the lower end. The monitor's power side has a plug, and orange edges on its other faces point to it.",
+          "The picture is simple: one flat colour per block face, taken from the block's texture. When it is dark at the camera it shows a **grey night-vision picture**. It is redrawn up to about 4 times a second while a player is within 32 blocks of the monitor; the camera sees 24 blocks."
+        ] }
       ] },
       { id: "trouble", title: "If something stays off", blocks: [
         { ul: [
@@ -7855,7 +7991,15 @@ WIKI.changes=[
   "2026-12-04: The recipe book shows the Redstone Grinder recipes for the dusts.",
   "2026-12-04: Recipe book: \"Used in\" button and category tabs. Red Alert Mining Cart leaves experience orbs.",
   "2026-12-04: Typed text is visible again in the recipe book search box (and other old-style screens).",
-  "2026-12-04: Red Alert tool carts (Forester, Harvest, Mining) do no work until they have stopped at a powered Station Rail; the Forester keeps enough charge for the way back before it starts a tree."
+  "2026-12-04: Red Alert tool carts (Forester, Harvest, Mining) do no work until they have stopped at a powered Station Rail; the Forester keeps enough charge for the way back before it starts a tree.",
+  "2026-12-04: Red Alert Mining Cart: new switch 'Pick up track on way back' takes up the rails it laid as it rolls home.",
+  "2026-12-04: Luanti (our build): pictures sent to objects as text, such as a live camera feed, no longer pile up in memory.",
+  "2026-12-04: Red Alert security cameras, first version: Security Camera (floor, wall, ceiling; turn and tilt) and Security Monitor with a live picture, power in at the back, cameras on the other sides.",
+  "2026-12-04: Red Alert: floor wire reaches a Security Camera one block step up or down (drawn to it); the Security Monitor's power side has a plug and orange edges.",
+  "2026-12-04: Red Alert: Security Monitors side by side join into 2x2, 3x3 and 4x4 screens with a sharper picture; 1 power per second per block plus 1 for the camera.",
+  "2026-12-04: Red Alert cameras: pictures are drawn in the background, much faster: up to about 4 a second, 64x64 on a single monitor, proper shapes for slabs, stairs, fences, panes and torches.",
+  "2026-12-04: Red Alert cameras: block and mob colours now come from their textures; grey night-vision picture when it is dark at the camera.",
+  "2026-12-04: Red Alert cameras work up to 200 blocks from their monitor; the watched place stays loaded while someone is at the screen."
 ]
 ;
 WIKI.credits="# Credits and licenses\n\n## This project\nUnless a file or folder says otherwise, the code and original assets in this repository are licensed\nunder the GNU General Public License, version 3 or (at your option) any later version. See `LICENSE`.\n\n## Exceptions\n- **Wave Matrix music** (`mods/wavematrix/music/`): all rights reserved. Bundled only for use with this\n  project's Wave Matrix mod. See `mods/wavematrix/music/LICENSE`.\n- **Bee model, textures and sounds** (`mods/bees/models/`, `mods/bees/textures/`, `mods/bees/sounds/`): from the X Farming mod by SaKeL (https://content.luanti.org/packages/SaKeL/x_farming/), CC BY-SA 4.0, renamed only, see `LICENSE.txt` there. `bees_bee_features_angry.png` is our recolour of the eyes (`tools/make_bee_angry_eyes.py`), same license.\n- **Villager skins** (`mods/populations/textures/`): generated from Mineclonia's mcl_skins layers (MrRar; \"Pixel Perfection\" by XSSheep), CC BY-SA 4.0, attribution in `LICENSE.txt` there.\n- **Skindependence player models** (`mods/skindependence/models/skindependence_character*.b3d`): generated by `tools/make_skin_model.py` from Mineclonia's player models (mcl_armor; Mineclonia credits its 3D models to 22i, tobyplowy, epCode and pixelzone), with a 64x64 skin layout and extra outer-layer geometry. They keep the license of the Mineclonia models they come from.\n\n- **Medieval weapon textures** (`mods/medieval_weapons/textures/`): from the Medival Combat mod by jawmer (https://github.com/JustJawmer/Medival-Combat), CC BY 4.0, copied and recoloured (`tools/make_medieval_textures.py`); the weapon types follow that mod's ideas, the code is ours. See `LICENSE.txt` there.\n\n- **Fonts** (`launcher/assets/fonts/`, `wiki/fonts/`): Arimo and Cousine, SIL Open Font License 1.1, the copies that ship with Luanti. License texts beside the files.\n\n## Built on\n- **Luanti** (https://www.luanti.org), LGPL-2.1-or-later.\n- **Mineclonia** (https://codeberg.org/mineclonia/mineclonia), GPL-3.0-or-later. These mods run on top of it\n  and are not part of it.\n- The launcher is an Electron app (MIT) and bundles Electron/Chromium and their dependencies under their own licenses.\n\n## Not affiliated\nThis is a fan project, not made or endorsed by Mojang AB or Microsoft. It contains no Minecraft assets.\n"

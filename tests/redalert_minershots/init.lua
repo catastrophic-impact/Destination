@@ -1,0 +1,16 @@
+local function log(s) core.log("action", "[REDALERT_SHOTS] " .. s) end
+core.register_on_joinplayer(function(player)
+	if player:get_player_name() ~= "tester" then return end
+	core.after(15, function()
+		core.set_player_privs("tester", { interact = true, shout = true, server = true, fly = true })
+		local base = vector.round(player:get_pos())
+		core.set_node(vector.offset(base, 0, 0, 2), { name = "mcl_minecarts:rail" })
+		local obj = core.add_entity(vector.offset(base, 0, 0, 2), "mcl_minecarts:redalert_miner_minecart")
+		core.after(1, function()
+			local e = obj:get_luaentity()
+			redalert.cart_give_battery(e, "iron", 300)
+			e.on_rightclick(e, player)
+			core.after(3, function() log("SHOT_READY redalert_miner_window"); core.after(11, function() log("SHOTS_DONE"); core.request_shutdown("done") end) end)
+		end)
+	end)
+end)

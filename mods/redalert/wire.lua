@@ -59,6 +59,11 @@ local function plugs_in(def)
 	return def._mcl_redstone ~= nil and (def.groups.redstone_wire or 0) == 0
 end
 
+function redalert.is_camera(name) return name == "redalert:camera" end
+function redalert.is_floor_wire(name) return wireflag_tab[name] ~= nil end
+-- may something climb one step from low? Not when a solid block sits right above the lower end.
+function redalert.step_clear(low) return not opaque_tab[core.get_node(vector.offset(low, 0, 1, 0)).name] end
+
 local function update_wire(pos)
 	local node = core.get_node(pos)
 	if not wireflag_tab[node.name] then return end
@@ -72,6 +77,11 @@ local function update_wire(pos)
 	end
 	for _, e in ipairs(fourdir_tab) do
 		if plugs_in(core.registered_nodes[core.get_node(vector.add(pos, e.dir)).name]) then flags = bit.bor(flags, e.mask) end
+	end
+	for _, e in ipairs(fourdir_tab) do -- a camera one step up: the wire climbs to it
+		if redalert.is_camera(core.get_node(vector.offset(vector.add(pos, e.dir), 0, 1, 0)).name) and redalert.step_clear(pos) then
+			flags = bit.bor(flags, e.mask * 0x11)
+		end
 	end
 	-- a wire hanging on the wall right above: draw the riser up that side
 	local above = redalert.wall_wires and redalert.wall_wires[core.get_node(vector.offset(pos, 0, 1, 0)).name]

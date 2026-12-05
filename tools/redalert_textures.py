@@ -230,3 +230,20 @@ rect(i, 3, 0, 12, 8, (50, 70, 110, A)); rect(i, 4, 0, 11, 8, BLACK); pick(i, 4, 
 rect(i, 1, 8, 14, 9, BRIGHT); rect(i, 2, 10, 13, 12, RED); rect(i, 2, 13, 13, 13, DARK); rect(i, 7, 10, 8, 11, (60, 230, 80, A))
 rect(i, 3, 14, 4, 15, BLACK); rect(i, 11, 14, 12, 15, BLACK)
 save('redalert_cart_miner_item', i)
+# security camera: grey head with a lens on the front (+Z), and the item picture
+side = img(METAL); border(side, METAL_D); rect(side, 0, 10, 15, 12, RED); save('redalert_camera_side', side)
+lens = img(METAL_D); border(lens, METAL); rect(lens, 3, 3, 12, 12, BLACK); rect(lens, 5, 5, 10, 10, (40, 60, 110, A)); rect(lens, 6, 6, 7, 7, (180, 210, 255, A)); rect(lens, 12, 1, 14, 3, BRIGHT); save('redalert_camera_front', lens)
+item = img((0, 0, 0, 0)); rect(item, 2, 4, 11, 10, METAL); rect(item, 2, 4, 11, 4, METAL_L); rect(item, 12, 5, 13, 9, BLACK); rect(item, 12, 6, 12, 7, (180, 210, 255, A)); rect(item, 3, 8, 11, 8, RED); rect(item, 5, 11, 6, 13, METAL_D); rect(item, 3, 14, 9, 14, METAL_D); rect(item, 3, 5, 3, 5, BRIGHT); save('redalert_camera_item', item)
+# security monitor: dark screen in a grey frame; the back carries the power socket
+front = img(METAL_D); border(front, METAL); rect(front, 1, 1, 14, 14, (14, 18, 24, A)); save('redalert_monitor_front', front)
+side = img(METAL_D); border(side, BLACK); rect(side, 7, 7, 8, 8, METAL_L); save('redalert_monitor_side', side)
+edge = img(METAL_D); border(edge, BLACK); rect(edge, 7, 7, 8, 8, METAL_L); rect(edge, 1, 1, 14, 2, (232, 121, 31, A)); rect(edge, 7, 3, 8, 4, (232, 121, 31, A)); save('redalert_monitor_edge', edge)
+back = img(METAL_D); border(back, BLACK); rect(back, 4, 4, 11, 11, RED); rect(back, 6, 6, 9, 9, BLACK); rect(back, 7, 7, 8, 8, GLOW); save('redalert_monitor_back', back)
+# "no signal": grey bars with a red stripe across the middle, 32x32 like the camera picture
+nos = [[(0, 0, 0, A)] * 32 for _ in range(32)]
+for y in range(32):
+    for x in range(32):
+        v = 30 + (x // 4) * 14 + ((x * 7 + y * 13) % 5) * 6
+        nos[y][x] = (170, 24, 24, A) if 13 <= y <= 18 else (v, v, v, A)
+for x in range(6, 26): nos[15][x] = (255, 235, 220, A); nos[16][x] = (255, 235, 220, A)
+pnglib.write(os.path.join(OUT, 'redalert_nosignal.png'), 32, 32, nos)

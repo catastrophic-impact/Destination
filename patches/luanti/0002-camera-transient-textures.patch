@@ -1,0 +1,244 @@
+diff -ruN a/builtin/settingtypes.txt b/builtin/settingtypes.txt
+--- a/builtin/settingtypes.txt
++++ b/builtin/settingtypes.txt
+@@ -942,6 +942,10 @@
+ #    Maximum number of recent chat messages to show
+ recent_chat_messages (Recent Chat Messages) int 6 2 20
+ 
++#    Free the textures of inline images ("[png:") on objects when they are replaced,
++#    instead of keeping every one until you leave the world.
++transient_png_textures (Free replaced object images) bool true
++
+ #    Show the recent chat in the bottom left corner instead of across the top of the screen.
+ chat_bottom_left (Recent chat in the bottom left) bool true
+ 
+diff -ruN a/src/client/content_cao.cpp b/src/client/content_cao.cpp
+--- a/src/client/content_cao.cpp
++++ b/src/client/content_cao.cpp
+@@ -150,13 +150,15 @@
+ */
+ 
+ static bool setMaterialTextureAndFilters(video::SMaterial &material,
+-	const std::string &texturestring, ITextureSource *tsrc)
++	const std::string &texturestring, ITextureSource *tsrc,
++	video::ITexture *texture = nullptr)
+ {
+ 	bool use_trilinear_filter = g_settings->getBool("trilinear_filter");
+ 	bool use_bilinear_filter = g_settings->getBool("bilinear_filter");
+ 	bool use_anisotropic_filter = g_settings->getBool("anisotropic_filter");
+ 
+-	video::ITexture *texture = tsrc->getTextureForMesh(texturestring);
++	if (!texture)
++		texture = tsrc->getTextureForMesh(texturestring);
+ 	if (!texture)
+ 		return false;
+ 
+@@ -560,6 +562,10 @@
+ 
+ 	m_meshnode_animation.clear();
+ 
++	// the scene nodes that used them are gone
++	if (!m_transient_textures.empty())
++		freeTransientTextures();
++
+ 	if (m_matrixnode) {
+ 		m_matrixnode->remove();
+ 		m_matrixnode->drop();
+@@ -1314,6 +1320,26 @@
+ 	m_previous_texture_modifier = m_current_texture_modifier;
+ 	m_current_texture_modifier = mod;
+ 
++	// Inline images ("[png:") on visuals whose materials are all set below get
++	// textures owned by this object, so that a stream of them (e.g. a camera
++	// picture) does not pile up in the texture cache. The previous ones are
++	// freed once the materials no longer point at them.
++	std::vector<std::pair<std::string, video::ITexture *>> transient;
++	const bool use_transient = m_prop.visual != OBJECTVISUAL_MESH &&
++			g_settings->getBool("transient_png_textures");
++	auto apply = [&] (video::SMaterial &material, const std::string &name) {
++		video::ITexture *own = nullptr;
++		if (use_transient && str_starts_with(name, "[png:")) {
++			for (const auto &it : transient) {
++				if (it.first == name)
++					own = it.second;
++			}
++			if (!own && (own = tsrc->createTransientTexture(name)))
++				transient.emplace_back(name, own);
++		}
++		setMaterialTextureAndFilters(material, name, tsrc, own);
++	};
++
+ 	if (m_spritenode) {
+ 		if (m_prop.visual == OBJECTVISUAL_SPRITE) {
+ 			std::string texturestring = "no_texture.png";
+@@ -1323,7 +1349,7 @@
+ 
+ 			video::SMaterial &material = m_spritenode->getMaterial(0);
+ 			material.MaterialType = m_material_type;
+-			setMaterialTextureAndFilters(material, texturestring, tsrc);
++			apply(material, texturestring);
+ 		}
+ 	}
+ 
+@@ -1342,7 +1368,7 @@
+ 				video::SMaterial &material = m_animated_meshnode->getMaterial(i);
+ 				material.MaterialType = m_material_type;
+ 				material.BackfaceCulling = m_prop.backface_culling;
+-				setMaterialTextureAndFilters(material, texturestring, tsrc);
++				apply(material, texturestring);
+ 			}
+ 		}
+ 	}
+@@ -1360,7 +1386,7 @@
+ 				// Set material flags and texture
+ 				video::SMaterial &material = m_meshnode->getMaterial(i);
+ 				material.MaterialType = m_material_type;
+-				setMaterialTextureAndFilters(material, texturestring, tsrc);
++				apply(material, texturestring);
+ 			}
+ 		} else if (m_prop.visual == OBJECTVISUAL_UPRIGHT_SPRITE) {
+ 			scene::IMesh *mesh = m_meshnode->getMesh();
+@@ -1371,7 +1397,7 @@
+ 				tname += mod;
+ 
+ 				auto &material = m_meshnode->getMaterial(0);
+-				setMaterialTextureAndFilters(material, tname, tsrc);
++				apply(material, tname);
+ 			}
+ 			{
+ 				std::string tname = "no_texture.png";
+@@ -1382,18 +1408,29 @@
+ 				tname += mod;
+ 
+ 				auto &material = m_meshnode->getMaterial(1);
+-				setMaterialTextureAndFilters(material, tname, tsrc);
++				apply(material, tname);
+ 			}
+ 			// Set mesh color (only if lighting is disabled)
+ 			if (m_prop.glow < 0)
+ 				setMeshColor(mesh, {255, 255, 255, 255});
+ 		}
+ 	}
++	freeTransientTextures();
++	for (const auto &it : transient)
++		m_transient_textures.push_back(it.second);
++
+ 	// Prevent showing the player after changing texture
+ 	if (m_is_local_player)
+ 		updateMeshCulling();
+ }
+ 
++void GenericCAO::freeTransientTextures()
++{
++	for (video::ITexture *texture : m_transient_textures)
++		m_client->tsrc()->removeTransientTexture(texture);
++	m_transient_textures.clear();
++}
++
+ void GenericCAO::updateAnimation(u16 track_nr)
+ {
+ 	if (!m_animated_meshnode)
+diff -ruN a/src/client/content_cao.h b/src/client/content_cao.h
+--- a/src/client/content_cao.h
++++ b/src/client/content_cao.h
+@@ -295,6 +295,10 @@
+ 	// Reason: updateTextures(m_previous_texture_modifier);
+ 	void updateTextures(std::string mod);
+ 
++	// Textures of inline images made for this object (see updateTextures)
++	std::vector<video::ITexture *> m_transient_textures;
++	void freeTransientTextures();
++
+ 	void updateAnimation(u16 track_nr);
+ 	void setLocalPlayerAnimation(LocalPlayerAnimation local_anim, float speed);
+ 
+diff -ruN a/src/client/texturesource.cpp b/src/client/texturesource.cpp
+--- a/src/client/texturesource.cpp
++++ b/src/client/texturesource.cpp
+@@ -90,6 +90,10 @@
+ 
+ 	Palette *getPalette(const std::string &name);
+ 
++	video::ITexture *createTransientTexture(const std::string &image);
++
++	void removeTransientTexture(video::ITexture *texture);
++
+ 	bool isKnownSourceImage(const std::string &name)
+ 	{
+ 		bool is_known = false;
+@@ -177,6 +181,9 @@
+ 
+ 	// Cached from settings for making textures from meshes
+ 	bool mesh_filter_needed;
++
++	// Numbers the names of transient textures
++	u32 m_transient_count = 0;
+ };
+ 
+ IWritableTextureSource *createTextureSource()
+@@ -462,6 +469,33 @@
+ 	return getTexture(actual_id);
+ }
+ 
++video::ITexture *TextureSource::createTransientTexture(const std::string &image)
++{
++	sanity_check(std::this_thread::get_id() == m_main_thread);
++
++	video::IVideoDriver *driver = RenderingEngine::get_video_driver();
++	sanity_check(driver);
++
++	std::set<std::string> unused;
++	video::IImage *img = getOrGenerateImage(
++			needFilterForMesh() ? image + FILTER_FOR_MESH : image, unused);
++	if (!img)
++		return nullptr;
++
++	const std::string name = "transient#" + std::to_string(++m_transient_count);
++	video::ITexture *tex = driver->addTexture(name.c_str(), img);
++	img->drop();
++	return tex;
++}
++
++void TextureSource::removeTransientTexture(video::ITexture *texture)
++{
++	sanity_check(std::this_thread::get_id() == m_main_thread);
++
++	if (texture)
++		RenderingEngine::get_video_driver()->removeTexture(texture);
++}
++
+ Palette* TextureSource::getPalette(const std::string &name)
+ {
+ 	// Only the main thread may load images
+diff -ruN a/src/client/texturesource.h b/src/client/texturesource.h
+--- a/src/client/texturesource.h
++++ b/src/client/texturesource.h
+@@ -80,6 +80,17 @@
+ 		return getTexture(image, id);
+ 	}
+ 
++	/**
++	 * Generates a mesh texture that is NOT kept in the texture cache. The caller
++	 * owns it and must give it back with removeTransientTexture() once no
++	 * material uses it anymore. For short-lived images such as "[png:" frames.
++	 * Must be called from the main thread.
++	 * @return nullptr if it could not be made
++	 */
++	virtual video::ITexture *createTransientTexture(const std::string &image) { return nullptr; }
++
++	virtual void removeTransientTexture(video::ITexture *texture) {}
++
+ 	/// @return true if getTextureForMesh will apply a filter
+ 	virtual bool needFilterForMesh() const = 0;
+ 
+diff -ruN a/src/defaultsettings.cpp b/src/defaultsettings.cpp
+--- a/src/defaultsettings.cpp
++++ b/src/defaultsettings.cpp
+@@ -297,6 +297,7 @@
+ 	settings->setDefault("crosshair_color", "(255,255,255)");
+ 	settings->setDefault("crosshair_alpha", "255");
+ 	settings->setDefault("recent_chat_messages", "6");
++	settings->setDefault("transient_png_textures", "true");
+ 	settings->setDefault("chat_bottom_left", "true");
+ 	settings->setDefault("chat_width_percent", "40");
+ 	settings->setDefault("chat_bottom_margin", "100");

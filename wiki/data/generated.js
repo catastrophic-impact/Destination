@@ -3001,6 +3001,84 @@ WIKI.gen={
 			"texture" : "redalert_battery_top_c.png",
 			"type" : "node"
 		},
+		"redalert:camera" : 
+		{
+			"desc" : "Security Camera\nWire it to a Security Monitor. Right-click to aim.",
+			"groups" : 
+			{
+				"attached_node" : 1,
+				"creative_breakable" : 1,
+				"dig_by_piston" : 1,
+				"handy" : 1,
+				"handy_dig" : 7,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 4,
+				"pickaxey_dig_diamond" : 4,
+				"pickaxey_dig_gold" : 4,
+				"pickaxey_dig_iron" : 4,
+				"pickaxey_dig_stone" : 4,
+				"pickaxey_dig_wood" : 4,
+				"unsticky" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_camera_item.png",
+			"type" : "node"
+		},
+		"redalert:cell_copper" : 
+		{
+			"desc" : "Copper Cart Battery\nGoes into the battery slot of a red cart. Stores 200 power.",
+			"groups" : 
+			{
+				"redalert_cell" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cell_copper.png",
+			"type" : "craft"
+		},
+		"redalert:cell_diamond" : 
+		{
+			"desc" : "Diamond Cart Battery\nGoes into the battery slot of a red cart. Stores 750 power.",
+			"groups" : 
+			{
+				"redalert_cell" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cell_diamond.png",
+			"type" : "craft"
+		},
+		"redalert:cell_gold" : 
+		{
+			"desc" : "Gold Cart Battery\nGoes into the battery slot of a red cart. Stores 500 power.",
+			"groups" : 
+			{
+				"redalert_cell" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cell_gold.png",
+			"type" : "craft"
+		},
+		"redalert:cell_iron" : 
+		{
+			"desc" : "Iron Cart Battery\nGoes into the battery slot of a red cart. Stores 300 power.",
+			"groups" : 
+			{
+				"redalert_cell" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cell_iron.png",
+			"type" : "craft"
+		},
+		"redalert:cell_netherite" : 
+		{
+			"desc" : "Netherite Cart Battery\nGoes into the battery slot of a red cart. Stores 1000 power.",
+			"groups" : 
+			{
+				"redalert_cell" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cell_netherite.png",
+			"type" : "craft"
+		},
 		"redalert:chest_cart" : 
 		{
 			"desc" : "Chest Cart\nRed cart with storage that picks up items beside the track",
@@ -3174,6 +3252,18 @@ WIKI.gen={
 			"texture" : "redalert_grinder_top.png",
 			"type" : "node"
 		},
+		"redalert:harvest_cart" : 
+		{
+			"desc" : "Harvest Cart\nRed cart that harvests and replants crops beside the track, and can till",
+			"groups" : 
+			{
+				"minecart" : 1,
+				"transport" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cart_harvest_item.png",
+			"type" : "craft"
+		},
 		"redalert:junction" : 
 		{
 			"desc" : "Junction\nPower plus signal: takes a signal from redstone wire and gives it to the blocks touching it",
@@ -3227,6 +3317,37 @@ WIKI.gen={
 			},
 			"mod" : "redalert",
 			"texture" : "(redstone_redstone_block.png^[colorizehsl:24:90:22)^redalert_plug.png^redalert_signal_on.png",
+			"type" : "node"
+		},
+		"redalert:miner_cart" : 
+		{
+			"desc" : "Mining Cart\nRed cart that digs a tunnel at the end of its track and lays rails",
+			"groups" : 
+			{
+				"minecart" : 1,
+				"transport" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_cart_miner_item.png",
+			"type" : "craft"
+		},
+		"redalert:monitor" : 
+		{
+			"desc" : "Security Monitor\nPower in at the back, cameras on the other sides",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 13,
+				"pickaxey_dig_diamond" : 13,
+				"pickaxey_dig_gold" : 13,
+				"pickaxey_dig_iron" : 13,
+				"pickaxey_dig_stone" : 13,
+				"pickaxey_dig_wood" : 13,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_monitor_edge.png",
 			"type" : "node"
 		},
 		"redalert:power_hopper" : 

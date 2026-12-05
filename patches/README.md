@@ -30,6 +30,7 @@ The complete list of everything our mods wrap, override or depend on in Mineclon
 
 ## Patch list (why each exists)
 - luanti/0001-chat-bottom-left: the recent chat is drawn in the bottom left corner (like Minecraft) at a fraction of the window width instead of across the top. Settings chat_bottom_left (default true in our build), chat_width_percent (40), chat_bottom_margin (100 px). Touches client/gameui.cpp/.h, defaultsettings.cpp, builtin/settingtypes.txt.
+- luanti/0002-camera-transient-textures: images given to objects as text ("[png:", e.g. a live camera picture) get textures owned by the object and freed when replaced; stock Luanti keeps every one until the player leaves the world. Setting transient_png_textures (default true in our build). Not used for mesh visuals. Touches client/content_cao.cpp/.h, client/texturesource.cpp/.h, defaultsettings.cpp, builtin/settingtypes.txt.
 
 ## Fixes that are NOT patches (live in our own mods, so a Mineclonia update does not undo them)
 - `mods/luanti_fixes/textures/mcl_poplar_poplar_shelf.png`: upstream (checked at BASE 238f5bc) references this texture but does not ship it, which prints a red
