@@ -1,7 +1,7 @@
 # Patches (Mineclonia and Luanti)
 
 Two patch sets use the same workflow: `patches/mineclonia/` and `patches/luanti/`, each against its pristine clone in `reference/<project>` (a local, git-ignored dev clone).
-**vendor/mineclonia and vendor/luanti are committed snapshots of the pinned commits** (git archive, without upstream's dev files). `tools/build_game.sh` and `tools/build_luanti.sh` build from vendor/ only (no network except LuaJIT). After moving a BASE: refresh the vendor folder with `git -C reference/<project> archive <commit> | tar -x -C vendor/<project>` (delete the old folder first) in the same commit.
+**vendor/mineclonia and vendor/luanti are committed snapshots of the pinned commits** (git archive, without upstream's dev files). `tools/build_game.sh` and `tools/build_luanti.sh` build from vendor/ only (no network except LuaJIT). After moving a BASE: refresh the vendor folder with `git -C reference/<project> archive <commit> | tar -x -C vendor/<project>` (delete the old folder first) in the same commit. Then delete `vendor/luanti/.github/` (upstream CI workflows and templates: this project uses no workflows).
 Add the project name to the commands below (default mineclonia): `lt patchwork luanti`, `lt mkpatch <name> luanti`, `lt upstream luanti`.
 BASE: `patches/BASE.txt` (mineclonia), `patches/luanti/BASE.txt` (luanti). After pulling upstream run `lt upstream <project>`: it lists changed upstream files and the ones our patches touch (conflict candidates).
 Luanti rules: new code in NEW files, hooks in existing files stay tiny, every feature behind a setting that defaults to off. Reference clone: Luanti 5.18.1 (d4692a5, pin in patches/luanti/BASE.txt).
