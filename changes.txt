@@ -114,3 +114,5 @@ CHANGES
 - 2026-12-06: Dungeoneer: monsters are no longer placed inside walls or props, the Reset window only warns about items when a chest really holds some, the dungeon list is kept in memory, command and chest code tidied, tests brought up to date.
 - 2026-12-06: Red Alert: core code split into network, supply, gate and step files; tests brought up to date; wiki gets pictures of the Power Station, power bow bolts, Sentry Bot and Bot Station.
 - 2026-12-06: Removed upstream CI workflow files and templates from vendor/luanti (this project uses no workflows).
+- 2026-12-06: Red Alert: the generator no longer converts the old burn_left fuel format; upstream GitLab CI file removed from vendor/luanti.
+- 2026-12-06: Everything that is not uploaded (notes, scratch, reference clones, release build, dist) now lives in the git-ignored local/ folder; scripts and READMEs use the new paths. Showcase world builder gets a /bots corner.

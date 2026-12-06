@@ -9,7 +9,7 @@
     "start": "electron . --no-sandbox",
     "test": "node --test test/",
     "icon": "node tools/make-icon.js",
-    "dist": "electron-builder --linux AppImage && rm -rf ../release/linux-unpacked ../release/builder-debug.yml ../release/builder-effective-config.yaml"
+    "dist": "electron-builder --linux AppImage && rm -rf ../local/release/linux-unpacked ../local/release/builder-debug.yml ../local/release/builder-effective-config.yaml"
   },
   "devDependencies": {
     "electron": "33.2.1",
@@ -18,7 +18,7 @@
   "build": {
     "appId": "org.luanti.mods.launcher",
     "productName": "Luanti Launcher",
-    "directories": { "output": "../release" },
+    "directories": { "output": "../local/release" },
     "files": ["src/**", "ui/**", "assets/**", "package.json"],
     "linux": { "target": ["AppImage"], "category": "Game", "icon": "assets/icon.png", "artifactName": "LuantiLauncher-${version}-${arch}.${ext}" },
     "asar": true

@@ -1,16 +1,16 @@
 #!/bin/sh
 # build_luanti.sh <dest> : builds Luanti (the commit in patches/luanti/BASE.txt) + patches/luanti/*.patch as a portable, run-in-place
-#   Linux build into <dest> (usually release/luanti): bin/luanti, its data folders and the libraries it needs in lib/ (rpath $ORIGIN/../lib).
-# Run it INSIDE the build box (Ubuntu 22.04 with the build dependencies, see DEVNOTES_ENGINE.md / install.sh), or let install.sh do it.
+#   Linux build into <dest> (usually local/release/luanti): bin/luanti, its data folders and the libraries it needs in lib/ (rpath $ORIGIN/../lib).
+# Run it INSIDE the build box (Ubuntu 22.04 with the build dependencies, see local/DEVNOTES_ENGINE.md / install.sh), or let install.sh do it.
 # Needs: sh, git, tar, cmake, g++, make, patchelf and the Luanti build libraries. Builds LuaJIT itself when $LUAJIT_PREFIX has none
-# (Ubuntu 22.04's LuaJIT is too old for Luanti 5.18). The build tree lives in tmp/luanti_build (incremental; safe to delete).
+# (Ubuntu 22.04's LuaJIT is too old for Luanti 5.18). The build tree lives in local/tmp/luanti_build (incremental; safe to delete).
 set -e
 ROOT=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 DEST="${1:?usage: build_luanti.sh <dest>}"
 case "$DEST" in /*) ;; *) DEST="$PWD/$DEST" ;; esac
 BASE=$(awk '{print $1; exit}' "$ROOT/patches/luanti/BASE.txt")
 REF="$ROOT/vendor/luanti"
-WORK="$ROOT/tmp/luanti_build"
+WORK="$ROOT/local/tmp/luanti_build"
 SRC="$WORK/src"; BUILD="$WORK/build"
 JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
 LUAJIT_COMMIT=96f7b297326e9fd454b7186c6858b2773f94a0dc   # LuaJIT v2.1 branch, the one Luanti 5.18 was tested with here

@@ -8,8 +8,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pnglib as P
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKINS = os.path.join(ROOT, 'reference/mineclonia/mods/PLAYER/mcl_skins/textures')
-DYES_LUA = os.path.join(ROOT, 'reference/mineclonia/mods/ITEMS/mcl_dyes/init.lua')
+SKINS = os.path.join(ROOT, 'local/reference/mineclonia/mods/PLAYER/mcl_skins/textures')
+DYES_LUA = os.path.join(ROOT, 'local/reference/mineclonia/mods/ITEMS/mcl_dyes/init.lua')
 OUT = os.path.join(ROOT, 'mods/populations/textures')
 
 # ---- the choice (edit here) ------------------------------------------------------------------------------------------

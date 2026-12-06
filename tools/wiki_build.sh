@@ -1,15 +1,15 @@
 #!/bin/sh
 # wiki_build.sh: bundle wiki/data (site.js + mods/*.js) into wiki/data/bundle.js (browsers cannot fetch JSON from file://) and check the data.
-# Then copy wiki/ to release/wiki (what the launcher's Wiki tab shows). Run from anywhere; plain sh, no extra runtimes.
+# Then copy wiki/ to local/release/wiki (what the launcher's Wiki tab shows). Run from anywhere; plain sh, no extra runtimes.
 ROOT=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 W=$ROOT/wiki
 if [ "$1" = "--checked" ]; then touch "$W/img/shots/$2/.checked" && echo "marked $2 as checked"; exit 0; fi
 # --dump: first run the game dump (tests/wiki_dump: commands and items of our mods) and store it as wiki/data/generated.js
 if [ "$1" = "--dump" ]; then
   sh "$ROOT/tools/lt" test wiki_dump --no-client --no-restart >/dev/null 2>&1
-  flatpak-spawn --host sh -c 'cat $HOME/.var/app/org.luanti.luanti/.minetest/worlds/claude_dev/wiki_gen.json' > "$ROOT/tmp/wiki_gen.json" 2>/dev/null || cat "$HOME/.var/app/org.luanti.luanti/.minetest/worlds/claude_dev/wiki_gen.json" > "$ROOT/tmp/wiki_gen.json"
-  { echo -n "WIKI.gen="; cat "$ROOT/tmp/wiki_gen.json"; echo ";"; } > "$W/data/generated.js"
-  echo "dump: $(grep -c '"desc"' "$ROOT/tmp/wiki_gen.json") entries"
+  flatpak-spawn --host sh -c 'cat $HOME/.var/app/org.luanti.luanti/.minetest/worlds/claude_dev/wiki_gen.json' > "$ROOT/local/tmp/wiki_gen.json" 2>/dev/null || cat "$HOME/.var/app/org.luanti.luanti/.minetest/worlds/claude_dev/wiki_gen.json" > "$ROOT/local/tmp/wiki_gen.json"
+  { echo -n "WIKI.gen="; cat "$ROOT/local/tmp/wiki_gen.json"; echo ";"; } > "$W/data/generated.js"
+  echo "dump: $(grep -c '"desc"' "$ROOT/local/tmp/wiki_gen.json") entries"
 fi
 { echo "window.WIKI={mods:[],pages:[],mod:function(m){this.mods.push(m)},page:function(p){this.pages.push(p)}};"; cat "$W/data/site.js"; [ -f "$W/data/generated.js" ] && cat "$W/data/generated.js"; cat "$W/data/mods"/*.js; echo -n "WIKI.features="; cat "$ROOT/mods/luanti_fixes/features.json"; echo ";"
   # what's new (changes.txt, one "- date: text" line each) and the credits page (CREDITS.md) come from the project files
@@ -34,16 +34,16 @@ for f in "$W"/data/mods/*.js; do
 done
 # every command of a mod must be shown on its page ({gencmd: "name"}); every item id on a page must exist in the dump
 if [ -f "$W/data/generated.js" ]; then
-  jq -r '.commands|to_entries[]|"\(.value.mod) \(.key)"' "$ROOT/tmp/wiki_gen.json" 2>/dev/null | while read -r m c; do
+  jq -r '.commands|to_entries[]|"\(.value.mod) \(.key)"' "$ROOT/local/tmp/wiki_gen.json" 2>/dev/null | while read -r m c; do
     grep -q "gencmd: *\"$c\"" "$W/data/mods/$m.js" 2>/dev/null || echo "UNDOCUMENTED COMMAND /$c (mod $m)"
   done
   # every generated setting of a mod must be described on its page (gensettings block with desc)
-  jq -r 'to_entries[]|select(.value|type=="object" and has("settings"))|.key as $m|.value.settings|to_entries[]|select(.value|type=="string" or type=="number" or type=="boolean")|"\($m) \(.key)"' "$ROOT/tmp/wiki_gen.json" 2>/dev/null | while read -r m k; do
+  jq -r 'to_entries[]|select(.value|type=="object" and has("settings"))|.key as $m|.value.settings|to_entries[]|select(.value|type=="string" or type=="number" or type=="boolean")|"\($m) \(.key)"' "$ROOT/local/tmp/wiki_gen.json" 2>/dev/null | while read -r m k; do
     grep -q "$k:" "$W/data/mods/$m.js" 2>/dev/null || echo "UNDOCUMENTED SETTING $k (mod $m)"
   done
   for f in "$W"/data/mods/*.js; do
     grep -o '"[a-z_0-9]*:[a-z_0-9]*"' "$f" | tr -d '"' | sort -u | while read -r id; do
-      jq -e --arg id "$id" '.items[$id]' "$ROOT/tmp/wiki_gen.json" >/dev/null 2>&1 || echo "UNKNOWN ITEM $id in $(basename "$f")"
+      jq -e --arg id "$id" '.items[$id]' "$ROOT/local/tmp/wiki_gen.json" >/dev/null 2>&1 || echo "UNKNOWN ITEM $id in $(basename "$f")"
     done
   done
 fi
@@ -56,4 +56,4 @@ for d in "$W"/img/shots/*/; do
 done
 # the project name must only come from site.js (pages too)
 grep -rn "Destination" "$W/data/mods" "$W/data/pages" 2>/dev/null | sed 's/^/HARDCODED NAME: /'
-mkdir -p "$ROOT/release" && rm -rf "$ROOT/release/wiki" && cp -r "$W" "$ROOT/release/wiki" && echo "copied to release/wiki"
+mkdir -p "$ROOT/local/release" && rm -rf "$ROOT/local/release/wiki" && cp -r "$W" "$ROOT/local/release/wiki" && echo "copied to local/release/wiki"

@@ -1,6 +1,6 @@
 """Builds preview-only meshes for Tameful's pet window (dev-time; results committed in mods/tameful/models).
 
-  make_preview_models.py <reference/mineclonia/mods/ENTITIES/mobs_mc/models> <mods/tameful/models>
+  make_preview_models.py <local/reference/mineclonia/mods/ENTITIES/mobs_mc/models> <mods/tameful/models>
 
 Why: in the world Mineclonia sets the chicken's head bone every step with set_bone_override (mcl_mobs/effects.lua check_head_swivel):
 absolute position (0, bone_eye_height, horizontal_head_height) = (0, 4, -0.3) and absolute rotation 0 (nobody to look at). The engine applies an

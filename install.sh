@@ -1,18 +1,18 @@
 #!/bin/sh
 # install.sh - set up the build environment and build the Luanti Launcher + a portable release folder.
 #
-#   ./install.sh               everything: box, tools, npm install, tests, AppImage, Luanti engine, release/ folder
+#   ./install.sh               everything: box, tools, npm install, tests, AppImage, Luanti engine, local/release/ folder
 #   ./install.sh setup         only the distrobox + Node + npm install
 #   ./install.sh build         only tests + AppImage (box must exist)
-#   ./install.sh engine        only our Luanti engine -> release/luanti (box must exist; first build takes a while)
-#   ./install.sh release       only assemble release/ from the last build
+#   ./install.sh engine        only our Luanti engine -> local/release/luanti (box must exist; first build takes a while)
+#   ./install.sh release       only assemble local/release/ from the last build
 #
 # What it does:
 #   1. creates the distrobox "luanti-box" (Ubuntu 22.04) with its OWN home folder ~/boxes/luanti-box (nothing is written to your real home)
 #   2. installs the build tools in the box (apt packages, Node 20.18.1 into the box home) and runs `npm install` in launcher/
-#   3. runs the launcher tests and `npm run dist` (-> release/LuantiLauncher-<version>-x86_64.AppImage)
-#   4. builds OUR Luanti (tools/build_luanti.sh: pinned upstream + patches/luanti, run-in-place, libraries bundled) -> release/luanti
-#   5. collects release/: the AppImage, luanti/ (the engine), games/destination (the built game), LICENSE, CREDITS.md, README.txt
+#   3. runs the launcher tests and `npm run dist` (-> local/release/LuantiLauncher-<version>-x86_64.AppImage)
+#   4. builds OUR Luanti (tools/build_luanti.sh: pinned upstream + patches/luanti, run-in-place, libraries bundled) -> local/release/luanti
+#   5. collects local/release/: the AppImage, luanti/ (the engine), games/destination (the built game), LICENSE, CREDITS.md, README.txt
 # Safe to run again: an existing box is reused, finished steps are skipped or repeated harmlessly.
 # Needs on the host: distrobox + podman (or docker). Override with LUANTI_BOX=<name> and LUANTI_BOX_HOME=<dir>.
 set -eu
@@ -74,19 +74,19 @@ build() {
 }
 
 engine() {
-  say "Luanti engine (tools/build_luanti.sh -> release/luanti)"
-  inbox "cd '$ROOT' && sh tools/build_luanti.sh release/luanti"
+  say "Luanti engine (tools/build_luanti.sh -> local/release/luanti)"
+  inbox "cd '$ROOT' && sh tools/build_luanti.sh local/release/luanti"
 }
 
 release() {
-  say "release/ folder (the AppImage is built straight into it; launcher-data/ there is kept)"
+  say "local/release/ folder (the AppImage is built straight into it; launcher-data/ there is kept)"
   APP=$(ls "$ROOT"/release/LuantiLauncher-*-x86_64.AppImage 2>/dev/null | sort | tail -n 1 || true)
-  [ -n "$APP" ] || die "no AppImage in release/ - run ./install.sh build first."
-  mkdir -p "$ROOT/release/games"
-  sh "$ROOT/tools/build_game.sh" "$ROOT/release/games/destination"
-  cp "$ROOT/LICENSE" "$ROOT/CREDITS.md" "$ROOT/release/"
-  sh "$ROOT/tools/wiki_build.sh" >/dev/null || die "wiki build failed (tools/wiki_build.sh)" # bundles wiki/ and copies it to release/wiki (the launcher's Wiki tab)
-  cat > "$ROOT/release/README.txt" <<'TXT'
+  [ -n "$APP" ] || die "no AppImage in local/release/ - run ./install.sh build first."
+  mkdir -p "$ROOT/local/release/games"
+  sh "$ROOT/tools/build_game.sh" "$ROOT/local/release/games/destination"
+  cp "$ROOT/LICENSE" "$ROOT/CREDITS.md" "$ROOT/local/release/"
+  sh "$ROOT/tools/wiki_build.sh" >/dev/null || die "wiki build failed (tools/wiki_build.sh)" # bundles wiki/ and copies it to local/release/wiki (the launcher's Wiki tab)
+  cat > "$ROOT/local/release/README.txt" <<'TXT'
 Luanti Launcher (portable)
 
 1. Start the AppImage (it may need to be made executable: chmod +x LuantiLauncher-*.AppImage).
@@ -98,8 +98,8 @@ Luanti Launcher (portable)
 4. wiki/ is the wiki (the launcher's Wiki tab opens it; you can also open wiki/index.html in a browser).
 Licenses: LICENSE and CREDITS.md.
 TXT
-  chmod +x "$ROOT/release/$(basename "$APP")"
-  echo "release/:"; ls -1 "$ROOT/release" | sed 's/^/  /'; echo "  games/destination: $(ls -1 "$ROOT/release/games/destination/mods/DESTINATION" | wc -l) of our mods"
+  chmod +x "$ROOT/local/release/$(basename "$APP")"
+  echo "local/release/:"; ls -1 "$ROOT/local/release" | sed 's/^/  /'; echo "  games/destination: $(ls -1 "$ROOT/local/release/games/destination/mods/DESTINATION" | wc -l) of our mods"
 }
 
 case "$STEP" in

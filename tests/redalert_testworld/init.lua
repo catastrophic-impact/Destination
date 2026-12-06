@@ -6,8 +6,8 @@ local CART = "mcl_minecarts:redalert_forester_minecart"
 local function P(x, y, z) return vector.new(x, G + y, z) end
 local function N(p, name, p2) core.set_node(p, { name = name, param2 = p2 or 0 }) end
 local guide = {
-	"SHOWCASE: a Survival world, always daytime. /guide = this text, /tests = what to test, /hub = start. HQ > Game mode gives Creative (flying); gear only drains in Survival.",
-	"TEST YARD (west): /gear /grind /sort /farm /mine /wires, plus /cameras and /show.",
+	"SHOWCASE: a Creative world (you can fly), always daytime. /guide = this text, /tests = what to test, /hub = start. Gear and bots only use power for real in Survival (HQ > Game mode).",
+	"TEST YARD (west): /gear /grind /sort /farm /bots /mine /wires, plus /cameras and /show.",
 	"Supply chest: right here, next to where you start.",
 	"NORTH: the forest loop. A Forester Cart charges on the Station Rail, then runs the loop, chops and replants. Its barrel is the open one in the ground just south of the station.",
 	"NORTH-WEST of the loop: a log wall with no leaves. The cart must leave it alone.",
@@ -242,6 +242,18 @@ local function farm_station()
 	carts.farm = yard_cart("harvest", P(-44, 1, z), vector.new(-1, 0, 0), { hoe = "mcl_farming:hoe_iron" })
 end
 
+local function bots_station()
+	local x, z = -30, 26
+	sign(x, 4, z, "SENTRY BOTS: Bot Station, Charging Pad, supply chest; /husk gives a target")
+	for dx = -4, 4 do for dz = -2, 3 do N(P(x + dx, 0, z + dz), "mcl_core:stonebrick") end end
+	N(P(x, 1, z), "redalert:bot_station", 0); battery(P(x, 1, z + 1)); generator(P(x + 1, 1, z + 1))
+	for dx = -3, -1 do N(P(x + dx, 1, z + 1), WIRE) end
+	N(P(x - 3, 1, z), redalert.bots.PAD)
+	chest(x + 3, 1, z, { "redalert:sentry_bot 2", "redalert:sentry_bot_broken", "redalert:cell_iron 2", "redalert:cell_diamond", "mcl_core:snowblock 8", "mcl_farming:pumpkin_face 4",
+		"mcl_core:iron_ingot 32", "mcl_redstone:redstone 32", "mcl_core:cobble 32", "redalert:charge_pad 2", "redalert:bot_station" })
+	sign(x + 3, 2.2, z, "bots, parts, spare pad")
+end
+
 local function mine_station()
 	local z = 28
 	sign(-60, 4, z, "MINING CART: waits for your punch (west)")
@@ -275,7 +287,7 @@ end
 
 local function yard()
 	for x = -74, -36 do N(P(x, 0, -4), "mcl_core:stonebrick") end
-	gear_station(); grind_station(); sort_station(); farm_station(); mine_station(); wire_station(); camera_lamps()
+	gear_station(); grind_station(); sort_station(); farm_station(); bots_station(); mine_station(); wire_station(); camera_lamps()
 end
 
 local function build()
@@ -346,6 +358,11 @@ if storage:get_int("built") == 0 then
 						end)
 						return
 					end
+					core.after(8, function() -- the bots corner: station and pad on one powered network
+						local bs, pad = P(-30, 1, 26), P(-33, 1, 26)
+						local charge, alive = redalert.charge_at(bs)
+						log("bots: station " .. core.get_node(bs).name .. " in network " .. tostring(redalert.in_network(bs)) .. ", pad " .. core.get_node(pad).name .. " in network " .. tostring(redalert.in_network(pad)) .. ", charge " .. tostring(charge) .. " alive " .. tostring(alive))
+					end)
 					-- trial run: a second cart on the back-and-forth line, then watch
 					local o2, e2
 					core.after(1, function() o2, e2 = cart(P(-14, 1, -10), vector.new(1, 0, 0)) end)
@@ -395,9 +412,10 @@ local TESTS = {
 	"8. /wires: does the wire look joined at floor-wall and wall-ceiling corners, and is the lamp lit? Check the wire's inventory icon colour.",
 	"9. North of start: the Forester loop (chopping sound and particles). Swap in the 30-power Iron Cart Battery (/gear, nearly empty chest): it should still get home.",
 	"10. West of start: place a new Forester on the line; give it a cart battery; it should only work after a Station Rail stop and your punch.",
+	"11. /bots: put a Sentry Bot from the chest down, give it an Iron Cell, type /husk: it should throw rocks. When its cell runs low it walks to the Charging Pad. Break one (or take the broken one) and repair it in the Bot Station with 2 iron ingots; build a new one from the listed parts.",
 }
 core.register_chatcommand("tests", { description = "Showcase: what to test", func = function(name) for _, l in ipairs(TESTS) do core.chat_send_player(name, l) end return true end })
-for cmd, t in pairs({ gear = { -42, -14 }, grind = { -45, 0 }, sort = { -57, 0 }, farm = { -43, 15 }, mine = { -62, 24 }, wires = { -73, -17, 45 } }) do
+for cmd, t in pairs({ gear = { -42, -14 }, grind = { -45, 0 }, sort = { -57, 0 }, farm = { -43, 15 }, bots = { -30, 22, 0 }, mine = { -62, 24 }, wires = { -73, -17, 45 } }) do
 	core.register_chatcommand(cmd, { description = "Showcase: go to the " .. cmd .. " test", func = function(name) return go(name, P(t[1], 1.5, t[2]), t[3] or 0) end })
 end
 core.register_chatcommand("husk", { description = "Showcase: a husk in front of you (it attacks in Survival)", func = function(name)

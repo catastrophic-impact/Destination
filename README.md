@@ -60,7 +60,7 @@ The Luanti Launcher (Electron), portable: settings live in a `launcher-data` fol
 The launcher only goes online when you press a button (Check for updates, Search, Install), plus the one start-up check that decides whether the ContentDB tab is shown. Updating Destination itself means putting a newer release folder beside the launcher.
 
 ### Developer tooling
-- `tools/build_game.sh <dest>`: builds the game (needs only `sh`, `git` and `tar`; fetches Mineclonia when `reference/mineclonia` is missing).
+- `tools/build_game.sh <dest>`: builds the game (needs only `sh`, `git` and `tar`; fetches Mineclonia when `local/reference/mineclonia` is missing).
 - `tools/lt`: the dev tool: `lt buildgame`, `lt sync`, `lt test <mod>` (real server and client), `lt single <mod>` (starts like the launcher does), `lt shots` (screenshots). Set `LT_GAME=destination` to run against the built game.
 - `tools/make_villager_skins.py`: generates the villager skins (`generate`, or `preview OUT.png [boy|girl]`).
 - `tests/`: test and probe mods.
@@ -82,18 +82,18 @@ Luanti is included. Everything, including worlds and settings, stays inside the 
 ./install.sh            # everything below
 ./install.sh setup      # only the box, tools and npm install
 ./install.sh build      # only tests + AppImage
-./install.sh engine     # only our Luanti engine -> release/luanti (first build takes a while)
-./install.sh release    # only collect release/ from the last build
+./install.sh engine     # only our Luanti engine -> local/release/luanti (first build takes a while)
+./install.sh release    # only collect local/release/ from the last build
 ```
 
 What it does:
 1. **Box**: creates a distrobox called `luanti-box` (Ubuntu 22.04) with its **own home folder** `~/boxes/luanti-box`, so nothing is written to your real home. An existing box is reused. Override with `LUANTI_BOX=<name>` and `LUANTI_BOX_HOME=<dir>`.
 2. **Tools**: installs the build libraries with apt inside the box and Node 20.18.1 into the box home (checked against the published sha256), then runs `npm install` in `launcher/`.
-3. **Build**: runs the launcher tests and `npm run dist`, producing `release/LuantiLauncher-<version>-x86_64.AppImage`.
-4. **Engine**: `tools/build_luanti.sh` builds our own Luanti (the pinned upstream version plus `patches/luanti/`) as a portable, run-in-place Linux build into `release/luanti`. The launcher runs only this engine.
-5. **Release**: builds the game and collects a portable `release/` folder with the AppImage, `luanti/`, `games/destination`, `LICENSE`, `CREDITS.md` and a short `README.txt`. `release/` is not committed.
+3. **Build**: runs the launcher tests and `npm run dist`, producing `local/release/LuantiLauncher-<version>-x86_64.AppImage`.
+4. **Engine**: `tools/build_luanti.sh` builds our own Luanti (the pinned upstream version plus `patches/luanti/`) as a portable, run-in-place Linux build into `local/release/luanti`. The launcher runs only this engine.
+5. **Release**: builds the game and collects a portable `local/release/` folder with the AppImage, `luanti/`, `games/destination`, `LICENSE`, `CREDITS.md` and a short `README.txt`. `local/release/` is not committed.
 
-Then `sh tools/make_dist.sh` collects the publishable folder `dist/Destination/` from `release/`, leaving out worlds, settings and other personal files.
+Then `sh tools/make_dist.sh` collects the publishable folder `local/dist/Destination/` from `local/release/`, leaving out worlds, settings and other personal files.
 
 It is safe to run again. The AppImage is x86_64 Linux and needs libfuse2 on systems other than SteamOS.
 

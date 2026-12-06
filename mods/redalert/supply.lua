@@ -89,14 +89,8 @@ local function fuel_time(stack)
 	local res = core.get_craft_result({ method = "fuel", width = 1, items = { stack } })
 	return res.time
 end
--- power left in the fire (older worlds stored seconds of burning)
-local function fire_power(meta)
-	local old = meta:get_int("burn_left")
-	if old > 0 then
-		meta:set_int("fuel_power", meta:get_int("fuel_power") + old * GEN_RATE); meta:set_int("fuel_total", old * GEN_RATE); meta:set_int("burn_left", 0)
-	end
-	return meta:get_int("fuel_power")
-end
+-- power left in the fire
+local function fire_power(meta) return meta:get_int("fuel_power") end
 local function gen_available(pos)
 	local meta = core.get_meta(pos)
 	local have = fire_power(meta)

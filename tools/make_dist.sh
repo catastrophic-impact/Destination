@@ -1,23 +1,23 @@
 #!/bin/sh
-# make_dist.sh : builds the folder you can zip and publish: dist/Destination/ (+ dist/Destination-linux-x86_64.zip when `zip` exists).
-# It copies from release/ (built by ./install.sh) ONLY what a new player needs, and leaves out everything that belongs to one person's setup:
+# make_dist.sh : builds the folder you can zip and publish: local/dist/Destination/ (+ local/dist/Destination-linux-x86_64.zip when `zip` exists).
+# It copies from local/release/ (built by ./install.sh) ONLY what a new player needs, and leaves out everything that belongs to one person's setup:
 #   worlds, installed games/mods (wm_music), skins and capes, the skin data file the launcher writes from them, the cache, debug logs,
 #   the launcher's own settings (launcher-data/) and personal engine settings (window size, creative flag).
 # Run on the host (needs sh, cp, find; zip is optional):  sh tools/make_dist.sh
 set -e
 ROOT=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
-REL="$ROOT/release"
-OUT="$ROOT/dist/Destination"
+REL="$ROOT/local/release"
+OUT="$ROOT/local/dist/Destination"
 APP=$(ls "$REL"/LuantiLauncher-*-x86_64.AppImage 2>/dev/null | sort | tail -n 1)
-[ -n "$APP" ] || { echo "no AppImage in release/ - run ./install.sh first" >&2; exit 1; }
-[ -x "$REL/luanti/bin/luanti" ] || { echo "no engine in release/luanti - run ./install.sh engine" >&2; exit 1; }
-[ -d "$REL/games/destination" ] || { echo "no game in release/games/destination - run ./install.sh release" >&2; exit 1; }
+[ -n "$APP" ] || { echo "no AppImage in local/release/ - run ./install.sh first" >&2; exit 1; }
+[ -x "$REL/luanti/bin/luanti" ] || { echo "no engine in local/release/luanti - run ./install.sh engine" >&2; exit 1; }
+[ -d "$REL/games/destination" ] || { echo "no game in local/release/games/destination - run ./install.sh release" >&2; exit 1; }
 
-rm -rf "$ROOT/dist"; mkdir -p "$OUT/luanti" "$OUT/games"
+rm -rf "$ROOT/local/dist"; mkdir -p "$OUT/luanti" "$OUT/games"
 cp -p "$APP" "$OUT/"
 cp "$REL/LICENSE" "$REL/CREDITS.md" "$REL/README.txt" "$OUT/"
 cp -r "$REL/games/destination" "$OUT/games/"
-[ -f "$REL/wiki/index.html" ] && cp -r "$REL/wiki" "$OUT/wiki" || echo "note: no release/wiki (run tools/wiki_build.sh); the Wiki tab will be empty" >&2
+[ -f "$REL/wiki/index.html" ] && cp -r "$REL/wiki" "$OUT/wiki" || echo "note: no local/release/wiki (run tools/wiki_build.sh); the Wiki tab will be empty" >&2
 
 # the engine: program, libraries and its own data folders; empty places for worlds, games and mods
 E="$OUT/luanti"
@@ -33,8 +33,8 @@ printf 'enable_client_modding = true\nenable_mod_channels = true\n' > "$E/minete
 for bad in worlds/* games/* mods/* cache mod_data skindependence debug.txt clientmods/skindependence/skin_data.lua; do
   [ -e "$E/$bad" ] && { echo "refusing: $E/$bad is personal data" >&2; exit 1; }
 done
-echo "dist/Destination: $(du -sh "$OUT" | cut -f1), $(find "$OUT" -type f | wc -l) files"
+echo "local/dist/Destination: $(du -sh "$OUT" | cut -f1), $(find "$OUT" -type f | wc -l) files"
 if command -v zip >/dev/null 2>&1; then
-  (cd "$ROOT/dist" && zip -qr -y Destination-linux-x86_64.zip Destination)
-  echo "dist/Destination-linux-x86_64.zip: $(du -sh "$ROOT/dist/Destination-linux-x86_64.zip" | cut -f1)"
+  (cd "$ROOT/local/dist" && zip -qr -y Destination-linux-x86_64.zip Destination)
+  echo "local/dist/Destination-linux-x86_64.zip: $(du -sh "$ROOT/local/dist/Destination-linux-x86_64.zip" | cut -f1)"
 fi
