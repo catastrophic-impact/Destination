@@ -35,6 +35,7 @@ local function scan_dir(list, base, rel, rootgroup)
 end
 
 function wavematrix.scan()
+	lengths = {} -- a replaced file may have a new length
 	local list = {}
 	local files = core.get_dir_list(modpath .. "/music", false)
 	table.sort(files, natural_less)

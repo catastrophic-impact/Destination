@@ -102,6 +102,14 @@ core.register_on_joinplayer(function(player)
 				hdef.on_rightclick(h5, core.get_node(h5), player, player:get_wielded_item(), {})
 				check("7: harvest: 3 bees out angry, hive empty", angry_count(me) == 3 and bees.hive_count(h5) == 0, angry_count(me) .. "/" .. tostring(bees.hive_count(h5)))
 				check("7: got honey, no flat 10 damage", player:get_inventory():contains_item("main", "mcl_honey:honey_bottle") and player:get_hp() == 20, tostring(player:get_hp()))
+
+				-- 8. a bee that has stung (dying) cannot go into a hive, a normal one can
+				local h8 = vector.offset(hp, 6, 0, 0); hive(h8, "mcl_beehives:beehive", 0)
+				local b8 = core.add_entity(vector.offset(h8, 0, 1, 0), "bees:bee")
+				b8:get_luaentity()._sting_die_at = core.get_gametime() + 60
+				check("8: stung bee cannot enter a hive", bees.enter_hive(b8, h8) == false and b8:get_pos() ~= nil and bees.hive_count(h8) == 0)
+				b8:get_luaentity()._sting_die_at = nil
+				check("8: normal bee can", bees.enter_hive(b8, h8) == true and bees.hive_count(h8) == 1)
 				log("SCENARIO_DONE"); core.request_shutdown("done")
 			end)
 			end) -- 6 s wait

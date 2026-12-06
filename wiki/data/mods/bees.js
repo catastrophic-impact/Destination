@@ -27,7 +27,7 @@ WIKI.mod({
       ] },
       { id: "breeding", title: "Breeding and wild bees", blocks: [
         { ul: [
-          "Feed two adult bees any flower and they make a baby. The baby is wild, and uses hives like an adult.",
+          "Feed two adult bees any flower and they make a baby. The baby is wild, and uses hives like an adult. With Tameful's Immersive taming (the default) a flower first asks whether to breed or tame the bee.",
           "Wild bees spawn rarely, in groups of 2 to 3, on grass in flowery biomes (Plains, Sunflower Plains, Flower Forest and Meadow). They have their own small spawn limit, so they do not compete with cows and sheep (see Spawn Manager).",
           "You can tame a bee with Tameful: a pet bee stays with you and ignores hives. A released bee looks for a hive again."
         ] }

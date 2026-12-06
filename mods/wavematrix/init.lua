@@ -2,7 +2,6 @@
 -- that player plays it (core.dynamic_add_media, ephemeral); nothing is downloaded at join. Settings live in player meta "wavematrix:cfg".
 if destination_features and not destination_features.enabled("wavematrix") then return end -- switched off for this world (launcher: world features)
 wavematrix = {}
-local S = core.get_translator("wavematrix")
 local modpath = core.get_modpath("wavematrix")
 local KEY = "wavematrix:cfg"
 -- Song and pause times run on game time (the sum of server steps), not the wall clock: the singleplayer pause menu stops both the
@@ -19,7 +18,8 @@ core.register_on_mods_loaded(wavematrix.scan) -- discs registered by later mods
 
 -- ---------------------------------------------------------------- settings
 wavematrix.DEFAULTS = { mode = "shuffle", continuous = false, favorites_only = false, show_name = true, volume = 0.5 } -- the wiki reads this (per-player settings)
-local DEFAULT = { mode = "shuffle", continuous = false, favorites = {}, favorites_only = false, show_name = true, skipped = {}, volume = 0.5, stopped = false }
+local DEFAULT = { favorites = {}, skipped = {}, stopped = false } -- plus DEFAULTS
+for k, v in pairs(wavematrix.DEFAULTS) do DEFAULT[k] = v end
 local cache = {}
 function wavematrix.cfg(name)
 	if cache[name] then return cache[name] end
@@ -53,7 +53,7 @@ function wavematrix.toggle_favorite(name, id)
 		local keep = {}
 		for _, f in ipairs(c.favorites) do if f ~= id then keep[#keep + 1] = f end end
 		c.favorites = keep
-		if #keep == 0 then c.favorites_only = false end
+		prune_favorites(c)
 	else
 		c.favorites[#c.favorites + 1] = id
 	end
@@ -125,7 +125,6 @@ local function start_sound(name, st, song, offset)
 	local c = wavematrix.cfg(name)
 	st.handle = core.sound_play(song.media, { to_player = name, gain = c.volume, start_time = offset > 0 and offset or nil })
 	st.started = now() - offset
-	st.playing_media = true
 end
 
 -- play a song now (offset = seconds into it)
@@ -139,6 +138,12 @@ function wavematrix.play(name, id, offset)
 	st.token = st.token + 1
 	local token = st.token
 	st.id, st.length, st.offset, st.wait_until, st.pending = song.id, wavematrix.length(song), offset, nil, true
+	core.after(30, function() -- the song never arrived (client left the transfer): do not stay in "Loading" forever
+		if state(name).token == token and st.pending then
+			st.pending, st.id = false, nil
+			core.chat_send_player(name, "Wave Matrix: the song could not be loaded.")
+		end
+	end)
 	if c.stopped then c.stopped = false; wavematrix.save(name) end
 	local function go()
 		if state(name).token ~= token or not core.get_player_by_name(name) then return end
@@ -206,7 +211,7 @@ core.register_globalstep(function(dtime)
 				if c.continuous then
 					wavematrix.next(name)
 				else
-					st.wait_from, st.wait_until = t, t + math.random(180, 480) -- Immersion "Natural": a pause like the game's own music
+					st.wait_from, st.wait_until = t, t + math.random(60, 240) -- Immersion "Natural": a 1-4 minute pause after the song ended
 				end
 			elseif not st.handle and st.wait_until and t >= st.wait_until then
 				st.wait_until = nil

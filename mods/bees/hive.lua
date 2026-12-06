@@ -1,4 +1,4 @@
--- Hive data layer (step 2a). The hive node is the single source of truth for how many bees are INSIDE it (node meta "bees:count").
+-- Hive data layer. The hive node is the single source of truth for how many bees are INSIDE it (node meta "bees:count").
 -- Bees outside are ordinary mobs and are not counted. Two kinds of hive exist in Mineclonia (mcl_beehives), both with levels 0-5 as node names:
 --   "beehive"  (group beehive)  crafted / placed by players: starts EMPTY.
 --   "nest"     (group bee_nest) natural, grown on trees:     starts with 2-4 bees the first time it is seen.
@@ -78,14 +78,18 @@ function bees.hive_take(pos)
 end
 
 local DIRS = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 0, 1 }, { 0, 0, -1 }, { 0, 1, 0 }, { 0, -1, 0 } }
+-- an air node (not liquid, not solid) where a bee can be
+local function is_free_air(p)
+	local def = core.registered_nodes[core.get_node(p).name]
+	return def and def.walkable == false and (def.groups.liquid or 0) == 0
+end
 local function free_spot(pos)
 	local order = {}
 	for i = 1, #DIRS do order[i] = DIRS[i] end
 	for i = #order, 2, -1 do local j = math.random(i); order[i], order[j] = order[j], order[i] end
 	for _, d in ipairs(order) do
 		local p = vector.offset(pos, d[1], d[2], d[3])
-		local def = core.registered_nodes[core.get_node(p).name]
-		if def and def.walkable == false and (def.groups.liquid or 0) == 0 then return p end
+		if is_free_air(p) then return p end
 	end
 end
 
@@ -94,8 +98,7 @@ function bees.hive_entrance(pos, from)
 	local best, bd
 	for _, d in ipairs(DIRS) do
 		local p = vector.offset(pos, d[1], d[2], d[3])
-		local def = core.registered_nodes[core.get_node(p).name]
-		if def and def.walkable == false and (def.groups.liquid or 0) == 0 then
+		if is_free_air(p) then
 			local dist = vector.distance(p, from)
 			if not bd or dist < bd then best, bd = p, dist end
 		end
@@ -120,7 +123,7 @@ end
 -- A bee goes in: the entity is removed and the count rises, in this one call. Returns true if it went in.
 function bees.enter_hive(obj, pos)
 	local le = obj and obj:get_luaentity()
-	if not le or le.name ~= "bees:bee" or le._entered or le.tamed then return false end -- tamed bees ignore hives
+	if not le or le.name ~= "bees:bee" or le._entered or le.tamed or le._sting_die_at then return false end -- tamed bees ignore hives, a bee that has stung is dying
 	if not bees.hive_add(pos) then return false end
 	le._entered = true
 	-- the hive rests: nobody leaves for 2 minutes after a bee came in
@@ -171,7 +174,7 @@ core.register_lbm({
 	action = function(pos) bees.hive_init(pos) end,
 })
 
--- A hive placed by a player starts empty (it must not roll a natural nest's 2-4 bees). Item meta "bees:count" is for step 2c (silk touch).
+-- A hive placed by a player starts empty (it must not roll a natural nest's 2-4 bees). Item meta "bees:count" carries the bees of a silk-touched hive.
 core.register_on_placenode(function(pos, newnode, _, _, itemstack)
 	if not bees.hive_kind(pos) then return end
 	local meta = core.get_meta(pos)
@@ -224,7 +227,7 @@ core.register_chatcommand("bees_in", {
 	end,
 })
 
--- Breaking and harvesting (step 2c). Mineclonia's own handlers (mcl_beehives dig_hive / honey_harvest) deal a flat 10 "sting" damage because bees did not exist.
+-- Breaking and harvesting. Mineclonia's own handlers (mcl_beehives dig_hive / honey_harvest) deal a flat 10 "sting" damage because bees did not exist.
 -- We replace the break handler and wrap the harvest one: the damage is swallowed and the bees themselves come out angry (unless a lit campfire is within 5 nodes below).
 -- Drops are the same as upstream: beehive -> beehive item (silk touch: the node, with honey level), nest -> nothing (silk touch: the node). With silk touch the bees stay
 -- in the item (item meta "bees:count", restored in register_on_placenode above).
@@ -302,7 +305,8 @@ core.register_chatcommand("bees_why", {
 		add("avoiding (gave up): " .. (#av > 0 and table.concat(av, ", ") or "none"))
 		local hv = best._hive
 		if not hv then
-			add("NO HIVE: homeless. Nearest hive with room within " .. (bees.LEASH or 22) .. " nodes: " .. tostring(bees.find_home(pos, bees.LEASH or 22) and core.pos_to_string(bees.find_home(pos, bees.LEASH or 22)) or "none"))
+			local home = bees.find_home(pos, bees.LEASH)
+			add("NO HIVE: homeless. Nearest hive with room within " .. bees.LEASH .. " nodes: " .. (home and core.pos_to_string(home) or "none"))
 		else
 			add(string.format("Hive %s %s (%s) %d/%d inside, bee is %.1f nodes away (must be <= 1.25 to go in)", bees.hive_kind(hv) or "MISSING", core.pos_to_string(hv), core.get_node(hv).name, bees.hive_count(hv) or -1, bees.HIVE_MAX, vector.distance(pos, hv)))
 			local ent = bees.hive_entrance(hv, pos)

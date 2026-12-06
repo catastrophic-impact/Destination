@@ -101,7 +101,22 @@ core.register_on_joinplayer(function(player)
 											check("settings: toggle + colour cycle saved", cfg.show_id == false and cfg.hud_color == "yellow")
 											for _, f in ipairs(core.registered_on_player_receive_fields) do f(player, "identifiable:cfg", { reset = "x" }) end
 											check("reset restores defaults", cfg.show_id == true and cfg.hud_color == "white")
+											check("HQ has the three Identifiable shortcuts", hq.shortcuts.identifiable and hq.shortcuts.identifiable.command == "idconfig" and hq.shortcuts.identifiable_hide and hq.shortcuts.identifiable_hide.command == "idhide" and hq.shortcuts.identifiable_blacklist and hq.shortcuts.identifiable_blacklist.command == "idblacklist")
+											-- name tag scan: an untagged mob is skipped for 10 s, then picked up once it has a tag
+											local cow = core.add_entity(vector.offset(O, 0, 1, 0), "mobs_mc:cow")
+											core.after(3, function()
+											local le = cow:get_luaentity()
+											check("tag scan: untagged mob is not re-examined every scan", le and le._id_tag_next ~= nil and le._id_tag_style == nil)
+											cow:set_properties({ nametag = "Bob" })
+											core.after(12, function()
+											check("tag scan: a mob tagged later gets the look", le._id_tag_style ~= nil)
+											-- death while the settings screen is open: the panel state is reset
+											identifiable.state(player).config = "main"
+											for _, f in ipairs(core.registered_on_dieplayers) do f(player) end
+											check("death resets the settings-screen state", identifiable.state(player).config == false)
 											log("SCENARIO_DONE"); core.request_shutdown("done")
+											end)
+											end)
 										end)
 									end)
 								end)

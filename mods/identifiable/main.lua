@@ -85,6 +85,8 @@ core.register_globalstep(function(dtime)
 end)
 
 core.register_on_leaveplayer(function(p) state[p:get_player_name()] = nil end)
+-- a settings screen cannot be told it was closed by a death: do not leave the panel hidden (or the position sample showing)
+core.register_on_dieplayer(function(p) if state[p:get_player_name()] then state[p:get_player_name()].config = false end end)
 
 -- Commands (Luanti has no client key bindings for server mods: these are the "hide" keys; HQ gives them buttons)
 core.register_chatcommand("idhide", {
@@ -108,4 +110,6 @@ core.register_chatcommand("idblacklist", {
 
 if core.get_modpath("hq") then
 	hq.register_shortcut({ id = "identifiable", name = "Identifiable", command = "idconfig", icon = "mcl_compass:compass", short = "ID" })
+	hq.register_shortcut({ id = "identifiable_hide", name = "Identifiable: hide/show panel", command = "idhide", icon = "mcl_core:glass", short = "ID-" })
+	hq.register_shortcut({ id = "identifiable_blacklist", name = "Identifiable: hide what I look at", command = "idblacklist", icon = "mcl_core:barrier", short = "ID!" })
 end

@@ -1,4 +1,4 @@
--- Bees. Step 1: the bee mob only (flies and wanders). Hives, pollination, taming rules come in later steps.
+-- Bees: the bee mob (flies, forages, breeds, spawns in the wild). Hives: hive.lua, homing: brain.lua, anger and stings: anger.lua.
 -- Model and textures: bees_bee.* (credit in LICENSE.txt). Referenced ONLY here, so a replacement is a file swap.
 local S = core.get_translator("bees")
 bees = bees or {}
@@ -55,7 +55,7 @@ function bee:airborne_pacing_target(pos, width, height, groups)
 	local base = vector.round(pos)
 	for _ = 1, 10 do
 		local t = vector.offset(base, math.random(-width, width), math.random(-1, 1), math.random(-width, width))
-		if not walkable(t) and (not self._hive or vector.distance(t, self._hive) < (bees.LEASH or 22) - 2) then
+		if not walkable(t) and (not self._hive or vector.distance(t, self._hive) < bees.LEASH - 2) then
 			-- height above the first solid node below, searched 5 nodes down
 			local above
 			for d = 1, 5 do
@@ -101,7 +101,7 @@ function bee:on_breed(mate)
 	local child = mcl_mobs.spawn_child(self.object:get_pos(), self.name)
 	if child then
 		local le = child:get_luaentity()
-		if le then le._hive = self._hive end
+		if le then le._hive = self._hive and vector.copy(self._hive) end
 	end
 end
 

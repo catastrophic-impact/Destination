@@ -11,7 +11,9 @@ WIKI.mod({
         { ul: [
           "**No item rain from flooding.** When water floods plants in a freshly generated cave, they no longer all drop as items (that used to cause a flood of items and a duplicate-id error).",
           "**New players start as the boy character** instead of a random skin.",
-          "**Creative catalog fix.** An \"Invalid list element\" error in the creative catalog is fixed.",
+          "**Creative inventory swap.** Dropping a catalog item onto a filled slot now swaps: the old item waits in the catalog until you place it. Anything else dropped on the catalog is destroyed, and the catalog never changes.",
+          "**Damage reaches players.** Effects that react to being hurt (Legendary \"when hurt\" gear, pets defending their owner) now also work when the victim or owner is a player.",
+          "**Zoom key works again** after sprinting or a speed effect (upstream left the game in control of the field of view).",
           "**Mending is inert**, so Unbreaking is how gear lasts (see Legendary)."
         ] }
       ] },

@@ -11,7 +11,7 @@ WIKI.mod({
         { ul: [
           "Music plays for each player on their own, with their own settings. Nothing is downloaded when you join: a song is sent to you the first time you play it.",
           "**Mode**: Shuffle, In order or Loop.",
-          "**Immersion**: Natural (a random pause of about 3 to 8 minutes between songs) or Continuous (song after song).",
+          "**Immersion**: Natural (a random pause of about 1 to 4 minutes between songs) or Continuous (song after song).",
           "**Plays**: All songs or only your Favorites.",
           "**Volume**. Changing it restarts the current song at the same spot.",
           "**Show song name**: the song's name appears on screen while it plays.",

@@ -64,7 +64,7 @@ core.register_on_joinplayer(function(player)
 					tostring(le._hive and "set"), tostring(le.heading_home), tostring(le._home_tries), tostring(le._backtrack and "y"), tostring(le._active_activity), tostring(le:is_navigating() and "y"), tostring(le._crumbs and #le._crumbs)))
 			end
 			for i = 1, 6 do core.after(i * 10, function() probe("B", bB, hB); probe("C", bC, hC); probe("G", bG, hG); log("--") end) end
-			core.after(6, function() core.set_node(hC, { name = "air" }) end)
+			core.after(1, function() core.set_node(hC, { name = "air" }) end) -- (bees fly ~2.5 nodes/s: at 6 s this bee had already gone in)
 			core.after(1, function() ld.tamed = true end)
 
 			core.after(70, function()

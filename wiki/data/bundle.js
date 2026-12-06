@@ -8598,7 +8598,7 @@ WIKI.mod({
       ] },
       { id: "breeding", title: "Breeding and wild bees", blocks: [
         { ul: [
-          "Feed two adult bees any flower and they make a baby. The baby is wild, and uses hives like an adult.",
+          "Feed two adult bees any flower and they make a baby. The baby is wild, and uses hives like an adult. With Tameful's Immersive taming (the default) a flower first asks whether to breed or tame the bee.",
           "Wild bees spawn rarely, in groups of 2 to 3, on grass in flowery biomes (Plains, Sunflower Plains, Flower Forest and Meadow). They have their own small spawn limit, so they do not compete with cows and sheep (see Spawn Manager).",
           "You can tame a bee with Tameful: a pet bee stays with you and ignores hives. A released bee looks for a hive again."
         ] }
@@ -9047,7 +9047,9 @@ WIKI.mod({
         { ul: [
           "**No item rain from flooding.** When water floods plants in a freshly generated cave, they no longer all drop as items (that used to cause a flood of items and a duplicate-id error).",
           "**New players start as the boy character** instead of a random skin.",
-          "**Creative catalog fix.** An \"Invalid list element\" error in the creative catalog is fixed.",
+          "**Creative inventory swap.** Dropping a catalog item onto a filled slot now swaps: the old item waits in the catalog until you place it. Anything else dropped on the catalog is destroyed, and the catalog never changes.",
+          "**Damage reaches players.** Effects that react to being hurt (Legendary \"when hurt\" gear, pets defending their owner) now also work when the victim or owner is a player.",
+          "**Zoom key works again** after sprinting or a speed effect (upstream left the game in control of the field of view).",
           "**Mending is inert**, so Unbreaking is how gear lasts (see Legendary)."
         ] }
       ] },
@@ -9736,7 +9738,7 @@ WIKI.mod({
         { ul: [
           "Music plays for each player on their own, with their own settings. Nothing is downloaded when you join: a song is sent to you the first time you play it.",
           "**Mode**: Shuffle, In order or Loop.",
-          "**Immersion**: Natural (a random pause of about 3 to 8 minutes between songs) or Continuous (song after song).",
+          "**Immersion**: Natural (a random pause of about 1 to 4 minutes between songs) or Continuous (song after song).",
           "**Plays**: All songs or only your Favorites.",
           "**Volume**. Changing it restarts the current song at the same spot.",
           "**Show song name**: the song's name appears on screen while it plays.",
@@ -9907,7 +9909,12 @@ WIKI.changes=[
   "2026-12-06: Skindependence: a cape chosen together with a skin is no longer lost at join, replaced images are forgotten, message floods are cut off.",
   "2026-12-06: Legendary: on-hit properties only trigger on real melee and arrow hits (not on explosions or the item's own lightning), small cleanups.",
   "2026-12-06: UIKit: wiki page shows the UI settings window; test brought up to date.",
-  "2026-12-06: HQ: wiki explains the fixed game mode in Survival worlds, unused option and dependencies removed, test covers both world kinds."
+  "2026-12-06: HQ: wiki explains the fixed game mode in Survival worlds, unused option and dependencies removed, test covers both world kinds.",
+  "2026-12-06: Wave Matrix: Natural pause is now 1-4 minutes, a song that fails to load times out, a clear message when there is nothing to play, rescan refreshes song lengths, cleanups.",
+  "2026-12-06: Bees: a bee that has stung no longer flies into a hive, tests brought up to date, wiki notes the Tameful breed-or-tame question, cleanups.",
+  "2026-12-06: Luanti Fixes: split into smaller files, flood memory is pruned, new flood test, wiki lists the swap, damage and zoom fixes.",
+  "2026-12-06: Identifiable: HQ gets the hide/show and hide-what-I-look-at buttons, the panel no longer stays hidden after dying with the settings open, name tag scan does less work.",
+  "2026-12-06: Populations: villagers no longer collect a growing pile of pacing entries during the social hours, code split into smaller files, new test."
 ]
 ;
 WIKI.credits="# Credits and licenses\n\n## This project\nUnless a file or folder says otherwise, the code and original assets in this repository are licensed\nunder the GNU General Public License, version 3 or (at your option) any later version. See `LICENSE`.\n\n## Exceptions\n- **Wave Matrix music** (`mods/wavematrix/music/`): all rights reserved. Bundled only for use with this\n  project's Wave Matrix mod. See `mods/wavematrix/music/LICENSE`.\n- **Bee model, textures and sounds** (`mods/bees/models/`, `mods/bees/textures/`, `mods/bees/sounds/`): from the X Farming mod by SaKeL (https://content.luanti.org/packages/SaKeL/x_farming/), CC BY-SA 4.0, renamed only, see `LICENSE.txt` there. `bees_bee_features_angry.png` is our recolour of the eyes (`tools/make_bee_angry_eyes.py`), same license.\n- **Villager skins** (`mods/populations/textures/`): generated from Mineclonia's mcl_skins layers (MrRar; \"Pixel Perfection\" by XSSheep), CC BY-SA 4.0, attribution in `LICENSE.txt` there.\n- **Skindependence player models** (`mods/skindependence/models/skindependence_character*.b3d`): generated by `tools/make_skin_model.py` from Mineclonia's player models (mcl_armor; Mineclonia credits its 3D models to 22i, tobyplowy, epCode and pixelzone), with a 64x64 skin layout and extra outer-layer geometry. They keep the license of the Mineclonia models they come from.\n\n- **Medieval weapon textures** (`mods/medieval_weapons/textures/`): from the Medival Combat mod by jawmer (https://github.com/JustJawmer/Medival-Combat), CC BY 4.0, copied and recoloured (`tools/make_medieval_textures.py`); the weapon types follow that mod's ideas, the code is ours. See `LICENSE.txt` there.\n\n- **Fonts** (`launcher/assets/fonts/`, `wiki/fonts/`): Arimo and Cousine, SIL Open Font License 1.1, the copies that ship with Luanti. License texts beside the files.\n\n## Built on\n- **Luanti** (https://www.luanti.org), LGPL-2.1-or-later.\n- **Mineclonia** (https://codeberg.org/mineclonia/mineclonia), GPL-3.0-or-later. These mods run on top of it\n  and are not part of it.\n- The launcher is an Electron app (MIT) and bundles Electron/Chromium and their dependencies under their own licenses.\n\n## Not affiliated\nThis is a fan project, not made or endorsed by Mojang AB or Microsoft. It contains no Minecraft assets.\n"

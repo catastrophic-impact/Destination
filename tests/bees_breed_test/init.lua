@@ -9,6 +9,7 @@ core.register_on_joinplayer(function(player)
 		local hp = vector.offset(base, 0, 1, 4); core.set_node(hp, { name = "mcl_beehives:beehive" })
 		local a = core.add_entity(vector.offset(base, -1, 2, 0), "bees:bee"):get_luaentity()
 		local b = core.add_entity(vector.offset(base, 1, 2, 0), "bees:bee"):get_luaentity()
+		tameful.cfg.set("immersive_taming", false) -- with Immersive taming (default) a flower opens Tameful's breed-or-tame question instead
 		local function hold(name) player:set_wielded_item(ItemStack(name)) end
 		hold("mcl_core:stone")
 		a:on_rightclick(player)

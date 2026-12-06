@@ -131,14 +131,15 @@ core.register_on_mods_loaded(function()
 			return r
 		end
 	end
-	-- during the social hours everyone who is not at the bell may also pace around the village
-	local orig_schedule = ent.schedule or mcl_mobs.mob_class.schedule
+	-- during the social hours everyone who is not at the bell may also pace around the village.
+	-- schedule() runs every AI step and only rebuilds ai_functions when the schedule changes, so add the entry once (it goes last).
 	local pace = ent.pace_around_village
-	local prev = ent.schedule
+	local prev = ent.schedule or mcl_mobs.mob_class.schedule
 	ent.schedule = function(self, ...)
-		local r = prev and prev(self, ...) or orig_schedule(self, ...)
-		if self._schedule_name == "SOCIALIZE" and pace and self.ai_functions and not self.child then
-			table.insert(self.ai_functions, pace)
+		local r = prev(self, ...)
+		local list = self.ai_functions
+		if self._schedule_name == "SOCIALIZE" and pace and list and not self.child and list[#list] ~= pace then
+			table.insert(list, pace)
 		end
 		return r
 	end

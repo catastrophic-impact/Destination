@@ -41,14 +41,17 @@ core.register_globalstep(function(dtime)
 	timer = 0
 	local c, b = tag_color(), tag_bg()
 	local key = tostring(c) .. "|" .. tostring(b)
+	local now = core.get_gametime()
 	for _, ent in pairs(core.luaentities) do
 		local obj = ent.object
-		if obj and ent._id_tag_style ~= key then
+		if obj and ent._id_tag_style ~= key and (ent._id_tag_next or 0) <= now then
 			local props = obj:get_properties()
 			if props and props.nametag and props.nametag ~= "" then
 				-- (a false/nil colour would reset to the default: pass the engine default explicitly)
 				obj:set_properties({ nametag_color = c or "#FFFFFF", nametag_bgcolor = b or "#00000080" })
 				ent._id_tag_style = key
+			else
+				ent._id_tag_next = now + 10 -- no tag: look again in 10 s (a name tag may be added)
 			end
 		end
 	end

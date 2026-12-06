@@ -3,8 +3,8 @@ local P = "[LUSH_PROBE] "
 local function log(s) core.log("action", P .. s) end
 local nofix = core.settings:get_bool("lush_probe_nofix", false)
 if nofix then core.register_on_mods_loaded(function()
-	if luanti_fixes_orig_flood then
-		local f = luanti_fixes_orig_flood
+	if luanti_fixes.orig_flood then
+		local f = luanti_fixes.orig_flood
 		mcl_core.basic_flood = f
 		for name, def in pairs(core.registered_nodes) do if def.on_flood then core.override_item(name, {on_flood = f}) end end
 	end

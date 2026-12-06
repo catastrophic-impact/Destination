@@ -1,4 +1,4 @@
--- Angry bees (step 2c): hurt a bee, break a hive, or take honey without smoke and the bees come out angry, chase the player and sting.
+-- Angry bees: hurt a bee, break a hive, or take honey without smoke and the bees come out angry, chase the player and sting.
 -- A sting: 2 damage + 10 s poison (not in creative); the bee that stung dies about a minute later. Anger lasts 25 s.
 -- Fields: _angry_until (game time), _anger_target (player name), _sting_die_at.
 local mob_class = mcl_mobs.mob_class

@@ -104,3 +104,8 @@ CHANGES
 - 2026-12-06: Legendary: on-hit properties only trigger on real melee and arrow hits (not on explosions or the item's own lightning), small cleanups.
 - 2026-12-06: UIKit: wiki page shows the UI settings window; test brought up to date.
 - 2026-12-06: HQ: wiki explains the fixed game mode in Survival worlds, unused option and dependencies removed, test covers both world kinds.
+- 2026-12-06: Wave Matrix: Natural pause is now 1-4 minutes, a song that fails to load times out, a clear message when there is nothing to play, rescan refreshes song lengths, cleanups.
+- 2026-12-06: Bees: a bee that has stung no longer flies into a hive, tests brought up to date, wiki notes the Tameful breed-or-tame question, cleanups.
+- 2026-12-06: Luanti Fixes: split into smaller files, flood memory is pruned, new flood test, wiki lists the swap, damage and zoom fixes.
+- 2026-12-06: Identifiable: HQ gets the hide/show and hide-what-I-look-at buttons, the panel no longer stays hidden after dying with the settings open, name tag scan does less work.
+- 2026-12-06: Populations: villagers no longer collect a growing pile of pacing entries during the social hours, code split into smaller files, new test.

@@ -5,7 +5,6 @@
 local names = populations.names
 local storage = core.get_mod_storage()
 local VILLAGE_RADIUS = 64
-local NAME_RANGE = 32 -- name tags show up to this many blocks from a player
 -- The zombie body: clean humanoid with standard head UVs, so a player skin fits (the piglin head is 10 px wide with its own
 -- UV layout: its back, sides and top fell on transparent skin pixels). Mineclonia's player meshes break as mobs.
 local MESH = { male = "mobs_mc_zombie.b3d", female = "mobs_mc_zombie.b3d" }
@@ -57,7 +56,7 @@ end
 
 local function pick(list) return list[math.random(#list)] end
 
-local function full_name(p) return p.first .. " " .. p.last end
+local full_name, refresh_tag = populations.full_name, populations.refresh_tag -- tags.lua
 
 local function villagers_near(pos)
 	local found = {}
@@ -102,71 +101,6 @@ local function apply_look(self)
 	self.object:set_properties({ mesh = MESH[p.gender], textures = tex, visual_size = { x = 1, y = 1, z = 1 } })
 	if self.child then self:scale_size_of_child(0.5) end
 end
-
-local function job_of(self)
-	if self._profession and self._profession ~= "nitwit" and self.description then
-		-- descriptions are translation escape sequences: use the plain text (also what the width measure needs)
-		return core.get_translated_string("en", self.description)
-	end
-end
-
--- Luanti draws multi-line name tags left aligned: pad the shorter lines with spaces so every line is centered on the longest.
--- Widths are Helvetica-like estimates (1/1000 em); a space is 278.
-local NARROW = { i = 222, l = 222, j = 222, I = 278, f = 278, t = 278, r = 333, [" "] = 278, ["/"] = 278, ["."] = 278, ["'"] = 191, ["-"] = 333 }
-local WIDE = { m = 833, w = 722, M = 833, W = 944 }
-local function text_width(str)
-	local w = 0
-	for i = 1, #str do
-		local c = str:sub(i, i)
-		if NARROW[c] then w = w + NARROW[c]
-		elseif WIDE[c] then w = w + WIDE[c]
-		elseif c:match("%d") then w = w + 556
-		elseif c:match("%u") then w = w + 667
-		else w = w + 540 end
-	end
-	return w
-end
-local function center_lines(lines)
-	local widest = 0
-	for _, l in ipairs(lines) do widest = math.max(widest, text_width(l)) end
-	local out = {}
-	for i, l in ipairs(lines) do
-		local pad = math.floor((widest - text_width(l)) / 2 / 278 + 0.5)
-		out[i] = string.rep(" ", pad) .. l
-	end
-	return table.concat(out, "\n")
-end
-populations._center_lines = center_lines
-
--- A player's name tag renames the villager; our own tag text is never mistaken for one.
-local function refresh_tag(self)
-	local p = self._pop
-	if not p then return end
-	local shown = self.nametag
-	if shown and shown ~= "" and shown ~= self._pop_tag and shown ~= full_name(p) and not shown:find("\n", 1, true) then
-		self._pop_custom = shown
-	end
-	local lines = { self._pop_custom or full_name(p) }
-	local job = job_of(self)
-	if job then lines[#lines + 1] = job end
-	local props = self.object:get_properties()
-	local max = self._pop_hp_max or (props and props.hp_max) or 20
-	lines[#lines + 1] = string.format("%d/%d", math.ceil(self.health or max), math.ceil(max))
-	local tag = center_lines(lines)
-	-- Luanti draws name tags at any distance; the spec says 32 blocks: hide the tag while no player is that close.
-	local pos = self.object:get_pos()
-	local near = false
-	for _, player in ipairs(core.get_connected_players()) do
-		if vector.distance(player:get_pos(), pos) <= NAME_RANGE then near = true; break end
-	end
-	if tag ~= self._pop_tag or near ~= self._pop_near then
-		self._pop_tag = tag
-		self._pop_near = near
-		self.nametag = tag
-		self:update_tag()
-	end
-end
-populations.refresh_tag = refresh_tag
 
 ----------------------------------------------------------------------------------
 -- Identity: new villagers, births
@@ -237,48 +171,6 @@ core.register_on_mods_loaded(function()
 	-- the piglin's gait scaling (frame speed ~ sqrt(velocity)): the villager's linear scaling flails limbs at a run
 	local piglin = core.registered_entities["mobs_mc:piglin"]
 	if piglin and piglin.set_animation_speed then ent.set_animation_speed = piglin.set_animation_speed end
-
-	-- Arms hang down unless the villager holds something (the zombie's forward arms suit a held sword).
-	populations.ARM_SWING_SIGN = -1 -- verified by screenshot (tests/pop_arm_shots): +1 swung each arm WITH its same-side leg
-	local ARM_DOWN = { rotation = { vec = vector.apply(vector.new(-90, 0, 0), math.rad), absolute = false } }
-	local function set_pose(self, down)
-		if self._pop_arms_down == down then return end
-		self._pop_arms_down = down
-		for _, bone in ipairs({ "arm.left", "arm.right" }) do
-			if down then self.object:set_bone_override(bone, ARM_DOWN) else self.object:set_bone_override(bone, {}) end
-		end
-	end
-	populations.set_pose = set_pose
-	local orig_custom = ent.do_custom
-	ent.do_custom = function(self, dtime)
-		local r = orig_custom and orig_custom(self, dtime)
-		if self._pop then
-			local w = self.get_wielditem and self:get_wielditem()
-			local down = not w or w:is_empty()
-			local anim = self._current_animation
-			if down and (anim == "walk" or anim == "run") then
-				-- The zombie's walk cycle keeps its arms still: swing them against the legs (leg curve measured from the b3d: left leg +33 .. -46 degrees, period 40 frames).
-				local ph = self._pop_phase
-				if not ph then ph = 1; self._pop_arms_down = "swing" end
-				self._pop_arm_t = (self._pop_arm_t or 0) + dtime
-				if self._pop_arm_t >= 0.1 then
-					local _, fps = self.object:get_animation()
-					local ahead = ph + (fps or 24) * self._pop_arm_t
-					self._pop_phase = ahead % 40
-					local leg = -40 * math.sin(2 * math.pi * (ahead - 21) / 40)
-					local sw = populations.ARM_SWING_SIGN * leg * 0.9
-					local function rot(v) return { rotation = { vec = vector.apply(vector.new(v, 0, 0), math.rad), absolute = false, interpolation = 0.1 } } end
-					self.object:set_bone_override("arm.left", rot(-90 - sw))
-					self.object:set_bone_override("arm.right", rot(-90 + sw))
-					self._pop_arm_t = 0
-				end
-			else
-				self._pop_phase = nil
-				set_pose(self, down)
-			end
-		end
-		return r
-	end
 
 	-- Our skin replaces the profession overlays; the job is shown in the name tag.
 	local orig_overlaid = ent.get_overlaid_texture

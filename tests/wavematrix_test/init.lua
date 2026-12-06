@@ -75,7 +75,7 @@ core.register_on_joinplayer(function(player)
 				wm.state(n).length = 1
 				wait(function() return wm.state(n).handle == nil and wm.state(n).wait_until ~= nil end, 10, function(ok3)
 					local w = ok3 and (wm.state(n).wait_until - wm.now()) or 0
-					check("natural: pause of 3-8 minutes after a song", ok3 and w > 170 and w < 485, tostring(w))
+					check("natural: pause of 1-4 minutes after a song", ok3 and w > 55 and w < 245, tostring(w))
 					c.continuous = true
 					wm.play(n, "b:track3.ogg")
 					wait(function() return wm.state(n).handle ~= nil end, 20, function()
@@ -86,7 +86,25 @@ core.register_on_joinplayer(function(player)
 							local fs = wm._formspec(n)
 							check("screen builds", #fs > 500 and fs:find("scroll_container", 1, true) ~= nil)
 							wm.stop(n)
-							log("SCENARIO_DONE"); core.request_shutdown("done")
+							-- empty pool: next returns false; rescan forgets cached lengths; a stuck load times out
+							local saved = c.skipped
+							c.skipped = {}
+							for _, g in ipairs(wm.groups) do c.skipped[g] = true end
+							check("empty pool: next returns false", wm.next(n) == false)
+							c.skipped = saved
+							wm.length(wm.songs[1]); wm.scan()
+							local l1 = wm.length(wm.songs[1])
+							check("rescan keeps lengths correct", type(l1) == "number" and l1 > 30, tostring(l1))
+							local orig = core.dynamic_add_media
+							core.dynamic_add_media = function() return true end -- never calls back
+							wm.play(n, "b:track5.ogg")
+							check("stuck load: pending", wm.state(n).pending == true)
+							core.dynamic_add_media = orig
+							wait(function() return wm.state(n).pending == false end, 35, function(ok5)
+								check("stuck load: times out, nothing selected", ok5 and wm.state(n).id == nil)
+								wm.stop(n)
+								log("SCENARIO_DONE"); core.request_shutdown("done")
+							end)
 						end)
 					end)
 				end)

@@ -137,7 +137,7 @@ local function formspec(name)
 		string.format("button[%.2f,7.75;%.2f,%.2f;vol_up;+]", vc[3].x, vc[3].w, H),
 		uikit.toggle(RX, 8.6, RW, H, "show_name", S("Show song name"), c.show_name),
 		"tooltip[b_plays;", esc(S("Favorites only works once you have a favorite.")), "]",
-		"tooltip[b_imm;", esc(S("Natural: a random 3-8 minute pause between songs. Continuous: back to back.")), "]",
+		"tooltip[b_imm;", esc(S("Natural: a random 1-4 minute pause between songs. Continuous: back to back.")), "]",
 		string.format("button[%.2f,%.2f;%.2f,%.2f;refresh;%s]", bc[1].x, by, bc[1].w, H, esc(S("Rescan songs"))),
 		string.format("button_exit[%.2f,%.2f;%.2f,%.2f;close;%s]", bc[2].x, by, bc[2].w, H, esc(S("Close"))),
 	}
@@ -168,6 +168,8 @@ core.register_chatcommand("wm", {
 	description = S("Open the music player"),
 	func = function(name) wavematrix.show(name); return true end,
 })
+
+local function no_songs(name) core.chat_send_player(name, S("Wave Matrix: no songs to play (every group is left out or there are no favorites).")) end
 
 core.register_on_player_receive_fields(function(player, formname, fields)
 	if formname ~= FORM then return end
@@ -200,11 +202,11 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	end
 
 	if fields.play then
-		if u.sel and wavematrix.by_id[u.sel] then wavematrix.play(name, u.sel) else wavematrix.next(name) end
+		if u.sel and wavematrix.by_id[u.sel] then wavematrix.play(name, u.sel) elseif not wavematrix.next(name) then no_songs(name) end
 		redraw = true
 	end
 	if fields.stop then wavematrix.stop(name); redraw = true end
-	if fields.next then wavematrix.next(name); redraw = true end
+	if fields.next then if not wavematrix.next(name) then no_songs(name) end; redraw = true end
 	if fields.fav and u.sel and wavematrix.by_id[u.sel] then wavematrix.toggle_favorite(name, u.sel); redraw = true end
 	if fields.b_mode then
 		for i, m in ipairs(MODES) do if m == c.mode then c.mode = MODES[i % #MODES + 1]; break end end

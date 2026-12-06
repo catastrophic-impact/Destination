@@ -1,4 +1,4 @@
--- Bee brain (step 2b): leave, forage inside a leash around the hive, head home, enter only at the hive face, backtrack when home cannot be reached.
+-- Bee brain: leave, forage inside a leash around the hive, head home, enter only at the hive face, backtrack when home cannot be reached.
 -- State fields on the bee (mcl_mobs saves non-function fields): _hive (position), _out_since, _forage_for, _crumbs, heading_home (the activity),
 -- _home_tries, _backtrack, _best_dist, _progress_at. A tamed bee (tameful) ignores all of it and forgets its hive; once released it adopts a hive again.
 local mob_class = mcl_mobs.mob_class
@@ -108,6 +108,10 @@ end
 
 function bees.check_hive(self, pos, dtime)
 	if self.tamed then
+		if self._hive or self.heading_home then homeless(self) end
+		return false
+	end
+	if self._sting_die_at then -- a bee that has stung is dying: it forgets its hive and cannot go in
 		if self._hive or self.heading_home then homeless(self) end
 		return false
 	end

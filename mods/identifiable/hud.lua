@@ -99,7 +99,7 @@ function id.show(player, lines, icon, cfg, progress)
 	local lh, cw = LINE_H * mult, CHAR_W * mult
 	local color = id.COLORS[cfg.hud_color] or 0xFFFFFF
 	local maxc = 0
-	for _, l in ipairs(lines) do maxc = math.max(maxc, #(core.get_translated_string("en", l.text):gsub("[\128-\191]", ""))) end
+	for _, l in ipairs(lines) do maxc = math.max(maxc, clen(plain(l.text))) end
 	local textw = maxc * cw
 	local icon_w = icon and (ICON_W * mult) or 0
 	local total_w = textw + icon_w + PAD * 2
@@ -155,7 +155,7 @@ function id.show(player, lines, icon, cfg, progress)
 	for i = 1, MAXL do
 		local l = lines[i]
 		if l then
-			local lw = #(core.get_translated_string("en", l.text):gsub("[\128-\191]", "")) * cw
+			local lw = clen(plain(l.text)) * cw
 			local x = tx
 			if cfg.text_align == "center" then x = tx + (textw - lw) / 2 end
 			set(h.lines[i], "position", { x = px, y = py }, "l" .. i)
