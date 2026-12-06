@@ -13,6 +13,7 @@ const mcimport = require('./mcimport');
 const skin = require('./skin');
 const sync = require('./sync');
 const game = require('./game');
+const texturepacks = require('./texturepacks');
 const contentdb = require('./contentdb');
 const categories = require('./categories');
 const net = require('./net');
@@ -291,7 +292,24 @@ handle('createWorld', (opts) => {
     for (const m of infos) if (of[m.name] === opts.category) for (const x of worlds.resolveEnable(infos, m.name, game).enable) on.add(x);
     mods = [...on];
   }
-  return worlds.createWorld(st.install.dataDir, { name: opts.name, gameid: opts.gameid, mode: opts.mode, flat: !!opts.flat, mods, features: opts.features });
+  return worlds.createWorld(st.install.dataDir, { name: opts.name, gameid: opts.gameid, mode: opts.mode, flat: !!opts.flat, mods, features: opts.features, texturePack: opts.texturePack || '' });
+});
+// Texture packs: bundled with the release (copied on first use) and installed ones; one pack per world, applied at every start.
+handle('texturePacks', () => {
+  const st = state();
+  const baseDir = portable.launcherDir(app);
+  const have = st.install ? texturepacks.installed(st.install.dataDir) : [];
+  const out = new Map();
+  for (const p of texturepacks.bundled(baseDir)) out.set(p.name, { ...p, bundled: true });
+  for (const p of have) if (!out.has(p.name)) out.set(p.name, { ...p, bundled: false });
+  return [...out.values()];
+});
+handle('setTexturePack', (worldPath, name) => {
+  const st = state();
+  const w = worldByPath(worldPath);
+  if (running(st.install).some((r) => r.world === w.path)) throw new Error('Close this world first; the pack is applied when it starts.');
+  texturepacks.setForWorld(portable.launcherDir(app), st.install.dataDir, WorldMT.read(w.path), String(name || ''));
+  return name || '';
 });
 // World features: the game's list, with a world's values when a world path is given (else the defaults for a new world).
 handle('features', (gameid, worldPath) => {
@@ -342,6 +360,7 @@ handle('launch', (worldPath) => {
     { const mt = WorldMT.read(w.path); const mode = worlds.modeOf(mt); const cm = mode === 'creative' ? 'true' : 'false';
       if (mt.get('game_mode') !== mode || mt.get('creative_mode') !== cm) { mt.set('game_mode', mode); mt.set('creative_mode', cm); mt.save(); } }
     if (st.install.dataDir) worlds.applyWorldSettings(st.install.dataDir, w.path);
+    if (st.install.dataDir) texturepacks.applyToConf(portable.launcherDir(app), st.install.dataDir, WorldMT.read(w.path));
     if (st.install.dataDir) worlds.enableMusicForWorld(st.install.dataDir, w.path);
     // luanti_fixes ships textures upstream Mineclonia lacks (red "Could not load image" errors): always on when installed,
     // because new worlds start with no mods. Never switch this off or drop it from here.
@@ -363,7 +382,7 @@ handle('launch', (worldPath) => {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1040, height: 680, minWidth: 820, minHeight: 560,
+    width: 1120, height: 740, minWidth: 820, minHeight: 560,
     title: 'Luanti Launcher', backgroundColor: '#0b1220', show: false, icon: path.join(__dirname, '..', 'assets', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
@@ -379,9 +398,9 @@ async function shots(dir) {
   fs.mkdirSync(dir, { recursive: true });
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await wait(1200);
-  for (const tab of ['play', 'games', 'mods', 'contentdb', 'wiki', 'folders', 'settings']) {
+  for (const tab of ['play', 'mods', 'contentdb', 'wiki', 'settings']) {
     await win.webContents.executeJavaScript(`document.querySelector('[data-tab="${tab}"]').click()`);
-    await wait(700);
+    await wait(1500);
     fs.writeFileSync(path.join(dir, tab + '.png'), (await win.webContents.capturePage()).toPNG());
   }
   app.quit();

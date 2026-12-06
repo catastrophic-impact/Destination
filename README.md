@@ -50,14 +50,14 @@ The wiki (open it from the launcher's Wiki tab) is in `wiki/`.
 ### Launcher (`launcher/`)
 The Luanti Launcher (Electron), portable: settings live in a `launcher-data` folder next to the program, never in your home folder.
 - **Game box** (top right): pick the current game, like Luanti's main menu; the worlds and mods shown are that game's.
-- **Play**: start Luanti or a world; create (Default or Flat, in Survival, Creative or Hardcore mode) and delete worlds. New worlds start in the current game. The mode is chosen when the world is created, shown next to its name, and cannot be changed later. The launcher also deletes Hardcore worlds whose player chose Delete world, once Luanti has closed them.
-- **Games**: the installed games. Destination comes with the launcher in the `games/destination` folder beside it and is installed or updated here; a copy you changed yourself is never overwritten without asking.
+- **Play**: start Luanti or a world; create (Default or Flat, in Survival, Creative or Hardcore mode, with a texture pack and the game's features) and delete worlds. Worlds show when they were last played. The mode is chosen when the world is created, shown next to its name, and cannot be changed later. The launcher also deletes Hardcore worlds whose player chose Delete world, once Luanti has closed them. It offers to install or update Destination when a newer release sits beside the launcher (a copy you changed yourself is never overwritten without asking).
 - **Mods**: for games that need extra mods: what is switched on for the selected world, grouped into your own categories (everything else is in "Other") with Enable all / Disable all per category. Mods a game already contains are not listed. Switching a mod on also switches on what it needs.
-- **ContentDB**: search, install, update and remove mods, games and texture packs from content.luanti.org. The tab only appears if ContentDB answers a single small request at start. Family friendly changes are built in and always on.
-- **Folders**: music for Wave Matrix (drag and drop) and per-world skin and cape folders.
-- **Settings**: Luanti data folder and launch command.
+- **Get more**: search, install, update and remove mods, games and texture packs from content.luanti.org. When ContentDB cannot be reached the tab says so. Family friendly changes are built in and always on.
+- **Settings**: the Luanti folder, your games, and the skin, cape and Wave Matrix music folders (drag and drop).
 
-The launcher only goes online when you press a button (Check for updates, Search, Install), plus the one start-up check that decides whether the ContentDB tab is shown. Updating Destination itself means putting a newer release folder beside the launcher.
+Texture packs: Destination comes with the REFI Textures pack. Each world remembers its pack (default textures or REFI, or one you installed from ContentDB) and you can change it in World settings before the next start.
+
+The launcher only goes online when you press a button (Check for updates, Search, Install), plus one small start-up check that lets the Get more tab say when it is offline. Updating Destination itself means putting a newer release folder beside the launcher.
 
 ### Developer tooling
 - `tools/build_game.sh <dest>`: builds the game (needs only `sh`, `git` and `tar`; fetches Mineclonia when `local/reference/mineclonia` is missing).

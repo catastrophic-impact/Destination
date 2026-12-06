@@ -106,7 +106,7 @@ select option { background: #101826; }
 .tag.data { color: var(--teal); border-color: rgba(111, 211, 192, .5); }
 
 .modal-back { position: fixed; inset: 0; background: rgba(3, 6, 12, .7); display: flex; align-items: center; justify-content: center; z-index: 10; backdrop-filter: blur(3px); }
-.modal { width: min(520px, 92vw); background: #0e1626; border: 1px solid var(--line); border-radius: var(--r); padding: 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, .7); }
+.modal { width: min(520px, 92vw); background: #0e1626; border: 1px solid var(--line); border-radius: var(--r); padding: 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, .7); max-height: calc(100vh - 32px); overflow-y: auto; }
 .modal .field input[type=text], .modal .field select { width: 100%; }
 .row.end { justify-content: flex-end; margin-top: 18px; }
 .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 400 !important; }
@@ -142,3 +142,12 @@ select option { background: #101826; }
 .feat .md { color: var(--dim); font-size: 12.5px; font-weight: 400; }
 .feat .tag { margin-left: 8px; }
 .feat input { margin-top: 4px; }
+.modal > .row.end { position: sticky; bottom: -22px; background: #0e1626; padding: 12px 0 2px; margin-top: 4px; }
+
+.seg { display: inline-flex; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.segbtn { background: var(--glass); color: var(--dim); border: 0; padding: 8px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+.segbtn + .segbtn { border-left: 1px solid var(--line); }
+.segbtn.on { background: var(--teal); color: #08201b; }
+.segbtn:disabled { opacity: .5; cursor: default; }
+.section { margin-bottom: 26px; }
+.section h3 { margin: 0 0 6px; }

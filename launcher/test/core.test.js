@@ -357,3 +357,34 @@ test('skins and capes: accepted sizes, slim arms guess, data file, engine settin
   assert.deepStrictEqual(sk.listPngs(sk.skinsDir(eng)), ['A.PNG', 'b.png']);
   assert.deepStrictEqual(sk.listPngs(path.join(eng, 'nothing')), []);
 });
+
+test('texture packs: bundled pack is copied on first use, per world choice becomes texture_path, default clears it', () => {
+  const base = tmp(), data = tmp();
+  const pack = path.join(base, 'textures', 'refi_textures');
+  fs.mkdirSync(path.join(pack, 'textures'), { recursive: true });
+  fs.writeFileSync(path.join(pack, 'texture_pack.conf'), 'title = REFI\nname = refi_textures\n');
+  fs.writeFileSync(path.join(pack, 'textures', 'a.png'), 'x');
+  fs.mkdirSync(path.join(data, 'games', 'mineclonia'), { recursive: true });
+  fs.writeFileSync(path.join(data, 'games', 'mineclonia', 'game.conf'), 'title = Mineclonia\n');
+  const w = require('../src/worlds'), tp = require('../src/texturepacks');
+  assert.deepStrictEqual(tp.bundled(base).map((p) => p.name), ['refi_textures']);
+  const plain = w.createWorld(data, { name: 'Plain', gameid: 'mineclonia', mode: 'survival' });
+  const fancy = w.createWorld(data, { name: 'Fancy', gameid: 'mineclonia', mode: 'survival', texturePack: 'refi_textures' });
+  assert.strictEqual(w.listWorlds(data).find((x) => x.name === 'Fancy').texturePack, 'refi_textures');
+  fs.writeFileSync(path.join(data, 'minetest.conf'), 'name = tester\n');
+  tp.applyToConf(base, data, w.WorldMT.read(fancy.path));
+  let conf = fs.readFileSync(path.join(data, 'minetest.conf'), 'utf8');
+  assert.match(conf, new RegExp('^texture_path = ' + path.join(data, 'textures', 'refi_textures').replace(/[\\/.]/g, '\\$&') + '$', 'm'));
+  assert.match(conf, /^name = tester$/m);
+  assert.ok(fs.existsSync(path.join(data, 'textures', 'refi_textures', 'textures', 'a.png')));
+  tp.applyToConf(base, data, w.WorldMT.read(plain.path));
+  assert.match(fs.readFileSync(path.join(data, 'minetest.conf'), 'utf8'), /^texture_path = $/m);
+  // changing a world's pack later; a copy changed by hand is never overwritten
+  const mt = w.WorldMT.read(plain.path); tp.setForWorld(base, data, mt, 'refi_textures');
+  assert.strictEqual(tp.forWorld(w.WorldMT.read(plain.path)), 'refi_textures');
+  assert.throws(() => tp.setForWorld(base, data, mt, 'nope'), /Unknown texture pack/);
+  fs.writeFileSync(path.join(data, 'textures', 'refi_textures', 'textures', 'a.png'), 'mine');
+  fs.writeFileSync(path.join(pack, 'textures', 'a.png'), 'newer');
+  tp.ensure(base, data, 'refi_textures');
+  assert.strictEqual(fs.readFileSync(path.join(data, 'textures', 'refi_textures', 'textures', 'a.png'), 'utf8'), 'mine');
+});

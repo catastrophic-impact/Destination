@@ -84,6 +84,7 @@ release() {
   [ -n "$APP" ] || die "no AppImage in local/release/ - run ./install.sh build first."
   mkdir -p "$ROOT/local/release/games"
   sh "$ROOT/tools/build_game.sh" "$ROOT/local/release/games/destination"
+  rm -rf "$ROOT/local/release/textures"; cp -r "$ROOT/vendor/textures" "$ROOT/local/release/textures" # texture packs the launcher offers (REFI)
   cp "$ROOT/LICENSE" "$ROOT/CREDITS.md" "$ROOT/local/release/"
   sh "$ROOT/tools/wiki_build.sh" >/dev/null || die "wiki build failed (tools/wiki_build.sh)" # bundles wiki/ and copies it to local/release/wiki (the launcher's Wiki tab)
   cat > "$ROOT/local/release/README.txt" <<'TXT'
@@ -93,8 +94,8 @@ Luanti Launcher (portable)
    On systems that are not SteamOS it needs libfuse2.
 2. The launcher keeps its settings next to itself (launcher-data/). Nothing is written to your home folder.
 3. luanti/ is our own Luanti (the launcher uses only this one; its worlds, games, mods and music live inside it).
-   games/destination is the game (Mineclonia with our mods built in); the Games tab installs it into luanti/.
-   Other mods and games: use the ContentDB tab, or "Open mods folder" / "Open games folder".
+   games/destination is the game (Mineclonia with our mods built in); the launcher installs it into luanti/ (Play tab banner, Settings > Games).
+   Other mods and games: use the Get more tab, or "Open mods folder" / "Open games folder".
 4. wiki/ is the wiki (the launcher's Wiki tab opens it; you can also open wiki/index.html in a browser).
 Licenses: LICENSE and CREDITS.md.
 TXT

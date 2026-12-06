@@ -33,6 +33,8 @@ contextBridge.exposeInMainWorld('api', {
   mcPlan: call('mcPlan'),
   mcImport: call('mcImport'),
   setFeatures: call('setFeatures'),
+  texturePacks: call('texturePacks'),
+  setTexturePack: call('setTexturePack'),
   saveSettings: call('saveSettings'),
   setGame: call('setGame'),
   launch: call('launch'),

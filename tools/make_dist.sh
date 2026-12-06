@@ -17,6 +17,7 @@ rm -rf "$ROOT/local/dist"; mkdir -p "$OUT/luanti" "$OUT/games"
 cp -p "$APP" "$OUT/"
 cp "$REL/LICENSE" "$REL/CREDITS.md" "$REL/README.txt" "$OUT/"
 cp -r "$REL/games/destination" "$OUT/games/"
+[ -d "$REL/textures" ] && cp -r "$REL/textures" "$OUT/textures"
 [ -f "$REL/wiki/index.html" ] && cp -r "$REL/wiki" "$OUT/wiki" || echo "note: no local/release/wiki (run tools/wiki_build.sh); the Wiki tab will be empty" >&2
 
 # the engine: program, libraries and its own data folders; empty places for worlds, games and mods

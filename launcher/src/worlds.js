@@ -13,9 +13,10 @@ function listWorlds(dataDir) {
     .sort((a, b) => a.localeCompare(b))
     .map((n) => {
       const p = path.join(root, n);
-      let mode = 'survival', gameid = '';
-      try { const mt = WorldMT.read(p); mode = modeOf(mt); gameid = mt.get('gameid') || ''; } catch { /* unreadable */ }
-      return { name: n, path: p, mode, creative: mode === 'creative', gameid };
+      let mode = 'survival', gameid = '', texturePack = '', played = 0;
+      try { const mt = WorldMT.read(p); mode = modeOf(mt); gameid = mt.get('gameid') || ''; texturePack = mt.get('launcher_texture_pack') || ''; } catch { /* unreadable */ }
+      for (const f of ['map.sqlite', 'world.mt']) { try { played = fs.statSync(path.join(p, f)).mtimeMs; break; } catch { /* next */ } }
+      return { name: n, path: p, mode, creative: mode === 'creative', gameid, texturePack, played };
     });
 }
 
@@ -208,6 +209,7 @@ function createWorld(dataDir, opts) {
     `gameid = ${opts.gameid}`, 'backend = sqlite3', 'player_backend = sqlite3', 'auth_backend = sqlite3', 'mod_storage_backend = sqlite3',
     `world_name = ${name}`, `game_mode = ${opts.mode}`, `creative_mode = ${opts.mode === 'creative' ? 'true' : 'false'}`, 'enable_damage = true', 'server_announce = false',
   ];
+  if (opts.texturePack && /^[A-Za-z0-9_-]{1,80}$/.test(opts.texturePack)) lines.push(`launcher_texture_pack = ${opts.texturePack}`);
   for (const m of opts.mods || []) lines.push(`load_mod_${m} = true`);
   lines.push(...require('./features').initialLines(require('./features').manifest(dataDir, opts.gameid), opts.features));
   fs.writeFileSync(path.join(dir, 'world.mt'), lines.join('\n') + '\n');
