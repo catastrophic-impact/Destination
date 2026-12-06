@@ -41,8 +41,26 @@ function dungeoneer.spawn_mobs(run, minp, layout)
 	dungeoneer._cur_type = run.type or "castle"
 	local kinds, cnt = dungeoneer.kinds_for(run.tier), COUNT[run.tier]
 	local n_total = 0
+	-- a monster needs two free blocks (props, pillars and walls are solid): when the wanted spot is taken, look around the room, else skip it
+	local function clear(pos)
+		for _, y in ipairs({ 0, 1 }) do
+			local def = core.registered_nodes[core.get_node(vector.offset(pos, 0, y, 0)).name]
+			if not def or def.walkable then return false end
+		end
+		return true
+	end
 	local function put(r, dx, dz, kind)
 		local pos = vector.new(minp.x + r.cx + dx, minp.y + r.y0 + 0.5, minp.z + r.cz + dz)
+		if not clear(vector.round(pos)) then
+			pos = nil
+			for _ = 1, 40 do
+				local hs = math.max(1, (r.hs or 2) - 1)
+				local ax, az = math.random(-hs, hs), math.random(-hs, hs)
+				local p = vector.new(minp.x + r.cx + ax, minp.y + r.y0 + 0.5, minp.z + r.cz + az)
+				if clear(vector.round(p)) and not (r.hex and dungeoneer.hex_outside(r.hs, ax, az, 1.5)) then pos = p; break end
+			end
+			if not pos then return end
+		end
 		local obj = core.add_entity(pos, kind)
 		if not obj then core.log("warning", "[dungeoneer] add_entity failed: " .. kind .. " at " .. core.pos_to_string(pos, 0)) end
 		local ent = dungeoneer.tag_mob(obj, run.id)

@@ -1,7 +1,6 @@
--- Dungeon TYPES (design 2026-11-30). A type decides: which monsters fill it (kinds = { {entity, first tier, last tier}, ... }; castle keeps the
--- tier lists of mobs.lua), which gods are likely on its legendaries (gods = theme ids of mods/legendary, drawn 5x as often as the others), and
--- where its tier 1 key drops (key_type_at below). The look (bricks, light, props) is the same for every type for now: only castle is built
--- visually; the other types differ in monsters and loot until their own blocks exist.
+-- Dungeon TYPES. A type decides: which monsters fill it (kinds = { {entity, first tier, last tier}, ... }; castle keeps the tier lists of
+-- mobs.lua), which gods are likely on its legendaries (gods = theme ids of mods/legendary, drawn 5x as often as the others), and where its
+-- tier 1 key drops (key_type_at below). Shape, palette and props of every type: generator.lua, dress.lua, rooms.lua, nodes.lua.
 dungeoneer.types = {
 	castle = { name = "Castle", gods = { "ares", "athena", "tyr", "odin" } },
 	catacombs = { name = "Catacombs", gods = { "hades", "hel", "loki" }, kinds = {

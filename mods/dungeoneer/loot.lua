@@ -1,4 +1,4 @@
--- Loot rules (design 2026-11-30, see devnotes/loot_session/README.md).
+-- Loot rules (design 2026-11-30).
 -- Material ladder: tier 1 leather/stone, 2 copper, 3 gold or chainmail, 4 iron, 5 diamond, 6 netherite. A dungeon of tier T drops gear of
 -- material 1..T (a tier-6 dungeon can drop a leather helmet), the boss chest guarantees material T.
 --  * Every monster of the dungeon: 5% to drop one gear piece; that piece is legendary 2%, else carries one random property 15%, else plain.

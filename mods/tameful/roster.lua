@@ -109,3 +109,14 @@ function tameful.refresh_tag(ent)
 		if ent.update_tag then ent:update_tag() end
 	end
 end
+
+-- Rename a pet from a window: control characters out, 32 characters at most, empty = unchanged. Returns true when renamed.
+function tameful.rename(rec, text)
+	local name = text:gsub("[%c]", ""):sub(1, 32)
+	if name == "" then return false end
+	rec.name = name
+	local ent = tameful.find_loaded(rec.id)
+	if ent then tameful.refresh_tag(ent) end
+	tameful.save()
+	return true
+end

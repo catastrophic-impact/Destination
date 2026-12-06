@@ -1,5 +1,5 @@
 -- Per-species pet stats (the Fabric Tameful 1.0.3 chart, for the animals Mineclonia has) + armor/crit/health application.
--- speed/jump are used by riding (not built yet); attack/armor/hp/crit are applied here.
+-- speed/jump are used by riding; attack/armor/hp/crit are applied here.
 tameful.WALK_SPEED = 6
 tameful.RABBIT_HOP_DELAY = 0.1
 tameful.MAX_LEG_CYCLES = 2.5 -- walk-cycle frames cap = animation length x this (cycles per second)
@@ -31,7 +31,6 @@ local STATS = {
 	["mobs_mc:rabbit"] = S(8, 2, "wood", "leather", 30, 5),
 	["mobs_mc:sheep"] = S(6, 1, "wood", "leather", 30, 5),
 	["mobs_mc:strider"] = S(6, 1, "stone", "chain", 40, 5),
-	["mobs_mc:turtle"] = S(4, 1, "stone", "netherite", 40, 5),
 	["mobs_mc:wolf"] = wolf, ["mobs_mc:dog"] = wolf,
 }
 local DEFAULT = S(8, 1, "wood", "leather", 40, 5) -- animals from other mods

@@ -1,5 +1,5 @@
 -- Riding: every land pet can be ridden with Mineclonia's generic "controls" driving (WASD steer, Space jump, Shift off).
--- Measured (tests/riding_spike): speed = 2.05 x movement_speed x drive_bonus; default jump ~1.25 blocks at jump_height 8.4.
+-- Measured (measured with a throwaway probe): speed = 2.05 x movement_speed x drive_bonus; default jump ~1.25 blocks at jump_height 8.4.
 local S = core.get_translator("tameful")
 local mob_class = mcl_mobs.mob_class
 local msg = tameful.msg

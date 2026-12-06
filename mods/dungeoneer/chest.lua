@@ -24,14 +24,22 @@ local function sealed(pos)
 	return run and not run.cleared
 end
 
-core.register_node("dungeoneer:chest", {
+-- what the loot chest and the side chest share (they differ in sealing, keys and the title of their window)
+local function chest_def(extra)
+	local def = {
+		tiles = { "dungeoneer_chest_top.png", "dungeoneer_chest_top.png", "dungeoneer_chest_side.png", "dungeoneer_chest_side.png", "dungeoneer_chest_side.png", "dungeoneer_chest_front.png" },
+		paramtype2 = "facedir", is_ground_content = false,
+		groups = { handy = 1, axey = 1, deco_block = 1, unmovable_by_piston = 1 },
+		sounds = mcl_sounds.node_sound_wood_defaults and mcl_sounds.node_sound_wood_defaults() or nil,
+		_mcl_blast_resistance = 2.5, _mcl_hardness = 2.5,
+		on_construct = function(pos) core.get_meta(pos):get_inventory():set_size("main", 27) end,
+	}
+	for k, v in pairs(extra) do def[k] = v end
+	return def
+end
+
+core.register_node("dungeoneer:chest", chest_def({
 	description = S("Dungeon Chest"),
-	tiles = { "dungeoneer_chest_top.png", "dungeoneer_chest_top.png", "dungeoneer_chest_side.png", "dungeoneer_chest_side.png", "dungeoneer_chest_side.png", "dungeoneer_chest_front.png" },
-	paramtype2 = "facedir", is_ground_content = false,
-	groups = { handy = 1, axey = 1, deco_block = 1, unmovable_by_piston = 1 },
-	sounds = mcl_sounds.node_sound_wood_defaults and mcl_sounds.node_sound_wood_defaults() or nil,
-	_mcl_blast_resistance = 2.5, _mcl_hardness = 2.5,
-	on_construct = function(pos) core.get_meta(pos):get_inventory():set_size("main", 27) end,
 	-- the next-tier key is only for a player who was inside when the boss died, only one each, and only while carrying no key
 	allow_metadata_inventory_take = function(pos, listname, index, stack, player)
 		if stack:get_name():find("^dungeoneer:key_") then
@@ -60,23 +68,17 @@ core.register_node("dungeoneer:chest", {
 		end
 		core.show_formspec(player:get_player_name(), "dungeoneer:chest", chest_form(pos, S("Dungeon Chest")))
 	end,
-})
+}))
 
 -- Side chests (1-3 per dungeon, in room corners): ordinary chests with standard loot, never sealed.
-core.register_node("dungeoneer:side_chest", {
+core.register_node("dungeoneer:side_chest", chest_def({
 	description = S("Dungeon Side Chest"),
-	tiles = { "dungeoneer_chest_top.png", "dungeoneer_chest_top.png", "dungeoneer_chest_side.png", "dungeoneer_chest_side.png", "dungeoneer_chest_side.png", "dungeoneer_chest_front.png" },
-	paramtype2 = "facedir", is_ground_content = false,
-	groups = { handy = 1, axey = 1, deco_block = 1, unmovable_by_piston = 1 },
-	sounds = mcl_sounds.node_sound_wood_defaults and mcl_sounds.node_sound_wood_defaults() or nil,
-	_mcl_blast_resistance = 2.5, _mcl_hardness = 2.5,
-	on_construct = function(pos) core.get_meta(pos):get_inventory():set_size("main", 27) end,
 	can_dig = function(pos) return core.get_meta(pos):get_inventory():is_empty("main") end,
 	on_blast = function() end,
 	on_rightclick = function(pos, node, player)
 		core.show_formspec(player:get_player_name(), "dungeoneer:chest", chest_form(pos, S("Dungeon Side Chest")))
 	end,
-})
+}))
 
 -- fill every side chest of a freshly built run (found by scanning the slot)
 function dungeoneer.fill_side_chests(run, minp, maxp)

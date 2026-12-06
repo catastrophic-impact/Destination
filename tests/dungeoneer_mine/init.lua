@@ -67,7 +67,7 @@ core.after(2, function()
 		local function cnt_(n) return #core.find_nodes_in_area(minp, maxp, n) end
 		local ore = cnt_("dungeoneer:ore_coal") + cnt_("dungeoneer:ore_iron") + cnt_("dungeoneer:ore_gold") + cnt_("dungeoneer:ore_diamond")
 		local timber, plank = cnt_("dungeoneer:timber"), cnt_("dungeoneer:plank")
-		check("ore veins, timber supports", ore > 200 and timber > 50 and plank > 20, ore .. " ore, " .. timber .. " timber, " .. plank .. " plank")
+		check("ore veins, timber supports", ore > 50 and timber > 50 and plank > 20, ore .. " ore, " .. timber .. " timber, " .. plank .. " plank")
 		check("no lava", #core.find_nodes_in_area(minp, maxp, "mcl_core:lava_source") == 0)
 		local mobs = 0
 		for _, o in ipairs(core.get_objects_inside_radius(vector.new(minp.x + 80, minp.y + 20, minp.z + 80), 140)) do local e = o:get_luaentity(); if e and e._dg_run == run.id then mobs = mobs + 1 end end

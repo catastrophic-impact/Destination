@@ -109,3 +109,7 @@ CHANGES
 - 2026-12-06: Luanti Fixes: split into smaller files, flood memory is pruned, new flood test, wiki lists the swap, damage and zoom fixes.
 - 2026-12-06: Identifiable: HQ gets the hide/show and hide-what-I-look-at buttons, the panel no longer stays hidden after dying with the settings open, name tag scan does less work.
 - 2026-12-06: Populations: villagers no longer collect a growing pile of pacing entries during the social hours, code split into smaller files, new test.
+- 2026-12-06: Tameful: code split into smaller files (taming, stable), shared helpers for renaming and where a pet appears, one upkeep pass, old test and comments cleaned up.
+- 2026-12-06: Tameful: a rider is dismounted properly (normal size, camera) when their pet is downed or put in the stable while they ride it; new test.
+- 2026-12-06: Dungeoneer: monsters are no longer placed inside walls or props, the Reset window only warns about items when a chest really holds some, the dungeon list is kept in memory, command and chest code tidied, tests brought up to date.
+- 2026-12-06: Red Alert: core code split into network, supply, gate and step files; tests brought up to date; wiki gets pictures of the Power Station, power bow bolts, Sentry Bot and Bot Station.

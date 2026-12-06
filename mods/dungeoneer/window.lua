@@ -32,23 +32,20 @@ local function window(player, run)
 	core.show_formspec(name, "dungeoneer:window", table.concat(fs))
 end
 
-local function confirm(player, run)
-	local name = player:get_player_name()
+local function confirm_formspec(player, run)
 	local W = 9
 	local cols = uikit.cols(0.5, W - 1, 0.2, 2)
-	-- anything with contents left inside (chest, grave) is warned about
-	local minp, maxp = mv.slot_area("dungeon", run.slot)
-	local left = 0
-	for _, p in ipairs(core.find_nodes_with_meta(minp, maxp)) do
-		local n = core.get_node(p).name
-		if n:find("chest") or n:find("grave") or n:find("barrel") then left = left + 1 end
-	end
+	local left = dungeoneer.has_contents(run) -- a chest or grave of the players that still holds items (not the dungeon's own chests)
 	local fs = { uikit.begin(player, W, 5.2), uikit.panel(0.25, 0.9, W - 0.5, 2.2), uikit.title(W, S("Reset the dungeon?")),
 		uikit.text(0.6, 1.1, W - 1.2, 1.9, S("The dungeon and its portal are removed. The frame stays: light it again with a key.") ..
-			(left > 0 and ("\n" .. S("A chest or grave inside still holds items: they are lost.")) or "")) }
+			(left and ("\n" .. S("A chest or grave inside still holds items: they are lost.")) or "")) }
 	fs[#fs + 1] = "button[" .. cols[1].x .. ",3.7;" .. cols[1].w .. ",0.8;really;" .. core.formspec_escape(S("Reset")) .. "]"
 	fs[#fs + 1] = "button_exit[" .. cols[2].x .. ",3.7;" .. cols[2].w .. ",0.8;back;" .. core.formspec_escape(S("Back")) .. "]"
-	core.show_formspec(name, "dungeoneer:confirm", table.concat(fs))
+	return table.concat(fs)
+end
+dungeoneer._confirm_formspec = confirm_formspec
+local function confirm(player, run)
+	core.show_formspec(player:get_player_name(), "dungeoneer:confirm", confirm_formspec(player, run))
 end
 
 -- where a player who came through the portal goes back to: a block or so off the portal on the side they came from, facing away

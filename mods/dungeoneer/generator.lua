@@ -1,14 +1,15 @@
--- Castle dungeon: ONE linear path of rooms joined by corridors (no branches, no choices). The start room is at the west edge, the boss room
--- at the end of the path (east edge). Layout is random from a seed (PcgRandom): a random self-avoiding walk over the 6 x 5 grid; some cells on
--- the path are corridor-only "halls" (longer hallways between rooms). Rooms get different sizes, lanterns light everything. All coordinates are absolute (slot min corner given).
--- dungeoneer.layout(seed, tier) -> pure data (offsets from the slot corner); dungeoneer.build(minp, maxp, layout, cb) writes it.
+-- Dungeon layouts and the builder. The castle (and the types built on grid_layout): ONE linear path of rooms joined by corridors (no branches,
+-- no choices). The start room is at the west edge, the boss room at the end of the path. Layout is random from a seed (PcgRandom): a random
+-- self-avoiding walk over the 6 x 5 grid; some cells on the path are corridor-only "halls" (longer hallways between rooms). Rooms get different
+-- sizes, lanterns light everything.
+-- dungeoneer.layout(seed, tier, type) -> pure data (offsets from the slot corner); dungeoneer.build(minp, maxp, layout, cb) writes it.
 local GX, GZ, PITCH = 6, 5, 25        -- 6 x 5 cells of 25 nodes = 150 x 125 nodes (a slot is 160 x 80 x 160)
 local MARGIN = 5
 local FLOOR_Y = 16                    -- offset of the floor top above the slot bottom
 local ROOM_H = 9                      -- interior height of a room (r.h overrides it: the sunken tower hall is taller)
 local function rh(r) return r.h or ROOM_H end
-local COR_H, COR_HALF = 4, 1
-local LEVEL_H = 12                  -- height of one level (a ramp drops/climbs this much over 12 nodes)          -- corridor interior height, half width (3 wide)
+local COR_H, COR_HALF = 4, 1          -- corridor interior height, half width (3 wide)
+local LEVEL_H = 12                  -- height of one level (a ramp drops/climbs this much over 12 nodes)
 
 dungeoneer.slot_size = { x = 160, y = 80, z = 160 }
 

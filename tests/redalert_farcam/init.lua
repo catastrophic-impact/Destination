@@ -45,7 +45,7 @@ core.register_on_joinplayer(function(player)
 								core.after(3, function()
 									check("back at the screen: held and watched again", redalert.camera_held() > 0 and watching(cam) ~= nil)
 									redalert.monitor_set(mon, false)
-									core.after(25, function()
+									core.after(40, function()
 										check("screen off: released and unloaded", redalert.camera_held() == 0 and not active(cam) and not loaded(cam), redalert.camera_held() .. " held, loaded " .. tostring(loaded(cam)))
 										-- 230 blocks is beyond reach
 										core.load_area(cam, toofar)

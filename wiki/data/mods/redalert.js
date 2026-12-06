@@ -55,6 +55,7 @@ WIKI.mod({
           "**Power Hopper:** a hopper for a network, shaped and placed like a normal one. It takes in through the top (a container or minecart above it) and puts out through its tube: down when placed on a block, sideways when placed against a block's side. The **Horizontal Power Hopper** lies on its side: it takes in at its mouth (a container or minecart there) and puts out through the tube on the other end, so a cart can be unloaded on the same level. A screwdriver turns it any way, also mouth down to lift items. Rotate it with a screwdriver. It sends a short redstone pulse 2 seconds after its last move, which can drive a golden rail. Stock hoppers cost nothing unless a redstone signal switches them.",
           "**Sorting:** both Power Hoppers have five sample slots. Click an item onto one to mark it (nothing is used up). With samples the hopper takes in only those items, from containers, furnaces, carts and from other hoppers pushing into it; the rest stays where it is. No samples = everything. The item name counts, so a worn tool matches a new one. You can still put anything in by hand. Chiseled bookshelves are not taken from while sorting. Vanilla hoppers do not sort."
         ] },
+        { shots: [ { img: "img/shots/redalert/station_window.jpg", cap: "The Power Station: a crafting grid, a battery slot, and a Charge here slot that fills a tool or armour piece from the network" }, { img: "img/shots/redalert/bolt.jpg", cap: "Power bow bolts: one held side on, one flying away" } ] },
         { table: { head: ["Machine", "Recipe (rows from top to bottom)"], rows: [
           ["Redstone Grinder", "Iron ingot, flint, iron ingot / iron ingot, redstone dust, iron ingot / three cobblestone"],
           ["Redstone Furnace", "Three iron ingots / iron ingot, furnace, iron ingot / three redstone dust"],
@@ -107,7 +108,9 @@ WIKI.mod({
           "Below a quarter of its battery it walks to the nearest free, powered **Charging Pad** within 24 blocks of its spot, steps to the middle of it, charges at up to 20 power per second and goes back. One pad serves one bot at a time. The bot's window shows charge and health as they change. A hurt bot goes there too whenever it sees nothing to fight, and heals 1 health per second; on the pad it stays and throws until healed. The pad costs 1 more power per second while a bot uses it.",
           "40 health. At 0 it drops as a **Broken Sentry Bot** with its battery and list; the Bot Station repairs it."
         ] },
+        { shots: [ { img: "img/shots/redalert/sentry.jpg", cap: "A Sentry Bot with a Charging Pad (left) and a Bot Station (right)" } ] },
         { p: "**Bot Station:** builds and repairs bots on a powered network, 10 seconds and 1 power per second. The parts may lie anywhere in its grid." },
+        { shots: [ { img: "img/shots/redalert/botstation.jpg", cap: "The Bot Station window: pick a bot, put the parts anywhere in the grid" } ] },
         { table: { head: ["What", "Recipe"], rows: [
           ["Bot Station (crafting table)", "Iron ingot, redstone dust, iron ingot / power wire, crafting table, power wire / iron ingot, redstone dust, iron ingot"],
           ["Charging Pad (crafting table)", "Three iron ingots / three power wire / three stone"],

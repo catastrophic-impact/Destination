@@ -1,5 +1,5 @@
 -- Immersive taming: every animal has foods. The same food heals it, breeds it and tames it (see pets.lua).
--- Item entries are item names, or "group:<name>". The lists are the project's own design (devnotes/tameful.md).
+-- Item entries are item names, or "group:<name>". The lists are the project's own design.
 local seeds = { "mcl_farming:wheat_seeds", "mcl_farming:melon_seeds", "mcl_farming:pumpkin_seeds", "mcl_farming:beetroot_seeds" }
 local meats = {
 	"mcl_mobitems:porkchop", "mcl_mobitems:cooked_porkchop", "mcl_mobitems:beef", "mcl_mobitems:cooked_beef",

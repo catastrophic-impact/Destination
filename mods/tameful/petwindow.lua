@@ -100,12 +100,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		return true
 	end
 	if fields.rename and fields.newname then
-		local name = fields.newname:gsub("[%c]", ""):sub(1, 32)
-		if name ~= "" then
-			rec.name = name
-			tameful.refresh_tag(ent)
-			tameful.save()
-		end
+		tameful.rename(rec, fields.newname)
 	elseif fields.follow then tameful.set_mode(ent, "follow")
 	elseif fields.stay then tameful.set_mode(ent, "stay")
 	elseif fields.relax then tameful.set_mode(ent, "relax")

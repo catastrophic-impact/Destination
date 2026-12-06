@@ -58,11 +58,7 @@ function tameful.release(pname, id)
 			t.order = ""
 			t._tameful_epoch = rec.epoch
 			if rec.hp_max and (t.health or 0) <= 0 then t.health = rec.hp_max end
-			local ppos, dir = player:get_pos(), player:get_look_dir()
-			local pos = vector.new(ppos.x + dir.x * 2, ppos.y + 0.6, ppos.z + dir.z * 2)
-			local n = core.get_node_or_nil(pos)
-			if not n or not core.registered_nodes[n.name] or core.registered_nodes[n.name].walkable then pos = vector.offset(ppos, 0, 0.6, 0) end
-			local obj = core.add_entity(pos, rec.kind, core.serialize(t))
+			local obj = core.add_entity(tameful.spawn_pos(player), rec.kind, core.serialize(t))
 			ent = obj and obj:get_luaentity()
 		end
 		mark_released(id)

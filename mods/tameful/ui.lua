@@ -250,13 +250,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 			end
 			return true
 		elseif fields.rename and rec and fields.newname then
-			local name = fields.newname:gsub("[%c]", ""):sub(1, 32)
-			if name ~= "" then
-				rec.name = name
-				local ent = tameful.find_loaded(id)
-				if ent then tameful.refresh_tag(ent) end
-				tameful.save()
-			end
+			tameful.rename(rec, fields.newname)
 		elseif fields.petwin and rec then
 			local ent = tameful.find_loaded(id)
 			if ent and vector.distance(ent.object:get_pos(), player:get_pos()) < 8 then

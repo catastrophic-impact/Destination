@@ -11,7 +11,7 @@ core.register_on_joinplayer(function(player)
 			for x = 0, 24 do core.set_node(P(x, 1, 0), { name = "mcl_minecarts:rail" }); core.set_node(P(x, 1, 9), { name = "mcl_minecarts:rail" }) end
 			core.after(1, function()
 				local function drop(p, item) local o = core.add_item(p, item); o:set_velocity(vector.zero()); return o end
-				local near1, near2 = drop(P(8, 1, 1), "mcl_core:stick 3"), drop(vector.offset(P(14, 1, -2), 0, 0, 0.2), "mcl_core:cobble 5")
+				local near1, near2 = drop(P(8, 1, 1), "mcl_core:stick 3"), drop(P(14, 1, -1), "mcl_core:cobble 5")
 				local far, idle = drop(P(10, 1, 4), "mcl_core:stick 1"), drop(P(10, 1, 10), "mcl_core:stick 1")
 				local function cart(z, charge)
 					local obj = core.add_entity(P(1, 1, z), "mcl_minecarts:redalert_forester_minecart"); local e = obj:get_luaentity()

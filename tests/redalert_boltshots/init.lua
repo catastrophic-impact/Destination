@@ -8,9 +8,9 @@ core.register_on_joinplayer(function(player)
 		core.after(1, function()
 			local eye = vector.offset(player:get_pos(), 0, 1.5, 0)
 			-- one held still side on, close by; one flying away, seen from behind
-			local side = core.add_entity(vector.offset(eye, -0.4, 0, 2), redalert.bows.BOLT)
+			local side = core.add_entity(vector.offset(eye, -0.22, 0, 1.1), redalert.bows.BOLT)
 			side:set_yaw(0)
-			local flying = core.add_entity(vector.offset(eye, 0.5, -0.1, 2), redalert.bows.BOLT)
+			local flying = core.add_entity(vector.offset(eye, 0.25, -0.05, 1.1), redalert.bows.BOLT)
 			flying:set_velocity(vector.new(0, 0, 0.3)); flying:set_yaw(-math.pi / 2)
 			for _, o in ipairs({ side, flying }) do o:get_luaentity()._startpos = o:get_pos(); o:get_luaentity():do_particle() end
 			core.after(1, function() log("SHOT_READY redalert_bolt"); core.after(12, function() log("SHOTS_DONE") end) end)

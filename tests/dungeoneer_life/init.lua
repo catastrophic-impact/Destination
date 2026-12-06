@@ -16,8 +16,8 @@ core.after(2, function()
 	dungeoneer.set_setting("grave_grace_minutes", "60")
 	check("reset_on_death true/false, junk refused", dungeoneer.set_setting("reset_on_death", "true") and dungeoneer.reset_on_death() and dungeoneer.set_setting("reset_on_death", "false") and not dungeoneer.reset_on_death() and not dungeoneer.set_setting("reset_on_death", "maybe"))
 	local cmd = core.registered_chatcommands.dungeon
-	local ok = cmd.func("nobody", "setting reset_minutes 7")
-	check("/dungeon setting works", ok == true and dungeoneer.reset_minutes() == 7)
+	local ok = cmd.func("nobody", "setting reset_minutes 7") -- /dungeon is gated on Creative mode (luanti_fixes): a Survival caller is refused
+	check("/dungeon is refused outside Creative", ok == false and dungeoneer.reset_minutes() == 5, tostring(ok) .. " " .. tostring(dungeoneer.reset_minutes()))
 	dungeoneer.set_setting("reset_minutes", "10")
 
 	dungeoneer.new_run(1, function(run)
@@ -25,10 +25,13 @@ core.after(2, function()
 		local L = dungeoneer.run_layout(run)
 		-- grave grace: our own loot chest does not count; a chest with items does
 		check("no contents at first (the boss chest does not count)", dungeoneer.has_contents(run) == false)
+		local pl = core.get_player_by_name("tester")
+		check("reset window: no 'items are lost' warning for a fresh dungeon", pl and not dungeoneer._confirm_formspec(pl, run):find("still holds items", 1, true))
 		local cp = vector.new(minp.x + L.start.cx + 2, minp.y + L.start.y0, minp.z + L.start.cz + 2)
 		core.set_node(cp, { name = "mcl_chests:chest_small" })
 		core.get_meta(cp):get_inventory():set_stack("main", 1, ItemStack("mcl_core:diamond 2"))
 		check("a chest with items counts", dungeoneer.has_contents(run) == true)
+		check("reset window: warns when a chest still holds items", pl and dungeoneer._confirm_formspec(pl, run):find("still holds items", 1, true) ~= nil)
 		dungeoneer.empty_since[run.id] = os.time() - 11 * 60
 		local left = dungeoneer.seconds_left(run)
 		check("grace: 11 min empty, 10 + 60 allowed -> ~59 min left", left > 58 * 60 and left <= 59 * 60 + 5, tostring(left))

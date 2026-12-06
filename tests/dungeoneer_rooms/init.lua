@@ -46,7 +46,7 @@ local function step(i)
 				local p = ent.object:get_pos(); n = n + 1
 				local def = core.registered_nodes[core.get_node(vector.round(p)).name]
 				local up = core.registered_nodes[core.get_node(vector.offset(vector.round(p), 0, 1, 0)).name]
-				if not def or not up or def.walkable or up.walkable then bad = bad + 1; log("  stuck mob " .. ent.name .. " at " .. core.pos_to_string(vector.round(p))) end
+				if not def or not up or def.walkable or up.walkable then bad = bad + 1; log("  stuck mob " .. ent.name .. " at " .. core.pos_to_string(vector.round(p)) .. " y=" .. p.y .. " in " .. core.get_node(vector.round(p)).name .. " above " .. core.get_node(vector.offset(vector.round(p), 0, 1, 0)).name) end
 			end
 		end
 		check(tname .. ": monsters not inside blocks", bad == 0 and n > 0, "mobs=" .. n .. " bad=" .. bad)

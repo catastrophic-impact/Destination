@@ -8,11 +8,11 @@ local defaults = {
 	max_summoned = 1,      -- max pets out in the world at once (0 = unlimited)
 	downed_seconds = 30,   -- recovery time of a downed pet in the stable
 	immortal = true,       -- pets are downed instead of dying for good
-	follow_teleport = 24,
+	follow_teleport = 24,  -- a following pet farther away than this is brought next to you
 	show_name = true,      -- write the pet's name above it
 	show_health = false,   -- and its health on its own line
 	show_owner = false,    -- and its owner on its own line
-	regen_health = true,   -- pets heal 1 health every 2 s after 10 s without damage  -- a following pet farther away than this is brought next to you
+	regen_health = true,   -- pets heal 1 health every 2 s after 10 s without damage
 }
 local stored = core.deserialize(storage:get_string("settings")) or {}
 
