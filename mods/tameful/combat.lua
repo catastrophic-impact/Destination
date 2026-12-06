@@ -43,8 +43,14 @@ local function is_ally(ent, obj)
 	return e.owner == ent.owner and e.tamed
 end
 
+local function peace(ent, obj) -- Conflict Resolution forbids this pet to hurt it (no chasing what it cannot hurt)
+	local cr = rawget(_G, "conflictresolution") -- not there when the world feature is off
+	return cr ~= nil and cr.blocked(obj, ent.owner) ~= nil
+end
+
 local function valid_target(ent, obj, aggressive_scan)
 	if not obj or not obj:is_valid() or is_ally(ent, obj) then return false end
+	if peace(ent, obj) then return false end
 	local e = obj:get_luaentity()
 	if obj:is_player() then
 		return core.settings:get_bool("enable_pvp", true) and not core.is_creative_enabled(obj:get_player_name())
@@ -98,7 +104,7 @@ function tameful.target_rule(self, self_pos, dtime, obj, is_current)
 	if att == "passive" or self.order == "sit" then return nil end
 	local now = core.get_gametime()
 	if obj and is_current and obj:is_valid() then
-		if vector.distance(self_pos, obj:get_pos()) > GIVE_UP_DIST
+		if peace(self, obj) or vector.distance(self_pos, obj:get_pos()) > GIVE_UP_DIST
 				or now - (self._tameful_engaged_at or now) > GIVE_UP_TIME then
 			self._tameful_ignore_until = now + 2
 			return nil

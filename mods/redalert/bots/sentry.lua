@@ -117,6 +117,8 @@ local function flat(a, b) local x, z = a.x - b.x, a.z - b.z; return math.sqrt(x 
 
 local function wanted(e, obj)
 	if obj == e.object or not obj:is_valid() then return false end
+	local cr = rawget(_G, "conflictresolution") -- not there when the world feature is off
+	if cr and cr.blocked(obj, e._ra_owner) then return false end
 	local le = obj:get_luaentity()
 	if le then return le.is_mob == true and not le.dead and (le.health or 0) > 0 and (e._ra_targets or {})[le.name] == true end
 	if not obj:is_player() then return false end

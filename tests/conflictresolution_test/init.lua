@@ -15,6 +15,139 @@ local function mods(victim, dmg, src, direct, typ) -- what the modifier chain le
 	return mcl_damage.run_modifiers(victim, dmg, reason)
 end
 local function hp(o) local e = o:get_luaentity(); return e and e.health or o:get_hp() end
+-- whole attacks through Mineclonia's own paths: a forbidden one must leave no trace, the same one on a wild animal is the control
+local function attacks(player, at)
+	local cr = conflictresolution
+	cr.set("pvp", false); cr.set("protect_pets", true)
+	mcl_damage.heal_player(player, 20)
+	local steps, i = {}, 0
+	local function step(wait, fn) steps[#steps + 1] = { wait, fn } end
+	local function run() i = i + 1; local s = steps[i]; if s then core.after(s[1], function() s[2](); run() end) end end
+	local function cow(dx, dz, owner)
+		local o = core.add_entity(vector.offset(at, dx, 0, dz), "mobs_mc:cow")
+		local e = o:get_luaentity()
+		if owner then e.tamed, e.owner, e._tameful_wrapped = true, owner, false end -- or Tameful adopts it and stables it
+		return o, e
+	end
+	local function ready(o, e) o:set_properties({ hp_max = 100 }); e.health = 100; mcl_burning.extinguish(o) end
+	local function fire_sword()
+		local s = ItemStack("mcl_tools:sword_iron"); mcl_enchanting.enchant(s, "fire_aspect", 2); player:set_wielded_item(s)
+		return s:get_tool_capabilities()
+	end
+	-- a pair: alice's pet at x = -3, a wild cow at x = 3; `fn` attacks one of them. `report` reads both after `wait` seconds
+	local function pair(dz, wait, fn, report)
+		local po, pe, wo, we
+		step(0.5, function() po, pe = cow(-4, dz, "alice"); wo, we = cow(4, dz) end)
+		step(0.6, function() ready(po, pe); ready(wo, we); fn(po, pe); fn(wo, we) end)
+		step(wait, function() report(po, pe, wo, we); if po:is_valid() then po:remove() end; if wo:is_valid() then wo:remove() end end)
+	end
+	local seen = {}
+	pair(0, 0.1, function(o, e)
+		local caps = fire_sword()
+		o:punch(player, 1, caps, vector.new(0, 0, 1))
+		seen[e] = { burning = mcl_burning.is_burning(o), speed = math.floor(math.abs(o:get_velocity().z) * 10) / 10, attacker = e._recent_attacker == player }
+	end, function(_, pe, _, we)
+		local p, w = seen[pe], seen[we]
+		check("punch on another's pet: no fire, knockback or anger", not p.burning and p.speed < 3 and not p.attacker and pe.health == 100, dump(p):gsub("%s+", " "))
+		check("control: the same punch affects a wild cow", w.burning and w.speed > 3 and w.attacker, dump(w):gsub("%s+", " "))
+	end)
+	local function arrow(o)
+		local a = core.add_entity(vector.offset(o:get_pos(), 0, 1, -2), "mcl_bows:arrow_entity")
+		local ae = a:get_luaentity(); ae._shooter, ae._source_object, ae._damage = player, player, 6
+		a:set_velocity(vector.new(0, 0, 20)); mcl_burning.set_on_fire(a, 100)
+		return a, ae
+	end
+	pair(3, 0.1, function(o, e)
+		local a, ae = arrow(o)
+		seen[e] = { hit = ae:on_hit_object(o, e) == true, burning = mcl_burning.is_burning(o) }
+		a:remove()
+	end, function(_, pe, _, we)
+		check("flaming arrow flies through another's pet", not seen[pe].hit and not seen[pe].burning)
+		check("control: it hits and ignites a wild cow", seen[we].hit and seen[we].burning)
+	end)
+	for _, kind in ipairs({ "splash", "lingering" }) do
+		pair(kind == "splash" and 6 or 14, 3.5, function(o)
+			local above = vector.offset(o:get_pos(), 0, 2.5, 0)
+			local name = "mcl_potions:poison_" .. kind
+			if kind == "splash" then mcl_potions.throw_splash(name, vector.new(0, -1, 0), above, player, 0, 0)
+			else
+				local f = core.add_entity(above, name .. "_flying")
+				local fe = f:get_luaentity(); fe._thrower, fe._potency, fe._plus = "tester", 0, 0
+				fe._effect_list = core.registered_items[name]._effect_list
+				f:set_velocity(vector.new(0, -8, 0))
+			end
+		end, function(po, _, wo)
+			local p, w = mcl_potions.has_effect(po, "poison"), mcl_potions.has_effect(wo, "poison")
+			check(kind .. " poison: another's pet is spared, a wild cow is poisoned", not p and w, "pet=" .. tostring(p) .. " wild=" .. tostring(w))
+		end)
+	end
+	step(32, function() end) -- the poison clouds are over
+	pair(22, 3.5, function(o)
+		local f = core.add_entity(vector.offset(o:get_pos(), 0, 2.5, 0), "mcl_potions:harming_lingering_flying")
+		local fe = f:get_luaentity(); fe._thrower, fe._potency, fe._plus = "tester", 0, 0
+		f:set_velocity(vector.new(0, -8, 0))
+	end, function(_, pe, _, we)
+		check("lingering harming cloud: another's pet is spared, a wild cow is hurt", pe.health == 100 and we.health < 100, "pet=" .. pe.health .. " wild=" .. we.health)
+	end)
+	pair(30, 1, function(o)
+		local t = core.add_entity(vector.offset(o:get_pos(), 0, 1, -4), "mcl_tridents:trident")
+		local te = t:get_luaentity(); te._shooter, te._itemstack = "tester", ItemStack("mcl_tridents:trident")
+		te._prev_pos = t:get_pos()
+		t:set_velocity(vector.new(0, -2, 20))
+	end, function(_, pe, _, we)
+		check("trident: passes another's pet, hits a wild cow", pe.health == 100 and we.health < 100, "pet=" .. pe.health .. " wild=" .. we.health)
+	end)
+	step(0.5, function()
+		local pos = vector.offset(at, 8, 0, 0)
+		core.set_node(pos, { name = "mcl_tnt:tnt" })
+		local a, ae = arrow(player); ae._stuckin = pos
+		core.registered_nodes["mcl_tnt:tnt"]._on_arrow_hit(pos, ae)
+		a:remove()
+		local found
+		for _, o in ipairs(core.get_objects_inside_radius(pos, 2)) do
+			local en = o:get_luaentity(); if en and en.name == "mcl_tnt:tnt" then found = en; o:remove() end
+		end
+		check("TNT lit by a flaming arrow remembers the shooter", found and found._cr_igniter == "tester", found and tostring(found._cr_igniter) or "no TNT")
+	end)
+	-- a player as the victim, punched by alice's pet
+	local po, pe
+	local calls, knockback = 0, mcl_player.player_knockback
+	step(0.5, function() po, pe = cow(0, 2, "alice") end)
+	step(0.6, function()
+		mcl_player.player_knockback = function(...) calls = calls + 1; return knockback(...) end
+		local caps = { full_punch_interval = 1, damage_groups = { fleshy = 4 } }
+		local hp = player:get_hp()
+		player:punch(po, 1, caps, vector.new(0, 0, -1))
+		check("pvp off: a pet's punch on a player does nothing", calls == 0 and player:get_hp() == hp, calls .. " hp " .. hp .. " -> " .. player:get_hp())
+		check("pvp off: Tameful pets do not target the player", tameful._valid_target(pe, player) == false)
+		cr.set("pvp", true)
+		player:punch(po, 1, caps, vector.new(0, 0, -1))
+		check("control, pvp on: the punch hurts and knocks back", calls == 1 and player:get_hp() < hp, calls .. " hp " .. hp .. " -> " .. player:get_hp())
+		cr.set("pvp", false)
+		po:remove()
+		mcl_damage.heal_player(player, 20)
+	end)
+	-- alice's sentry bot is told to attack cows: it may shoot the wild one only
+	local bot, pet, pete, wild, wilde
+	step(0.5, function()
+		local B = redalert.bots
+		bot = B.deploy(ItemStack(B.ITEM), vector.offset(at, 0, 0, -12), "alice"):get_luaentity()
+		bot._ra_targets["mobs_mc:cow"] = true
+		pet, pete = cow(-3, -12, "alice2")
+		wild, wilde = cow(5, -12)
+	end)
+	step(0.6, function()
+		ready(pet, pete); ready(wild, wilde)
+		redalert.bots.set_battery(bot, redalert.cell_set(ItemStack("redalert:cell_iron"), 300))
+		local r = { type = "mob", source = bot.object, direct = bot.object }
+		check("a sentry bot's hit counts as its owner's", cr.attacker_name(r) == "alice")
+	end)
+	step(6, function()
+		check("sentry bot leaves another's pet alone and shoots the wild cow", pete.health == 100 and wilde.health < 100, "pet=" .. pete.health .. " wild=" .. wilde.health)
+	end)
+	step(0.2, function() log("SCENARIO_DONE"); core.request_shutdown("done") end)
+	run()
+end
 core.register_on_joinplayer(function(player)
 	if player:get_player_name() ~= "tester" then return end
 	core.after(18, function()
@@ -27,7 +160,7 @@ core.register_on_joinplayer(function(player)
 		-- a pet owned by someone else, and one owned by the tester
 		local function tamed_cow(dx, owner)
 			local o = core.add_entity(vector.offset(base, dx, 0, 3), "mobs_mc:cow")
-			local e = o:get_luaentity(); e.tamed = true; e.owner = owner
+			local e = o:get_luaentity(); e.tamed = true; e.owner = owner; e._tameful_wrapped = false -- (no adoption)
 			core.after(0.6, function() o:set_properties({ hp_max = 100 }); e.health = 100 end)
 			return o, e
 		end
@@ -109,7 +242,7 @@ core.register_on_joinplayer(function(player)
 			deliver(player, "conflictresolution:main", { pvp = "true" }); check("screen toggles PvP", cr.get("pvp") == true)
 			deliver(player, "conflictresolution:main", { pvp = "false" })
 			check("screen builds", core.registered_chatcommands["cr"].func("tester", "") == true)
-			log("SCENARIO_DONE"); core.request_shutdown("done")
+			attacks(player, vector.offset(base, 0, 0, 8))
 		end)
 	end)
 end)

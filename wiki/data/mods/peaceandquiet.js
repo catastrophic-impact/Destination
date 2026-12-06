@@ -9,9 +9,11 @@ WIKI.mod({
     sections: [
       { id: "features", title: "What it does", blocks: [
         { ul: [
-          "Advancement popups and their sound are hidden. You still earn the advancement, its prizes and its experience.",
-          "The advancement line in chat stays.",
-          "Each player chooses for themselves. Hidden by default.",
+          "The popup and its sound are hidden for every kind: **Advancement Made**, **Goal Reached**, **Challenge Complete** and hidden advancements.",
+          "You still earn the advancement, its prizes and its experience.",
+          "The advancement line in chat stays, unless the server has turned it off (`mcl_showAdvancementMessages = false`).",
+          "Each player chooses for themselves. Hidden by default. The choice is remembered in that world.",
+          "It is a world feature: you can switch it off for a world in the launcher. The popups then show as in plain Mineclonia.",
           "Recipe, tutorial and system popups don't exist in Mineclonia, so there is nothing else to hide."
         ] },
         { shots: [ { img: "img/shots/peaceandquiet/screen.jpg", cap: "The Peace and Quiet screen" } ] }

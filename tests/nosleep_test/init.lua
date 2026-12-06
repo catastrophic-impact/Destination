@@ -47,9 +47,28 @@ core.register_on_joinplayer(function(player)
 		bars = {}
 		core.chat_send_player("tester", "hello")
 		check("other chat untouched", #bars == 0)
+		-- straw bed: no lying down while sleeping is off
+		local sp = vector.round(player:get_pos()):offset(-2, 0, 0) -- within reach, or Mineclonia would refuse by itself
+		local sf = vector.add(sp, core.facedir_to_dir(0))
+		for _, p in ipairs({ sp, sf, vector.offset(sp, 0, 1, 0), vector.offset(sf, 0, 1, 0) }) do core.set_node(p, { name = "air" }) end
+		core.set_node(sp, { name = "mcl_beds:straw_bed", param2 = 0 }); core.set_node(sf, { name = "mcl_beds:straw_bed_top", param2 = 0 })
+		local spawn_before = meta:get_string("mcl_beds:spawn")
+		core.set_timeofday(0.0)
+		mcl_beds.on_rightclick(sp, player, true, true)
+		check("straw bed: not sleeping, says so", not mcl_beds.player["tester"] and last():find("You can't sleep", 1, true) ~= nil, last())
+		check("straw bed: respawn point unchanged", meta:get_string("mcl_beds:spawn") == spawn_before)
+		local function screen_says(text) local fs = ""; local show = core.show_formspec
+			core.show_formspec = function(_, _, f) fs = f end; core.registered_chatcommands.nosleep.func("tester", ""); core.show_formspec = show
+			return fs:find(text, 1, true) ~= nil end
+		check("screen note while sleeping is off", screen_says("Beds set your respawn point"))
 		-- allow_sleeping on: vanilla path (at night it lets you sleep)
 		for _, f in ipairs(core.registered_on_player_receive_fields) do f(player, "nosleep:main", { allow = "true" }) end
 		check("allow_sleeping toggles via the screen", nosleep.allow_sleeping() == true)
+		check("screen note follows the switch", screen_says("You can sleep at night and skip it."))
+		core.set_timeofday(0.0)
+		mcl_beds.on_rightclick(sp, player, true, true)
+		check("allowed: straw bed works again", mcl_beds.player["tester"] ~= nil)
+		mcl_beds.kick_player(player)
 		core.set_timeofday(0.0)
 		mcl_beds.on_rightclick(top, player, true, false)
 		check("allowed: vanilla sleeping works at night", mcl_beds.player["tester"] ~= nil)

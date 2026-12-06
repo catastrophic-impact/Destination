@@ -19,20 +19,20 @@ Destination = Mineclonia (unchanged, at the commit in `patches/BASE.txt`) + `pat
 | `redalert` | **Red Alert**: redstone signals, power lets things act. Doors and pistons pay when they move, lamps while lit; a lever, button or pressure plate worked by hand makes a little power of its own. Batteries, coal and solar generators, orange power wire for floors, walls and ceilings, Power Frames and Junctions, grinder, powered furnace, Power Hopper, Wood and Station Rails, cart batteries (copper to netherite), and powered carts with a battery slot and tools: Forester, Harvest, Mining (which can take its track up again on the way back) and Chest Cart. Tool carts start working once they have stopped at a powered Station Rail. Security Cameras and Monitors: a truly live picture (needs the bundled engine), monitors that join into 2x2 screens, aiming, swivel and zoom from the monitor, and cameras up to 200 blocks away. A world feature, on by default and fixed when the world is created. |
 | `dungeoneer` | Linear dungeons in their own dimension: a portal and keys (tiers 1-6), nine dungeon types, monsters placed by hand, a boss with abilities, loot chests and automatic clean-up. |
 | `legendary` | God-themed legendary gear with special effects, found in dungeons or struck by lightning. |
-| `medieval_weapons` | Nine weapon types in six materials, found as dungeon loot. |
+| `medieval_weapons` | **Medieval Weapons**: nine weapon types (saber, rapier, dagger, spear, pike, battle axe, mace, halberd, great sword) in six materials, found only as dungeon loot. The great sword sweeps and the mace knocks enemies back. |
 | `multiversatile` | Extra dimensions as bands of heights in the one map, with height limits, per-player sky and light, travel with return points and reusable areas. A library for other mods. |
 | `tameful` | Tame almost any animal with a lead. Pets follow, stay, can be ridden and are kept in a roster. |
 | `populations` | Villagers become named men and women with skins, families, health and the will to fight back, and they keep some personal space. |
 | `bees` | Natural and crafted hives, bees that fly home, get angry and sting, hive breaking and harvesting. |
-| `spawnmanager` | A few more land animals, and a separate small limit for rare ones such as wild bees. |
+| `spawnmanager` | **Spawn Manager**: a higher limit for land animals (14 instead of 10) and a separate small limit (3) for rare ones such as wild bees. Changeable in `minetest.conf`. |
 | `mobcrate` | Pack a mob into an item and let the same mob out somewhere else. |
 | `skindependence` | Any skin and cape from files on your computer, with no account and no uploading. |
 | `identifiable` | A small panel naming what you look at, with health, harvest info, light level and more. Hold Z to zoom. |
 | `wavematrix` | A music player: bundled tracks plus your own `.ogg` files. |
 | `effects` | Small visual and sound effects such as water splashes, each with its own switch (off by default). |
 | `conflictresolution` | PvP on or off, and protection for tamed animals. |
-| `nosleep` | Beds set your respawn point but you never sleep; the night has to be survived. |
-| `peaceandquiet` | Hides advancement popups. |
+| `nosleep` | **No Sleep**: beds set your respawn point at any time of day but you never sleep (straw beds included), so the night has to be survived. The world owner can allow sleeping again (`/nosleep`). A world feature. |
+| `peaceandquiet` | **Peace and Quiet**: hides the advancement popups and their sound; you still earn the advancement. Each player chooses (`/peaceandquiet`, hidden by default). A world feature. |
 | `hq` | One screen for the mods (`/hq`): game mode, time and weather, your own command shortcuts, village finder and inventory buttons. |
 | `uikit` | The shared dark UI theme; players style the screens in `/uikit`. |
 | `luanti_fixes` | Fixes for upstream Mineclonia problems, the per-player game mode and the world feature switches. |

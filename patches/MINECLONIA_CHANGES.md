@@ -10,6 +10,7 @@ Kinds: **wrap** = we replace a function/method and call the original; **override
 **hook** = we use an official register_* callback; **reads** = we only read its API; **asset** = a file we ship.
 
 ## luanti_fixes
+- wrap (player_damage.lua): `mcl_damage.damage_player`, to run `mcl_damage.run_damage_callbacks` for player victims with the health really lost (upstream runs damage callbacks only for entities; see "Upstream bugs"). Reads player meta `mcl_health`. Breaks if upstream starts running them itself (would then fire twice) or stops routing player damage through damage_player.
 - wrap: `mcl_core.basic_flood` and every node `on_flood` that equals it (no drops from water flooding young or unattended blocks). Reads `mcl_core.basic_flood`. Details under "Upstream bugs" below.
 - (removed 2026-11-26) asset `textures/mcl_poplar_poplar_shelf.png`: upstream ships it since 15575d0.
 - hook: `core.register_on_newplayer` sets meta `mcl_skins:skin` to `mcl_skins.steve` so new players start as the boy (upstream picks steve/alex at random in its own on_joinplayer).
@@ -50,14 +51,17 @@ Kinds: **wrap** = we replace a function/method and call the original; **override
 
 ## conflictresolution
 - wrap: `mcl_tnt.ignite` (remember who lit TNT: `_cr_igniter` on the TNT entity).
-- hook: `mcl_damage.register_modifier` (PvP / protect pets / protect own).
+- override on `mcl_tnt:tnt`: `_on_ignite`, `_on_arrow_hit` (note the player while their ignite / flaming arrow runs).
+- hook: `mcl_damage.register_modifier` (PvP / protect pets / protect own; also instant damage of a player's lingering cloud).
+- wrap (after all mods loaded): every function in `core.registered_on_punchplayers` (a forbidden punch skips them all and counts as handled), `on_punch` of every `is_mob` entity, `on_hit_player` / `on_hit_object` of `_is_arrow` entities (forbidden = fly through), `raycast_entities` of the trident (adds to `_objects_seen`).
+- wrap: `mcl_potions.give_effect` (harmful effects from a player's thrown potion), `on_step` of the `mcl_potions:*_flying` entities (who threw it; where a lingering cloud lands: assumed radius 4.5, 30 s, because Mineclonia stores no thrower on clouds). Reads `_thrower`, `_shooter`, `_source_object`, `_effect_list`.
 
 ## nosleep (Wide Awake)
-- wrap: `mcl_beds.on_rightclick` (set respawn instead of sleeping, except Nether/End and straw beds). Reads `mcl_beds.get_bed_top/get_bed_bottom`, `mcl_worlds.pos_to_dimension`, meta `mcl_beds:sleeping`, and the translated string "New respawn position set!" of mcl_beds (used as a chat filter: a changed upstream wording needs the new text).
+- wrap: `mcl_beds.on_rightclick` (set respawn instead of sleeping; straw beds only show a message; Nether/End pass through). Reads `mcl_spawn.set_spawn_pos`, `mcl_util.return_itemstack_if_alive`, `mcl_title.set`, `mcl_beds.get_bed_top/get_bed_bottom`, `mcl_worlds.pos_to_dimension`, meta `mcl_beds:sleeping`, and the translated string "New respawn position set!" of mcl_beds (used as a chat filter: a changed upstream wording needs the new text).
 - wrap (engine API, global): `core.chat_send_player` (the "New respawn position set!" message of beds/anchors goes to the action bar; every other message passes through unchanged).
 
 ## peaceandquiet
-- hook: `awards.register_on_unlock` returning true to skip the popup/sound (relies on awards running these after prizes are given).
+- hook: `awards.register_on_unlock` (registered after all mods have loaded, so it runs last) returning true to skip the popup/sound (relies on awards running these after prizes are given and in registration order).
 
 ## hq
 - wrap: `mcl_player.set_inventory_formspec` (appends the HQ button and mini buttons to priority-0 inventory formspecs; survival formspec is detected by its size, creative ends with a stray `p<page>`, so the first appended element is a throwaway box).
@@ -89,6 +93,13 @@ Kinds: **wrap** = we replace a function/method and call the original; **override
 - wrap (anger.lua): `mob_class.receive_damage` for the bee only (hurt by a player -> the bee and bees within 16 nodes get angry). Reads `mcl_util.deal_damage`, `mcl_potions.give_effect_by_level(\"poison\", ...)`, `mcl_damage.finish_reason`, `mcl_enchanting.has_enchantment`, `awards.unlock(\"mcl:total_beelocation\")`, group `lit_campfire`.
 - field: bees set `can_despawn = false` and `persistent = true` (mcl_mobs `despawn_allowed` in spawning.lua) so a beekeeper's bees never despawn.
 - asset: bee model and textures from SaKeL's X Farming (CC BY-SA 4.0).
+
+## medieval_weapons
+- hook: `mcl_damage.register_on_damage` / `register_on_death` (area abilities; only reason type `player` with `direct` = `source`). Reads `mcl_tools.add_to_sets`, `mcl_tools.commondefs`, `mcl_tools.sets[*].uses`, `mcl_tools.tool_place_funcs.axe`, `mcl_util.deal_damage`.
+- override: `core.override_item` on our own weapons to give them a sword's `punch_attack_uses` (add_to_sets halves it for tools not named `sword`).
+
+## spawnmanager
+- field: `mcl_mobs.spawn_categories.creature.chunk_mob_cap` / `min_chunk_mob_cap` (upstream 10 / 10, ours 12 / 14) and a new entry `rare_animal` added to the same table (`is_animal = true`, so the animal spawn cycle picks it up). Relies on mcl_mobs reading the table at run time, on `can_despawn` defaulting to true for categories other than `creature` / `misc` (`register_mob`), and on caps counting only mobs that are neither persistent nor tamed.
 
 ## multiversatile (dimensions)
 - wrap: `mcl_worlds.y_to_layer` (and so `pos_to_dimension`): dimensions registered by our mods answer first (layer = y - ymin, own name); Mineclonia's three keep Mineclonia's own result.
@@ -123,6 +134,7 @@ Format: symptom, cause (as far as proven), our fix, where, how to check after an
 - **Villagers walk onto each other at the bell; `hp_max` property does not read back.** Workarounds in populations (spacing.lua; `_pop_hp_max`). See the populations section above.
 - **Chicken head folded into the body in a formspec `model[]` preview** (in the world Mineclonia sets the head bone each step with `set_bone_override`: absolute position (0, 4, -0.3), rotation 0; the engine REPLACES the joint's local transform from the animation keyframes; a formspec cannot set bones, so it plays the file's keyframes). Same for the LLAMA (head bone rotated 90 degrees in the file: the preview showed a headless shaggy block). Fixed in Tameful's window with own preview meshes `mods/tameful/models/tameful_preview_chicken.b3d` and `tameful_preview_llama.b3d`: the same file with the `KEYS` of `head.control` rewritten to those override values (`tools/make_preview_models.py`, table MOBS = mesh -> head bone, bone_eye_height, horizontal_head_height; mapping `PREVIEW_MESH` in tameful/ui.lua). Verified against a live chicken (tmp/shots/chicken_cmp.png). Breaks if `mobs_mc_chicken.b3d` or Mineclonia's chicken `bone_eye_height`/`horizontal_head_height` change.
 - Formspec quirk (engine, found while theming Mineclonia screens): closing one formspec and opening another in the same tick loses the second; close, then show 0.1 s later (HQ).
+- `mcl_damage.register_on_damage` callbacks never run when the victim is a player: `mcl_util.deal_damage` runs them only in its entity branch, `mcl_damage.damage_player` not at all (its own death-message assist and potion `check_on_damage` listeners included). Our fix: luanti_fixes/player_damage.lua.
 
 ## Quick check after an upstream update
     grep -n "steve\|alex" reference/mineclonia/mods/PLAYER/mcl_skins/edit_skin.lua | head

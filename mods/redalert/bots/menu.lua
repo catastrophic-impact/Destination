@@ -224,7 +224,9 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		else
 			e._ra_targets["player:" .. who] = true
 			o.adding = false
-			show(pname, not core.settings:get_bool("enable_pvp", true) and S("Players are left alone while PvP is off.") or nil)
+			local cr = rawget(_G, "conflictresolution")
+			local off = not core.settings:get_bool("enable_pvp", true) or cr and not cr.get("pvp")
+			show(pname, off and S("Players are left alone while PvP is off.") or nil)
 		end
 	end
 	return true

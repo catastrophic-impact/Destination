@@ -17,11 +17,23 @@ WIKI.mod({
       ] },
       { id: "attacks", title: "What counts as a player's attack", blocks: [
         { ul: [
-          "Punches and weapons, arrows and tridents the player shot, hits by a tamed animal (counted as its owner), and TNT the player lit.",
-          "Chain-reaction TNT is not attributed to anyone.",
-          "Hits with no player behind them (lava, fire, wild mobs) are never blocked."
+          "Punches and weapons, arrows, tridents, snowballs and thrown potions of the player.",
+          "Hits by the player's tamed animals and Red Alert sentry bots (counted as their owner).",
+          "TNT the player lit with flint and steel, a fire charge or a flaming arrow.",
+          "Chain-reaction TNT, and TNT set off by redstone or fire, is not attributed to anyone.",
+          "Harm with no player behind it (lava, fire, wild mobs) is never blocked."
+        ] }
+      ] },
+      { id: "blocked", title: "What a blocked attack does", blocks: [
+        { ul: [
+          "Nothing happens to the target: no damage, knockback or fire, and the animal doesn't turn on you or run away.",
+          "Arrows and tridents fly through a protected target.",
+          "Harmful potion effects (poison, withering, slowness and so on) and instant harming don't take hold, from splash potions, lingering clouds or tipped arrows.",
+          "Tamed animals and sentry bots don't go after a target they may not hurt.",
+          "A blocked attacker sees a short message in the action bar.",
+          "Exception: a protected target caught in a TNT blast takes no damage but is still pushed."
         ] },
-        { p: "A blocked attacker sees a short message in the action bar. Changes to the rules are announced in chat." }
+        { p: "Changes to the rules are announced in chat." }
       ] },
       { id: "commands", title: "Commands", blocks: [
         { gencmd: "pvp" },

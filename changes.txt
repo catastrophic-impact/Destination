@@ -87,3 +87,13 @@ CHANGES
 - 2026-12-05: Red Alert Sentry Bot window updates at once when a battery is put in or taken out.
 - 2026-12-05: Red Alert sentry bot: rocks knock enemies back, the bot stands in the middle of the pad to charge, its window shows charge and health live; adding targets has its own page.
 - 2026-12-05: Red Alert: Power Bow and Power Crossbow (copper to netherite), no arrows: they shoot a red energy bolt and run on a built-in battery; made in the Power Station.
+- 2026-12-05: Peace and Quiet: wiki page and README description brought up to date.
+- 2026-12-05: Peace and Quiet: hiding popups no longer blocks other mods' advancement hooks; old code and an unneeded dependency removed.
+- 2026-12-05: Spawn Manager: wiki page and README description explain the animal limits more accurately.
+- 2026-12-05: Spawn Manager: a spawn category that already exists can no longer be overwritten by accident.
+- 2026-12-05: No Sleep: wiki page and README description brought up to date.
+- 2026-12-05: No Sleep: straw beds can no longer be used to skip the night; the settings note follows the switch; old code removed.
+- 2026-12-05: Medieval Weapons: wiki page and README description brought up to date.
+- 2026-12-05: Medieval Weapons: killing blows sweep and push, the mace needs a recharged swing, arrows no longer trigger abilities, PvP off protects players from the mace, weapons last as long as swords, the battle axe strips logs.
+- 2026-12-05: Fixed player hits not reaching mod effects (legendary "when hurt" gear, pets reacting to fights with players).
+- 2026-12-05: Conflict Resolution: a blocked attack now does nothing at all (no fire, knockback, anger or harmful potion effects), sentry bots and pets respect it, flaming-arrow TNT counts as the shooter's.

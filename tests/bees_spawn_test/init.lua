@@ -6,6 +6,7 @@ core.register_on_joinplayer(function(player)
 		local c = mcl_mobs.spawn_categories
 		check("rare_animal category exists, small", c.rare_animal and c.rare_animal.min_chunk_mob_cap == 3 and c.rare_animal.is_animal)
 		check("creature cap raised", c.creature.chunk_mob_cap == 12 and c.creature.min_chunk_mob_cap == 14)
+		check("an existing category cannot be replaced", not pcall(spawnmanager.register_rare_category, "creature", 1, 1) and c.creature.min_chunk_mob_cap == 14)
 		check("bee uses rare_animal", core.registered_entities["bees:bee"]._spawn_category == "rare_animal")
 		for id, byc in pairs(mcl_mobs.registered_spawners) do if byc.rare_animal then log("DIAG rare spawners in biome id " .. tostring(id) .. ": " .. #byc.rare_animal) end end
 		local pos = vector.round(player:get_pos())

@@ -48,6 +48,7 @@ function B.throw(shooter, from, target)
 	if not obj then return end
 	local e = obj:get_luaentity()
 	e.shooter, e.target = shooter, target
+	e._ra_owner = shooter:get_luaentity() and shooter:get_luaentity()._ra_owner -- kept if the bot is gone when the rock lands
 	obj:set_velocity(vector.multiply(vector.direction(from, aim_at(target)), SPEED))
 	core.sound_play("mcl_throwing_throw", { pos = from, gain = 0.3, max_hear_distance = 16 }, true)
 	return obj

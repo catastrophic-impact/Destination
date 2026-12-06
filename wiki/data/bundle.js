@@ -8632,11 +8632,23 @@ WIKI.mod({
       ] },
       { id: "attacks", title: "What counts as a player's attack", blocks: [
         { ul: [
-          "Punches and weapons, arrows and tridents the player shot, hits by a tamed animal (counted as its owner), and TNT the player lit.",
-          "Chain-reaction TNT is not attributed to anyone.",
-          "Hits with no player behind them (lava, fire, wild mobs) are never blocked."
+          "Punches and weapons, arrows, tridents, snowballs and thrown potions of the player.",
+          "Hits by the player's tamed animals and Red Alert sentry bots (counted as their owner).",
+          "TNT the player lit with flint and steel, a fire charge or a flaming arrow.",
+          "Chain-reaction TNT, and TNT set off by redstone or fire, is not attributed to anyone.",
+          "Harm with no player behind it (lava, fire, wild mobs) is never blocked."
+        ] }
+      ] },
+      { id: "blocked", title: "What a blocked attack does", blocks: [
+        { ul: [
+          "Nothing happens to the target: no damage, knockback or fire, and the animal doesn't turn on you or run away.",
+          "Arrows and tridents fly through a protected target.",
+          "Harmful potion effects (poison, withering, slowness and so on) and instant harming don't take hold, from splash potions, lingering clouds or tipped arrows.",
+          "Tamed animals and sentry bots don't go after a target they may not hurt.",
+          "A blocked attacker sees a short message in the action bar.",
+          "Exception: a protected target caught in a TNT blast takes no damage but is still pushed."
         ] },
-        { p: "A blocked attacker sees a short message in the action bar. Changes to the rules are announced in chat." }
+        { p: "Changes to the rules are announced in chat." }
       ] },
       { id: "commands", title: "Commands", blocks: [
         { gencmd: "pvp" },
@@ -9086,17 +9098,20 @@ WIKI.mod({
       { id: "abilities", title: "Special abilities", blocks: [
         { ul: [
           "**Great Sword** sweeps: a hit also hurts everything within **{{gen.medieval.sweep.radius}} blocks** of the target for **{{gen.medieval.sweep.factor}}** times the damage.",
-          "**Mace** throws the target back hard and pushes everything within **{{gen.medieval.mace.radius}} blocks** of it away.",
-          "**Battle Axe** counts as an axe, so it cuts wood.",
+          "**Mace**: a fully recharged hit (wait about a second between swings; spam clicking does nothing extra) throws the target back hard and pushes everything within **{{gen.medieval.mace.radius}} blocks** of it away.",
+          "**Battle Axe** counts as an axe: it cuts wood and strips logs.",
           "**Spear, Pike, Halberd and Great Sword** reach farther than a sword. The **Dagger** reaches less, and is the fastest weapon.",
-          "Both area abilities spare you and your pets, and any tamed animal."
+          "Both area abilities spare you and your pets, and any tamed animal.",
+          "Both start only on your own melee hit, a killing blow included.",
+          "With PvP off, the mace never throws other players around."
         ] }
       ] },
       { id: "using", title: "Using them", blocks: [
         { ul: [
-          "They are swords for every rule that matters: they can be enchanted, repaired and used as the melee weapon of a **legendary** (see Legendary).",
+          "They can be enchanted, repaired and used as the melee weapon of a **legendary** (see Legendary).",
+          "In fights they last as long as a sword of the same material (the battle axe as long as an axe).",
           "There are no critical hit rules and no armor bonuses on them.",
-          "Dungeons are the only source. Weapons from the dungeon's own material come from the boss chest; weaker ones can drop from monsters. See Dungeoneer."
+          "Dungeons are the only source. Monsters can drop weapons of any material up to the dungeon's tier; the boss chest gives gear of the dungeon's own material. See Dungeoneer."
         ] }
       ] },
       { id: "credits", title: "Credits", blocks: [
@@ -9204,10 +9219,14 @@ WIKI.mod({
       { id: "features", title: "What it does", blocks: [
         { ul: [
           "Right-click a bed at any time of day to set your respawn point. You don't lie down and the night doesn't pass.",
-          "The usual space rules for a bed still apply.",
+          "If that bed is later broken or blocked, you lose the respawn point, as normal.",
+          "A bed with a block or something harmful on top of it can't be used.",
           "\"Respawn point set\" shows in the action bar. Respawn anchors show their message there too.",
           "Beds in the Nether and the End still explode, as normal.",
-          "The world owner can allow sleeping again, so beds work as usual."
+          "**Straw beds** can't be slept on either. They set no respawn point, so they only say \"You can't sleep\".",
+          "Because you never lie down, the advancement for sleeping can only be earned with sleeping allowed.",
+          "The world owner can allow sleeping again, so beds work as usual.",
+          "It is a world feature: you can switch it off for a world in the launcher."
         ] },
         { shots: [ { img: "img/shots/nosleep/screen.jpg", cap: "The No Sleep screen" } ] }
       ] },
@@ -9234,9 +9253,11 @@ WIKI.mod({
     sections: [
       { id: "features", title: "What it does", blocks: [
         { ul: [
-          "Advancement popups and their sound are hidden. You still earn the advancement, its prizes and its experience.",
-          "The advancement line in chat stays.",
-          "Each player chooses for themselves. Hidden by default.",
+          "The popup and its sound are hidden for every kind: **Advancement Made**, **Goal Reached**, **Challenge Complete** and hidden advancements.",
+          "You still earn the advancement, its prizes and its experience.",
+          "The advancement line in chat stays, unless the server has turned it off (`mcl_showAdvancementMessages = false`).",
+          "Each player chooses for themselves. Hidden by default. The choice is remembered in that world.",
+          "It is a world feature: you can switch it off for a world in the launcher. The popups then show as in plain Mineclonia.",
           "Recipe, tutorial and system popups don't exist in Mineclonia, so there is nothing else to hide."
         ] },
         { shots: [ { img: "img/shots/peaceandquiet/screen.jpg", cap: "The Peace and Quiet screen" } ] }
@@ -9522,22 +9543,25 @@ WIKI.mod({
     sections: [
       { id: "what", title: "What it changes", blocks: [
         { ul: [
-          "**Land animals** (cows, sheep, pigs, chickens and so on) share one limit. It is a little above Mineclonia's stock value of 10.",
-          "**Rare animals** (wild bees) have a limit of their own, so a rare animal still gets a slot. About 3 can exist near players at once.",
-          "A limit scales with the number of loaded chunks, and never goes below its minimum."
+          "**Land animals** (cows, sheep, pigs, chickens and so on) share one limit. With the stock game it is 10, here it is 14.",
+          "**Rare animals** (wild bees) have a limit of their own, 3, so they still get a slot when the farm animals have filled theirs.",
+          "The limits count for the whole server, not for each player. With a lot of loaded land (many players far apart) they grow with it.",
+          "A group spawns all at once, so a count can end up a little above its limit.",
+          "Tamed and bred animals do not count against a limit.",
+          "It is always on. It only affects how many animals appear; it removes none that you own."
         ] }
       ] },
       { id: "settings", title: "Settings", blocks: [
         { p: "These are server settings in `minetest.conf`, written with the prefix `spawnmanager_`, for example `spawnmanager_creature_cap`." },
         { gensettings: "spawnmanager", desc: {
-          creature_cap: "Land animal limit per chunk-area (Mineclonia's own is 10).",
-          creature_min: "The least land animals allowed near players.",
-          rare_cap: "Rare animal limit per chunk-area.",
-          rare_min: "The least rare animals allowed near players (about 3 at once)."
+          creature_cap: "Land animals for each 289 loaded chunks (Mineclonia: 10). Only matters once that comes to more than the minimum.",
+          creature_min: "The land animal limit never drops below this (Mineclonia: 10). With one or two players this is the number that counts.",
+          rare_cap: "Rare animals for each 289 loaded chunks. Only matters once that comes to more than the minimum.",
+          rare_min: "The rare animal limit never drops below this. With one or two players this is the number that counts."
         } }
       ] },
       { id: "makers", title: "For mod makers", blocks: [
-        { p: "`spawnmanager.register_rare_category(name, cap, min)` adds a category. The mob and its spawner must both use that category name." }
+        { p: "`spawnmanager.register_rare_category(name, cap, min)` adds a category; call it while mods load, with a name that is not taken (an existing one is an error). The mob and its spawner must both use that category name. A mob in such a category may despawn unless its definition sets `can_despawn = false`." }
       ] }
     ]
   }
@@ -9865,7 +9889,17 @@ WIKI.changes=[
   "2026-12-05: Red Alert Sentry Bot with an empty battery crawls to a Charging Pad; fixed it not charging when placed on one.",
   "2026-12-05: Red Alert Sentry Bot window updates at once when a battery is put in or taken out.",
   "2026-12-05: Red Alert sentry bot: rocks knock enemies back, the bot stands in the middle of the pad to charge, its window shows charge and health live; adding targets has its own page.",
-  "2026-12-05: Red Alert: Power Bow and Power Crossbow (copper to netherite), no arrows: they shoot a red energy bolt and run on a built-in battery; made in the Power Station."
+  "2026-12-05: Red Alert: Power Bow and Power Crossbow (copper to netherite), no arrows: they shoot a red energy bolt and run on a built-in battery; made in the Power Station.",
+  "2026-12-05: Peace and Quiet: wiki page and README description brought up to date.",
+  "2026-12-05: Peace and Quiet: hiding popups no longer blocks other mods' advancement hooks; old code and an unneeded dependency removed.",
+  "2026-12-05: Spawn Manager: wiki page and README description explain the animal limits more accurately.",
+  "2026-12-05: Spawn Manager: a spawn category that already exists can no longer be overwritten by accident.",
+  "2026-12-05: No Sleep: wiki page and README description brought up to date.",
+  "2026-12-05: No Sleep: straw beds can no longer be used to skip the night; the settings note follows the switch; old code removed.",
+  "2026-12-05: Medieval Weapons: wiki page and README description brought up to date.",
+  "2026-12-05: Medieval Weapons: killing blows sweep and push, the mace needs a recharged swing, arrows no longer trigger abilities, PvP off protects players from the mace, weapons last as long as swords, the battle axe strips logs.",
+  "2026-12-05: Fixed player hits not reaching mod effects (legendary \"when hurt\" gear, pets reacting to fights with players).",
+  "2026-12-05: Conflict Resolution: a blocked attack now does nothing at all (no fire, knockback, anger or harmful potion effects), sentry bots and pets respect it, flaming-arrow TNT counts as the shooter's."
 ]
 ;
 WIKI.credits="# Credits and licenses\n\n## This project\nUnless a file or folder says otherwise, the code and original assets in this repository are licensed\nunder the GNU General Public License, version 3 or (at your option) any later version. See `LICENSE`.\n\n## Exceptions\n- **Wave Matrix music** (`mods/wavematrix/music/`): all rights reserved. Bundled only for use with this\n  project's Wave Matrix mod. See `mods/wavematrix/music/LICENSE`.\n- **Bee model, textures and sounds** (`mods/bees/models/`, `mods/bees/textures/`, `mods/bees/sounds/`): from the X Farming mod by SaKeL (https://content.luanti.org/packages/SaKeL/x_farming/), CC BY-SA 4.0, renamed only, see `LICENSE.txt` there. `bees_bee_features_angry.png` is our recolour of the eyes (`tools/make_bee_angry_eyes.py`), same license.\n- **Villager skins** (`mods/populations/textures/`): generated from Mineclonia's mcl_skins layers (MrRar; \"Pixel Perfection\" by XSSheep), CC BY-SA 4.0, attribution in `LICENSE.txt` there.\n- **Skindependence player models** (`mods/skindependence/models/skindependence_character*.b3d`): generated by `tools/make_skin_model.py` from Mineclonia's player models (mcl_armor; Mineclonia credits its 3D models to 22i, tobyplowy, epCode and pixelzone), with a 64x64 skin layout and extra outer-layer geometry. They keep the license of the Mineclonia models they come from.\n\n- **Medieval weapon textures** (`mods/medieval_weapons/textures/`): from the Medival Combat mod by jawmer (https://github.com/JustJawmer/Medival-Combat), CC BY 4.0, copied and recoloured (`tools/make_medieval_textures.py`); the weapon types follow that mod's ideas, the code is ours. See `LICENSE.txt` there.\n\n- **Fonts** (`launcher/assets/fonts/`, `wiki/fonts/`): Arimo and Cousine, SIL Open Font License 1.1, the copies that ship with Luanti. License texts beside the files.\n\n## Built on\n- **Luanti** (https://www.luanti.org), LGPL-2.1-or-later.\n- **Mineclonia** (https://codeberg.org/mineclonia/mineclonia), GPL-3.0-or-later. These mods run on top of it\n  and are not part of it.\n- The launcher is an Electron app (MIT) and bundles Electron/Chromium and their dependencies under their own licenses.\n\n## Not affiliated\nThis is a fan project, not made or endorsed by Mojang AB or Microsoft. It contains no Minecraft assets.\n"

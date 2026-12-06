@@ -1,7 +1,7 @@
 -- Conflict Resolution (Luanti/Mineclonia port of the Fabric mod): PvP on/off and pet protection.
--- Everything goes through one mcl_damage modifier. The attacker is the player behind the damage: a player's own hit, an arrow/trident/potion
--- they shot (reason.source), a tamed animal of theirs (its owner) or a TNT they lit (tagged below). Damage with no player behind it
--- (lava, fire, wild mobs, poison already ticking) is never blocked.
+-- An mcl_damage modifier removes forbidden damage; hits.lua stops the rest of an attack. The attacker is the player behind it: a player's
+-- own hit, something they shot or threw, a tamed animal or sentry bot of theirs (its owner) or a TNT they lit. Harm with no player behind
+-- it (lava, fire, wild mobs, poison already ticking) is never blocked.
 if destination_features and not destination_features.enabled("conflictresolution") then return end -- switched off for this world (launcher: world features)
 local S = core.get_translator("conflictresolution")
 local esc = core.formspec_escape
@@ -34,38 +34,18 @@ function cr.set(key, on)
 	return true
 end
 
--- TNT: remember who lit it (explosions carry no source in Mineclonia) ---------------------------------------------------------
-local igniter -- player name while a player's ignite call runs
-if core.registered_nodes["mcl_tnt:tnt"] and mcl_tnt then
-	local orig_ignite = mcl_tnt.ignite
-	mcl_tnt.ignite = function(pos, ...)
-		local e = orig_ignite(pos, ...)
-		local ent = e and e:get_luaentity()
-		if ent and igniter then ent._cr_igniter = igniter end
-		return e
-	end
-	local def = core.registered_nodes["mcl_tnt:tnt"]
-	local orig_on_ignite = def._on_ignite
-	if orig_on_ignite then
-		core.override_item("mcl_tnt:tnt", { _on_ignite = function(player, pointed_thing, ...)
-			igniter = player and player.is_player and player:is_player() and player:get_player_name() or nil
-			local r = orig_on_ignite(player, pointed_thing, ...)
-			igniter = nil
-			return r
-		end })
-	end
-end
-
 -- Who is behind a damage event? ----------------------------------------------------------------------------------------------
 local function owner_of(obj)
-	if not obj then return nil end
+	if type(obj) == "string" then return obj ~= "" and obj or nil end -- thrown things keep the player's name
+	if not (obj and obj.is_player) then return nil end
 	if obj:is_player() then return obj:get_player_name() end
 	local ent = obj:get_luaentity()
 	if not ent then return nil end
 	if ent._cr_igniter then return ent._cr_igniter end
 	if ent.tamed and ent.owner and ent.owner ~= "" then return ent.owner end
-	local shooter = ent._shooter or ent._source_object
-	if shooter and shooter ~= obj and shooter.is_valid and shooter:is_valid() then return owner_of(shooter) end
+	if ent._ra_owner then return ent._ra_owner end -- Red Alert bots and their rocks
+	local shooter = ent._shooter or ent._source_object or ent._thrower
+	if shooter and shooter ~= obj and (type(shooter) == "string" or shooter.is_valid and shooter:is_valid()) then return owner_of(shooter) end
 	return nil
 end
 function cr.attacker_name(reason)
@@ -85,6 +65,8 @@ local function tell(name, text)
 end
 
 core.register_on_leaveplayer(function(p) last_msg[p:get_player_name()] = nil end)
+
+assert(loadfile(core.get_modpath("conflictresolution") .. "/hits.lua"))(cr, owner_of, tell)
 
 -- the decision, separate from the engine so tests can ask it directly: returns nil (allowed) or the reason text
 function cr.blocked(victim, attacker)
