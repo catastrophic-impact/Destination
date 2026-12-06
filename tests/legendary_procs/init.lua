@@ -28,6 +28,14 @@ local function run()
 		calls = {}
 		mcl_damage.run_damage_callbacks(mob, 5, { source = pl, type = "player" })
 		check("hit again inside the cooldown (60 s): nothing", #calls == 0, table.concat(calls, ","))
+		-- only real hits count: an explosion caused by the player does not trigger the sword, an arrow does
+		pl:set_wielded_item(legend("mcl_tools:sword_iron", { { "hit", "weakness", 1 } }))
+		calls = {}
+		mcl_damage.run_damage_callbacks(mob, 5, { source = pl, type = "explosion" })
+		check("hit: an explosion with the player as source does not trigger the sword", #calls == 0, table.concat(calls, ","))
+		mcl_damage.run_damage_callbacks(mob, 5, { source = pl, type = "arrow" })
+		check("hit: an arrow does", calls[1] == "weakness1:10", table.concat(calls, ","))
+		pl:set_wielded_item(st)
 		-- hurt: wearer
 		local inv = pl:get_inventory()
 		inv:set_stack("armor", 3, legend("mcl_armor:chestplate_leather", { { "hurt", "resistance", 2 } }))

@@ -50,6 +50,31 @@ core.register_on_joinplayer(function(player)
 						if ticks < 14 then core.after(0.2, probe) end end
 					probe()
 					core.after(3, function() check("a cow falling in splashes", effects.splash.count == cm + 1, "count " .. (effects.splash.count - cm)) end)
+					-- sideways entry: a flat floor with a pool whose surface is level with it, far from the basin; the player is flung in horizontally (no drop)
+					core.after(6, function()
+						local o = vector.offset(b, 12, 0, 0)
+						core.load_area(vector.offset(o, -4, -4, -4), vector.offset(o, 4, 4, 12))
+						for x = -3, 3 do for z = -3, 10 do
+							core.set_node(vector.new(o.x + x, o.y - 2, o.z + z), { name = "mcl_core:stone" })
+							for y = 0, 3 do core.set_node(vector.new(o.x + x, o.y + y, o.z + z), { name = "air" }) end
+							core.set_node(vector.new(o.x + x, o.y - 1, o.z + z), { name = z >= 3 and "mcl_core:water_source" or "mcl_core:stone" })
+						end end
+						player:set_pos(vector.new(o.x, o.y, o.z))
+						core.after(2, function()
+							local cs = effects.splash.count
+							local t = 0
+							local function push() -- repeated pushes: friction on the floor eats a single one
+								t = t + 1
+								player:add_velocity(vector.new(0, 0, 6))
+								if t < 30 and player:get_pos().z < o.z + 5 then core.after(0.05, push) end
+							end
+							push()
+							core.after(2.5, function()
+								check("flung sideways into water at walking speed or more: no splash", effects.splash.count == cs and player:get_pos().z > o.z + 3,
+									("z %.1f, count %d"):format(player:get_pos().z - o.z, effects.splash.count - cs))
+							end)
+						end)
+					end)
 					-- waterfall: a source on a shelf 8 up flows off the edge and falls into the basin
 					local function N(x, y, z, name) core.set_node(vector.new(b.x + x, b.y + y, b.z + z), { name = name }) end
 					for x = -1, 1 do for z = 3, 5 do N(x, 7, z, "mcl_core:stone") end end
@@ -64,7 +89,7 @@ core.register_on_joinplayer(function(player)
 							("points %d, column height %d, after %ds"):format(effects.waterfall.points, effects.waterfall.last_height, waited))
 						log("SCENARIO_DONE"); core.request_shutdown("done")
 					end
-					wait()
+					core.after(12, wait) -- the sideways phase above runs first (about 11 s)
 				end)
 			end)
 			end)

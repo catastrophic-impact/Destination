@@ -8862,11 +8862,11 @@ WIKI.mod({
       { id: "screen", title: "The HQ screen", blocks: [
         { ul: [
           "A list of the mods that registered a shortcut. Each one has a **star** that puts a mini button for it in your inventory.",
-          "A **Game mode** button at the top: click it to switch between Creative and Survival (the mode's privileges such as fly and fast come and go with it).",
+          "A **Game mode** button at the top: click it to switch between Creative and Survival (the mode's privileges such as fly and fast come and go with it). In a world made as Survival or Hardcore it reads \"(fixed)\" and Creative is not available.",
           "**Quick buttons**, shown only if you have the privilege the command needs: time (Day, Noon, Dusk, Night), weather (Clear, Rain, Thunder), night vision and speed.",
           "**Your own shortcuts**: add, edit, delete and run any command with a name. They only work with the privileges that command needs, exactly as if you typed it.",
           "**Village finder**: go to the nearest village of each kind. Needs the teleport privilege.",
-          "**Mini buttons shown**: how many mini buttons appear (0 to 10, default 4). Each mini button can show a picture; the picture button cycles through ten."
+          "**Mini buttons shown**: how many mini buttons appear (0 to 10, default 4). Each mini button can show a picture; the picture button cycles through the mod's own picture, its short name and nine standard pictures."
         ] },
         { shots: [ { img: "img/shots/hq/screen.jpg", cap: "The HQ screen" } ] }
       ] },
@@ -9136,7 +9136,7 @@ WIKI.mod({
           "**Right-click or left-click a mob** with an empty crate to pack it. You get a Full Mob Crate (one per stack) named after the mob.",
           "**Right-click a block** with a full crate to let the mob out. It faces you. You get the empty crate back.",
           "A player riding the mob is lifted off first.",
-          "If there is no room for the mob, the crate stays full and nothing is lost. If your inventory is full the crate drops at your feet."
+          "The mob needs room: its height, and for wide mobs such as an iron golem the free nodes around it. If there is none, the crate stays full and nothing is lost. If your inventory is full the crate drops at your feet."
         ] }
       ] },
       { id: "limits", title: "What can't be crated", blocks: [
@@ -9710,7 +9710,8 @@ WIKI.mod({
       ] },
       { id: "commands", title: "Commands", blocks: [
         { gencmd: "uikit" },
-        { p: "Per player: the background, the panels, the text color and the text size. Everything is saved on the player." }
+        { p: "Per player: the background, the panels, the text color and the text size. Everything is saved on the player." },
+        { shots: [ { img: "img/shots/uikit/settings.jpg", cap: "The UI settings, with a live preview of buttons, field and text" } ] }
       ] },
       { id: "makers", title: "For mod makers", blocks: [
         { ul: [
@@ -9899,7 +9900,14 @@ WIKI.changes=[
   "2026-12-05: Medieval Weapons: wiki page and README description brought up to date.",
   "2026-12-05: Medieval Weapons: killing blows sweep and push, the mace needs a recharged swing, arrows no longer trigger abilities, PvP off protects players from the mace, weapons last as long as swords, the battle axe strips logs.",
   "2026-12-05: Fixed player hits not reaching mod effects (legendary \"when hurt\" gear, pets reacting to fights with players).",
-  "2026-12-05: Conflict Resolution: a blocked attack now does nothing at all (no fire, knockback, anger or harmful potion effects), sentry bots and pets respect it, flaming-arrow TNT counts as the shooter's."
+  "2026-12-05: Conflict Resolution: a blocked attack now does nothing at all (no fire, knockback, anger or harmful potion effects), sentry bots and pets respect it, flaming-arrow TNT counts as the shooter's.",
+  "2026-12-06: Effects: splashes now need a real drop into the water (walking or sprinting in sideways no longer splashes), waterfall spray no longer wastes slots when two players stand near one fall, dependency list cleaned.",
+  "2026-12-06: Mob Crate: wide mobs (iron golem, ghast) are only released where they fit, old field and dead boss names removed, dependency list cleaned.",
+  "2026-12-06: Multiversatile: dimension slot pools are checked against the real map edge, cleaning a slot waits while a player is inside it.",
+  "2026-12-06: Skindependence: a cape chosen together with a skin is no longer lost at join, replaced images are forgotten, message floods are cut off.",
+  "2026-12-06: Legendary: on-hit properties only trigger on real melee and arrow hits (not on explosions or the item's own lightning), small cleanups.",
+  "2026-12-06: UIKit: wiki page shows the UI settings window; test brought up to date.",
+  "2026-12-06: HQ: wiki explains the fixed game mode in Survival worlds, unused option and dependencies removed, test covers both world kinds."
 ]
 ;
 WIKI.credits="# Credits and licenses\n\n## This project\nUnless a file or folder says otherwise, the code and original assets in this repository are licensed\nunder the GNU General Public License, version 3 or (at your option) any later version. See `LICENSE`.\n\n## Exceptions\n- **Wave Matrix music** (`mods/wavematrix/music/`): all rights reserved. Bundled only for use with this\n  project's Wave Matrix mod. See `mods/wavematrix/music/LICENSE`.\n- **Bee model, textures and sounds** (`mods/bees/models/`, `mods/bees/textures/`, `mods/bees/sounds/`): from the X Farming mod by SaKeL (https://content.luanti.org/packages/SaKeL/x_farming/), CC BY-SA 4.0, renamed only, see `LICENSE.txt` there. `bees_bee_features_angry.png` is our recolour of the eyes (`tools/make_bee_angry_eyes.py`), same license.\n- **Villager skins** (`mods/populations/textures/`): generated from Mineclonia's mcl_skins layers (MrRar; \"Pixel Perfection\" by XSSheep), CC BY-SA 4.0, attribution in `LICENSE.txt` there.\n- **Skindependence player models** (`mods/skindependence/models/skindependence_character*.b3d`): generated by `tools/make_skin_model.py` from Mineclonia's player models (mcl_armor; Mineclonia credits its 3D models to 22i, tobyplowy, epCode and pixelzone), with a 64x64 skin layout and extra outer-layer geometry. They keep the license of the Mineclonia models they come from.\n\n- **Medieval weapon textures** (`mods/medieval_weapons/textures/`): from the Medival Combat mod by jawmer (https://github.com/JustJawmer/Medival-Combat), CC BY 4.0, copied and recoloured (`tools/make_medieval_textures.py`); the weapon types follow that mod's ideas, the code is ours. See `LICENSE.txt` there.\n\n- **Fonts** (`launcher/assets/fonts/`, `wiki/fonts/`): Arimo and Cousine, SIL Open Font License 1.1, the copies that ship with Luanti. License texts beside the files.\n\n## Built on\n- **Luanti** (https://www.luanti.org), LGPL-2.1-or-later.\n- **Mineclonia** (https://codeberg.org/mineclonia/mineclonia), GPL-3.0-or-later. These mods run on top of it\n  and are not part of it.\n- The launcher is an Electron app (MIT) and bundles Electron/Chromium and their dependencies under their own licenses.\n\n## Not affiliated\nThis is a fan project, not made or endorsed by Mojang AB or Microsoft. It contains no Minecraft assets.\n"

@@ -21,10 +21,16 @@ core.register_on_joinplayer(function(player)
 		local before = mcl_gamemode.get_gamemode(player)
 		deliver(player, "hq:main", { hq_mode = "x" })
 		local on = mcl_gamemode.get_gamemode(player)
-		check("mode button flips the game mode", on ~= before, before .. " -> " .. on)
-		check("mode privileges follow (fly+fast iff creative)", (on == "creative") == (has("fly") and has("fast")))
-		deliver(player, "hq:main", { hq_mode = "x" })
-		check("mode button flips back", mcl_gamemode.get_gamemode(player) == before)
+		if luanti_fixes.gamemode.locked() then
+			-- a Survival/Hardcore world: Creative is not available to anybody; the screen says so
+			check("locked world: the mode button does not switch to Creative", before == "survival" and on == "survival", before .. " -> " .. on)
+			check("locked world: the button reads (fixed)", core.strip_escapes(hq._formspec(player)):find("(fixed)", 1, true) ~= nil)
+		else
+			check("mode button flips the game mode", on ~= before, before .. " -> " .. on)
+			check("mode privileges follow (fly+fast iff creative)", (on == "creative") == (has("fly") and has("fast")))
+			deliver(player, "hq:main", { hq_mode = "x" })
+			check("mode button flips back", mcl_gamemode.get_gamemode(player) == before)
+		end
 		check("privileges back to the first state", (before == "creative") == (has("fly") and has("fast")))
 		core.set_player_privs("tester", { interact = true, shout = true, settime = true, weather_manager = true, server = true })  -- the mode round trip removed settime etc.
 		-- own shortcuts

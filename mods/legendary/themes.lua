@@ -1,4 +1,4 @@
--- Themes = gods. Per class a list of property candidates (user-approved list in devnotes/loot_session/gods.txt; ongoing tweaks).
+-- Themes = gods. Per class a list of property candidates (the approved list; tune here).
 -- Entry kinds:  {"ench", name}  enchant (level 1..max, same type never twice)
 --               {"hit", effect} timed effect put on the ENEMY when the weapon/tool hits (chance, cooldown = 3x duration)
 --               {"hurt", effect} timed effect on the WEARER when the armor/shield piece is hit

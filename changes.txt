@@ -97,3 +97,10 @@ CHANGES
 - 2026-12-05: Medieval Weapons: killing blows sweep and push, the mace needs a recharged swing, arrows no longer trigger abilities, PvP off protects players from the mace, weapons last as long as swords, the battle axe strips logs.
 - 2026-12-05: Fixed player hits not reaching mod effects (legendary "when hurt" gear, pets reacting to fights with players).
 - 2026-12-05: Conflict Resolution: a blocked attack now does nothing at all (no fire, knockback, anger or harmful potion effects), sentry bots and pets respect it, flaming-arrow TNT counts as the shooter's.
+- 2026-12-06: Effects: splashes now need a real drop into the water (walking or sprinting in sideways no longer splashes), waterfall spray no longer wastes slots when two players stand near one fall, dependency list cleaned.
+- 2026-12-06: Mob Crate: wide mobs (iron golem, ghast) are only released where they fit, old field and dead boss names removed, dependency list cleaned.
+- 2026-12-06: Multiversatile: dimension slot pools are checked against the real map edge, cleaning a slot waits while a player is inside it.
+- 2026-12-06: Skindependence: a cape chosen together with a skin is no longer lost at join, replaced images are forgotten, message floods are cut off.
+- 2026-12-06: Legendary: on-hit properties only trigger on real melee and arrow hits (not on explosions or the item's own lightning), small cleanups.
+- 2026-12-06: UIKit: wiki page shows the UI settings window; test brought up to date.
+- 2026-12-06: HQ: wiki explains the fixed game mode in Survival worlds, unused option and dependencies removed, test covers both world kinds.

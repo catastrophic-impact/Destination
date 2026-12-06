@@ -2,7 +2,7 @@
 local S = core.get_translator("hq")
 
 -- Other mods: hq.register_shortcut({ id = "tameful", name = "Tameful", command = "tameful" | func = function(player) end,
---   icon = "item:name" (or icons = {..} taking turns), short = "TM" (written on the button when there is no picture) })
+--   icon = "item:name", short = "TM" (written on the button when there is no picture) })
 -- Mods call it only if core.get_modpath("hq"): nothing else is needed.
 function hq.register_shortcut(def)
 	assert(def.id and (def.command or def.func), "hq shortcut needs id and command or func")
@@ -102,14 +102,14 @@ function hq.picture_of(d, sc) -- returns item name or nil, plus the short text
 	end
 	if p == "short" then return nil, short end
 	if p and core.registered_items[p] then return p, short end
-	local own = sc.icon or (sc.icons and sc.icons[1])
+	local own = sc.icon
 	return own and core.registered_items[own] and own or nil, short
 end
 
 -- Is the mod's mini button on for this player? (default: on when the mod chose a picture)
 function hq.mini_on(d, sc)
 	local v = d.stars[sc.id]
-	if v == nil then return (sc.icon or sc.icons) ~= nil end
+	if v == nil then return sc.icon ~= nil end
 	return v
 end
 

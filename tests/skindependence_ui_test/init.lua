@@ -32,7 +32,7 @@ core.register_on_joinplayer(function(player)
 			cmd("sel:3"); cmd("apply") end },
 		{ 3, function()
 			local tex = player:get_properties().textures[1]
-			check("Red Checker applied: a different file, shown as the texture", C.tester and tex == skindependence.texture_of(C.tester.file), tostring(tex))
+			check("Red Checker applied: a different file, shown as the texture", C.tester and tex == C.tester.file, tostring(tex))
 			cmd("tab:capes"); cmd("sel:2"); cmd("apply") end },
 		{ 4, function()
 			check("a cape (Purple) was received and shown", K.tester and K.tester.ready and K.tester.obj and K.tester.obj:is_valid(), K.tester and "no entity" or "no cape")

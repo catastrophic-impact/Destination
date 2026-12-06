@@ -194,7 +194,24 @@ core.register_on_joinplayer(function(player)
 																		local c
 																		for _, o in ipairs(core.get_objects_inside_radius(tg, 3)) do local e = o:get_luaentity(); if e and e.name == "mobs_mc:chicken" then c = o end end
 																		check("released in place of tall grass, at its height", c and math.abs(c:get_pos().y - tg.y) < 1.2, c and string.format("%.2f vs %d", c:get_pos().y, tg.y))
-																		log("SCENARIO_DONE"); core.request_shutdown("done")
+																		-- wide mob (iron golem, 1.4 wide): a 1-wide shaft refuses it, open ground takes it
+																		local shaft = vector.offset(base, 10, 0, -10)
+																		core.load_area(vector.offset(shaft, -4, -2, -4), vector.offset(shaft, 8, 5, 4))
+																		for dx = -1, 1 do for dz = -1, 1 do for dy = 0, 4 do
+																			core.set_node(vector.offset(shaft, dx, dy, dz), { name = (dx == 0 and dz == 0) and "air" or "mcl_core:stone" })
+																		end end end
+																		local open = vector.offset(shaft, 6, 0, 0)
+																		for dx = -2, 2 do for dz = -2, 2 do for dy = 0, 4 do core.set_node(vector.offset(open, dx, dy, dz), { name = "air" }) end end end
+																		local gcrate = ItemStack(FULL); gcrate:get_meta():set_string("mob", "mobs_mc:iron_golem")
+																		local function face(pos) return { type = "node", under = vector.offset(pos, 0, -1, 0), above = pos } end
+																		local g0 = count_mobs("iron_golem", 40)
+																		local r1 = core.registered_items[FULL].on_place(gcrate, player, face(shaft))
+																		check("wide mob refused in a 1-wide shaft, crate kept", r1:get_name() == FULL and count_mobs("iron_golem", 40) == g0, r1:get_name() .. " golems " .. count_mobs("iron_golem", 40) .. " before " .. g0)
+																		local r2 = core.registered_items[FULL].on_place(gcrate, player, face(open))
+																		core.after(0.7, function()
+																			check("wide mob released on open ground", r2:get_name() == EMPTY and count_mobs("iron_golem", 40) == g0 + 1, r2:get_name() .. " golems " .. count_mobs("iron_golem", 40) .. " before " .. g0)
+																			log("SCENARIO_DONE"); core.request_shutdown("done")
+																		end)
 																	end)
 																end)
 															end)

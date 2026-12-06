@@ -101,5 +101,4 @@ function png.decode(data)
 	return w, h, table.concat(out)
 end
 
-skindependence_png = png
 return png

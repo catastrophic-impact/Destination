@@ -23,8 +23,9 @@ function legendary.bolt(pos, level, src)
 	end
 end
 
-local HARSH = { slowness = true, weakness = true, withering = true, blindness = true, fatigue = true, poison = true }
-local NEGATIVE = HARSH
+local NEGATIVE = { slowness = true, weakness = true, withering = true, blindness = true, fatigue = true, poison = true }
+-- damage types that count as a hit WITH the item: melee and tools ("player"), arrows. Explosions, fire and the bolt's own damage do not.
+local HIT_TYPES = { player = true, arrow = true }
 
 local function give(effect, obj, level, dur)
 	if NEGATIVE[effect] then
@@ -40,7 +41,7 @@ local function try(owner, idx, p, kind, fn)
 	local key = owner .. ":" .. kind .. idx .. ":" .. p[2]
 	local t = now()
 	if (cooldown[key] or 0) > t then return end
-	local dur = p[2] == "lightning" and 10 / legendary.COOLDOWN_FACTOR or legendary.duration(p[3])
+	local dur = p[2] == "lightning" and legendary.LIGHTNING_COOLDOWN / legendary.COOLDOWN_FACTOR or legendary.duration(p[3])
 	cooldown[key] = t + dur * legendary.COOLDOWN_FACTOR
 	fn(dur)
 end
@@ -49,7 +50,7 @@ mcl_damage.register_on_damage(function(obj, damage, reason)
 	if damage <= 0 or not obj or not obj:get_pos() then return end
 	local src = reason and reason.source
 	-- hit: the attacker's wielded item
-	if src and src:is_player() and src ~= obj then
+	if src and src:is_player() and src ~= obj and HIT_TYPES[reason.type] then
 		local d = legendary.get(src:get_wielded_item())
 		if d then
 			local pname = src:get_player_name()

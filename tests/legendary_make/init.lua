@@ -24,6 +24,18 @@ core.after(2, function()
 	-- stacking different protections on armor
 	local st = legendary.make(ItemStack("mcl_armor:chestplate_iron"), { theme = "athena", rnd = function(a, b) return a end })
 	if st then local en = mcl_enchanting.get_enchantments(st); log("  athena chest: " .. core.serialize(en)) end
+	-- every enchant and effect named in the themes exists (a typo would silently drop the property)
+	local bad, entries = {}, 0
+	for id, th in pairs(legendary.themes) do
+		for cls, list in pairs(th) do
+			if type(list) == "table" then for _, p in ipairs(list) do
+				entries = entries + 1
+				if p[1] == "ench" then if not mcl_enchanting.enchantments[p[2]] then bad[#bad + 1] = id .. "/" .. cls .. " enchant " .. p[2] end
+				elseif p[2] ~= "lightning" and not mcl_potions.registered_effects[p[2]] then bad[#bad + 1] = id .. "/" .. cls .. " effect " .. p[2] end
+			end end
+		end
+	end
+	check("every theme entry names a real enchant or effect", #bad == 0 and entries > 100, entries .. " entries; unknown: " .. table.concat(bad, "; "))
 	log("== " .. (fails == 0 and "ALL PASS" or (fails .. " FAILED")) .. " ==")
 	log("SCENARIO_DONE"); core.request_shutdown("done")
 end)

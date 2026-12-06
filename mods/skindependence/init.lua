@@ -10,12 +10,13 @@
 local modpath = core.get_modpath("skindependence")
 local png = dofile(modpath .. "/png.lua")
 local legacy_to_64 = dofile(modpath .. "/legacy.lua")
-skindependence = { custom = {}, capes = {}, delivered = {} }
+skindependence = { custom = {}, capes = {}, delivered = {}, png = png }
 
 local S = core.get_translator("skindependence")
 local CHANNEL = "skindependence"
 local MAX_B64 = 40000       -- characters in a message
-local MIN_INTERVAL = 1.5    -- seconds between two images accepted from one player
+local MIN_INTERVAL = 1.5    -- seconds between two images of the same kind (skin, cape) accepted from one player
+local BURST_MAX, BURST_SECONDS = 8, 2 -- messages of any kind accepted from one player per window (a join sends a skin and a cape at once)
 local MAX_TRIES = 40        -- delivery attempts per queue entry (a name still in flight is retried)
 -- Our own player models (tools/make_skin_model.py): Mineclonia's models with a 64x64 skin (own left arm/leg, jacket/sleeve/pants layers).
 local MODEL_WIDE, MODEL_SLIM = "skindependence_character.b3d", "skindependence_character_slim.b3d"
@@ -25,15 +26,12 @@ end
 
 local skins, capes = skindependence.custom, skindependence.capes   -- player name -> { file, data (png), model (skins), ready }
 local by_kind = { skin = skins, cape = capes }
-local last_accept = {}
+local last_accept = {}                 -- player name -> { skin = time, cape = time }
+local bursts = {}                      -- player name -> { window start, messages in it }
 local inflight = {}                    -- file name -> true while its delivery callbacks are pending
 local queue = {}                       -- { kind, file, data, to (player name or nil = everyone), owner, tries }
 
 local function log(s) core.log("action", "[skindependence] " .. s) end
-
--- The texture string for a skin file: the whole 64x64 image (Java layout; old 64x32 skins were made 64x64 by skindependence.clean).
-local function texture_of(file) return file end
-skindependence.texture_of = texture_of
 
 -- Showing ---------------------------------------------------------------------------------------------------------------------
 -- Attached to the player object itself (no bone): bone-relative offsets of the player model landed beside the body (checked with three variants on
@@ -78,7 +76,7 @@ local function apply_skin(owner)
 	local player = core.get_player_by_name(owner)
 	if c and c.ready and player then
 		mcl_player.player_set_model(player, c.model == "slim" and MODEL_SLIM or MODEL_WIDE)
-		mcl_player.player_set_skin(player, texture_of(c.file))
+		mcl_player.player_set_skin(player, c.file) -- the whole 64x64 image (old 64x32 skins were made 64x64 by skindependence.clean)
 	end
 end
 
@@ -164,6 +162,7 @@ local function accept(name, kind, b64, model)
 	local cur = by_kind[kind][name]
 	if cur and cur.file == file and (kind == "cape" or cur.model == model) then log(name .. " sent the " .. kind .. " it already uses (" .. file .. ")") return true, "same" end
 	if cur and cur.file == file then cur.model = model; apply_skin(name); return true end -- same image, other arms
+	if cur then skindependence.delivered[cur.file] = nil end -- the replaced image: do not keep its record
 	by_kind[kind][name] = { file = file, data = clean, model = model, ready = true }
 	enqueue({ kind = kind, file = file, data = clean, to = nil, owner = name })
 	log(name .. " uses " .. kind .. " " .. file)
@@ -172,6 +171,11 @@ end
 
 function skindependence.submit(name, message)
 	if #message > MAX_B64 + 20 then return false, "message too long" end
+	local now = core.get_us_time() / 1e6
+	local b = bursts[name]
+	if not b or now - b[1] >= BURST_SECONDS then b = { now, 0 }; bursts[name] = b end
+	b[2] = b[2] + 1
+	if b[2] > BURST_MAX then return false, "too many messages" end
 	if message == "GAMEEDIT" then
 		skindependence.use_game_skin(name)
 		local player = core.get_player_by_name(name)
@@ -187,10 +191,12 @@ function skindependence.submit(name, message)
 	local model, b64
 	if kind == "1" then model, b64 = rest:match("^(%a+):([%w%+/=]+)$") else b64 = rest:match("^([%w%+/=]+)$") end
 	if not b64 then return false, "unknown message" end
-	local now = core.get_us_time() / 1e6
-	if last_accept[name] and now - last_accept[name] < MIN_INTERVAL then return false, "too fast" end
-	last_accept[name] = now
-	return accept(name, kind == "1" and "skin" or "cape", b64, model == "slim" and "slim" or "wide")
+	local what = kind == "1" and "skin" or "cape"
+	local last = last_accept[name] or {}
+	last_accept[name] = last
+	if last[what] and now - last[what] < MIN_INTERVAL then return false, "too fast" end
+	last[what] = now
+	return accept(name, what, b64, model == "slim" and "slim" or "wide")
 end
 
 core.register_on_modchannel_message(function(channel_name, sender, message)
@@ -216,7 +222,7 @@ core.register_on_leaveplayer(function(player)
 	remove_cape(name)
 	for _, list in pairs(by_kind) do local c = list[name]; if c then skindependence.delivered[c.file] = nil end end -- do not grow forever
 	skins[name], capes[name] = nil, nil   -- nothing is kept for later: a rejoin sends it again
-	last_accept[name] = nil
+	last_accept[name], bursts[name] = nil, nil
 end)
 
 -- A cape entity lost to a death, a dimension change or an unloaded area comes back (and is dropped for players that are gone).

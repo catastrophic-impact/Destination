@@ -105,7 +105,7 @@ local function formspec(player)
 	local hc = uikit.cols(RX, RW, 0.1, { 1, "0.8", "0.8" })
 	t[#t + 1] = "label[" .. (hc[1].x + hc[1].w - 2.6) .. ",0.9;" .. esc(S("Mini buttons shown:")) .. "]"
 	t[#t + 1] = uikit.field(hc[2].x, 0.55, hc[2].w, H, "minis", tostring(d.minis))
-	t[#t + 1] = string.format("button[%.2f,0.55;%.2f,%.2f;setminis;OK]", hc[3].x, hc[3].w, H)
+	t[#t + 1] = string.format("button[%.2f,0.55;%.2f,%.2f;setminis;%s]", hc[3].x, hc[3].w, H, esc(S("OK")))
 	t[#t + 1] = uikit.rule(RX, 1.35, RW)
 	local n = #hq.order
 	local rowh = 0.9
@@ -162,7 +162,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	for ri, row in ipairs(rows) do
 		for i, b in ipairs(row) do
 			if fields["q_" .. ri .. "_" .. i] then
-				if b[4] then b[4](player) elseif b[3] then hq.find_village(player, b[3]) else hq.run_command(player, b[2]) end
+				if b[3] then hq.find_village(player, b[3]) else hq.run_command(player, b[2]) end
 			end
 		end
 	end

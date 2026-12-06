@@ -66,17 +66,18 @@ core.register_globalstep(function(dt)
 		end
 	end
 	table.sort(found, function(a, b) return a.d < b.d end)
-	local seen = {}
+	local seen, shown = {}, 0
 	effects.waterfall.points = 0
-	for i = 1, math.min(#found, MAX_POINTS) do
-		local f = found[i]
+	for _, f in ipairs(found) do -- two players near one fall list it twice: count each landing once, then apply the cap
 		local key = core.hash_node_position(f.pos)
 		if not seen[key] then
 			seen[key] = true
-			effects.waterfall.points = effects.waterfall.points + 1
+			shown = shown + 1
+			effects.waterfall.points = shown
 			effects.waterfall.last_height = f.height
 			-- spray at the water surface where the column lands (the bottom node of the column sits just above it)
 			spray(vector.new(f.pos.x, f.pos.y - 0.4, f.pos.z), f.height)
+			if shown >= MAX_POINTS then break end
 		end
 	end
 end)

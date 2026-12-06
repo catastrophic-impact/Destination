@@ -1,7 +1,9 @@
 -- Registry, lookup and area slots.
--- register{ name, ymin, ymax, [build_min, build_max], [mineclonia = true], [slots = { count, size = vector, gap }] }
+-- register{ name, ymin, ymax, [build_min, build_max], [slots = { count, size = vector, gap }], [look], [transient], [mineclonia = true] }
 --   ymin..ymax  = the band that is "this dimension" (classification; bands may not overlap and stay inside the map limit).
 --   build_min/max = where blocks may be placed (default = the band); the Overworld band has no top, so it sets build_max.
+--   look = per-player sky and light while inside (see look.lua). transient = true: a player never stays in it over a login (see travel.lua).
+--   mineclonia = true: only for Mineclonia's own three (mineclonia.lua); they keep Mineclonia's layer numbers.
 --   slots = fixed pool of equal areas inside the band for throwaway worlds (Dungeoneer): slot i starts at x = O + (i-1) * (size.x + gap), z = O (O = chunk offset, -32).
 local storage = core.get_mod_storage()
 local dims, order = {}, {}
@@ -31,7 +33,9 @@ function multiversatile.register(def)
 		local C, O = mcl_vars.chunk_size_in_nodes, mcl_vars.central_chunk_offset_in_nodes
 		if (d.ymin - O) % C ~= 0 or s.size.x % C ~= 0 or s.size.y % C ~= 0 or s.size.z % C ~= 0 or s.gap % C ~= 0 then return "slots must be aligned to the map chunk size " .. C .. " (ymin, size, gap)" end
 		if s.size.y > d.ymax - d.ymin + 1 then return "slot taller than the band" end
-		if (s.count - 1) * (s.size.x + s.gap) + s.size.x > 2 * LIMIT then return "slots do not fit in x" end
+		-- slots start at x = z = O and must end inside the map limit
+		if O + (s.count - 1) * (s.size.x + s.gap) + s.size.x - 1 > LIMIT then return "slots do not fit in x" end
+		if O + s.size.z - 1 > LIMIT then return "slots do not fit in z" end
 	end
 	dims[d.name] = d
 	order[#order + 1] = d
@@ -122,11 +126,15 @@ function multiversatile.slot_clean(name, index, cb)
 		if o:is_player() then return false, "player inside" end
 	end
 	for _, o in ipairs(objs) do o:remove() end
-	-- wait until the engine has really dropped them (it does that in its own object management step, not at once), then delete the blocks
+	-- wait until the engine has really dropped them (it does that in its own object management step, not at once), then delete the blocks.
+	-- A player who walks in meanwhile holds the cleanup back (nothing is deleted under them); it goes on when they have left.
 	local tries = 0
 	local function finish()
-		local left = 0
-		for _, o in ipairs(core.get_objects_in_area(minp, maxp)) do if not o:is_player() then left = left + 1 end end
+		local left, player_in = 0, false
+		for _, o in ipairs(core.get_objects_in_area(minp, maxp)) do
+			if o:is_player() then player_in = true else left = left + 1 end
+		end
+		if player_in then return core.after(0.5, finish) end
 		tries = tries + 1
 		if left > 0 and tries < 20 then return core.after(0.5, finish) end
 		core.delete_area(minp, maxp)

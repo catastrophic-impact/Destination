@@ -1,4 +1,4 @@
--- Splash: anything (player, mob, item, falling thing) that enters water from air makes a splash that grows with its speed.
+-- Splash: anything (player, mob, item, falling thing) that drops into water from air makes a splash that grows with its downward speed.
 -- Only objects near a player are looked at (every 0.1 s). Nothing about the water itself changes: particles and a sound only.
 local splash = { count = 0, last_speed = 0 }
 effects.splash = splash -- (was a global called splash: too generic a name for the shared global table)
@@ -7,7 +7,7 @@ effects.register({ id = "splash", label = core.get_translator("effects")("Water 
 
 local CHECK_EVERY = 0.1
 local RADIUS = 28 -- objects further than this from every player are ignored
-local MIN_SPEED = 3 -- slower entries (bobbing items, wading) make no splash
+local MIN_SPEED = 3 -- downward speed (m/s) needed: slower entries (bobbing items, wading, walking in sideways) make no splash
 local COOLDOWN = 1.0 -- one splash per object per second
 local DROP = "default_stone.png^[colorize:#d8efff:255"
 local sound_ok = core.get_modpath("mcl_fishing") ~= nil
@@ -61,9 +61,9 @@ core.register_globalstep(function(dt)
 							make_splash(vector.new(p.x, sp.y + 0.4, p.z), rec.speed)
 						end
 					end
-					-- speed from the distance moved since the last check (get_velocity is unreliable for players)
+					-- downward speed from the height lost since the last check (get_velocity is unreliable for players)
 					if rec.pos and rec.time and now > rec.time then
-						local spd = vector.distance(p, rec.pos) / (now - rec.time)
+						local spd = (rec.pos.y - p.y) / (now - rec.time)
 						if not wet and spd < 60 then rec.speed = spd end -- a teleport reads as a huge speed: ignore it
 					end
 					rec.pos, rec.time = p, now

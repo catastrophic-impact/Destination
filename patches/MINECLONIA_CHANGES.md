@@ -72,6 +72,7 @@ Kinds: **wrap** = we replace a function/method and call the original; **override
 
 ## mobcrate
 - reads: `core.registered_entities`, `mcl_mobs.registered_mobs[...]` (staticdata of a mob is stored in the crate item and restored with `core.add_entity`).
+- wrap: at `register_on_mods_loaded`, `on_rightclick` of every registered entity that looks like a mob (`is_mob`, type animal/monster/npc) is replaced so a right-click with an empty crate crates the mob before its own handler runs (villagers go in instead of opening trading). Breaks if Mineclonia stops reading `on_rightclick` from the entity definition or mobs are registered after mods are loaded.
 
 ## wavematrix
 - reads: `mcl_jukebox.registered_records` (music discs become the "Mineclonia discs" group). Plays with `core.sound_play` / `core.dynamic_add_media` (engine, not Mineclonia).

@@ -2,6 +2,9 @@ local function log(s) core.log("action", "[MV_TEST] " .. s) end
 local fails = 0
 local function check(name, cond, extra) if not cond then fails = fails + 1 end; log((cond and "PASS " or "FAIL ") .. name .. (extra and (" (" .. extra .. ")") or "")) end
 local mv = multiversatile
+local storage = core.get_mod_storage()
+if storage:get_string("ran") ~= "" then return end -- the persistence restart of `lt test` would run the scenario again on used slots
+storage:set_string("ran", "1")
 core.after(1, function()
 	-- 1. Mineclonia's three are registered with its extents; classification equals Mineclonia's own
 	local ow, ne, en = mv.get("overworld"), mv.get("nether"), mv.get("end")
@@ -42,7 +45,10 @@ core.after(1, function()
 	local i1, a1, b1 = mv.slot_alloc("testdim", "alice")
 	local i2, a2 = mv.slot_alloc("testdim", "bob")
 	local i3 = mv.slot_alloc("testdim", "carol")
-	check("three slots handed out", i1 == 1 and i2 == 2 and i3 == 3)
+	check("three slots handed out", i1 == 1 and i2 == 2 and i3 == 3, tostring(i1) .. " " .. tostring(i2) .. " " .. tostring(i3) .. ", register: " .. tostring(err))
+	-- a pool that would run past the map edge is refused (x starts at -32, the limit is 31007)
+	local e5 = mv.register{ name = "bad5", ymin = A + 320, ymax = A + 479, slots = { count = 400, size = { x = 80, y = 80, z = 80 }, gap = 80 } }
+	check("slot pool beyond the map limit refused", e5 and e5:find("do not fit"), tostring(e5))
 	check("fourth refused (pool full)", mv.slot_alloc("testdim", "dave") == nil)
 	check("areas do not overlap", b1.x < a2.x and a2.x - b1.x == 81, tostring(a2.x - b1.x))
 	check("area inside the band", a1.y == A and b1.y <= A + 255)

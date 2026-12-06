@@ -15,7 +15,7 @@ core.register_on_joinplayer(function(player)
 		core.load_area(vector.offset(base, -6, -4, -2), vector.offset(base, 6, 8, 12))
 		player:set_physics_override({ gravity = 0 })
 		player:set_pos(vector.new(base.x, base.y + 1, base.z - 1)); player:set_look_horizontal(0); player:set_look_vertical(0)
-		local tex = skindependence.texture_of(c.file)
+		local tex = c.file
 		local mesh = p.mesh
 		log("DIAG mesh " .. tostring(mesh) .. " texture " .. tex .. " delivered " .. tostring(d and d.tester))
 		local function dummy(x, texture)

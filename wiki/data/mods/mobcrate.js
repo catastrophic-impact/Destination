@@ -14,7 +14,7 @@ WIKI.mod({
           "**Right-click or left-click a mob** with an empty crate to pack it. You get a Full Mob Crate (one per stack) named after the mob.",
           "**Right-click a block** with a full crate to let the mob out. It faces you. You get the empty crate back.",
           "A player riding the mob is lifted off first.",
-          "If there is no room for the mob, the crate stays full and nothing is lost. If your inventory is full the crate drops at your feet."
+          "The mob needs room: its height, and for wide mobs such as an iron golem the free nodes around it. If there is none, the crate stays full and nothing is lost. If your inventory is full the crate drops at your feet."
         ] }
       ] },
       { id: "limits", title: "What can't be crated", blocks: [

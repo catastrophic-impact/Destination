@@ -16,7 +16,8 @@ WIKI.mod({
       ] },
       { id: "commands", title: "Commands", blocks: [
         { gencmd: "uikit" },
-        { p: "Per player: the background, the panels, the text color and the text size. Everything is saved on the player." }
+        { p: "Per player: the background, the panels, the text color and the text size. Everything is saved on the player." },
+        { shots: [ { img: "img/shots/uikit/settings.jpg", cap: "The UI settings, with a live preview of buttons, field and text" } ] }
       ] },
       { id: "makers", title: "For mod makers", blocks: [
         { ul: [

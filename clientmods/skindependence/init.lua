@@ -47,7 +47,7 @@ local function arms_of(e)
 end
 
 -- Channel ---------------------------------------------------------------------------------------------------------------------
-local channel, joined = nil, false
+local channel = nil
 local function send(msg)
 	if channel and channel:is_writeable() then channel:send_all(msg) return true end
 	return false
@@ -199,7 +199,7 @@ local hooks = core.settings:get_bool("skindependence_test_hooks", false)
 core.register_on_modchannel_message(function(name, sender, message)
 	if hooks then core.log("action", "[skindependence-cm] " .. myname() .. " got \"" .. message:sub(1, 40) .. "\" from \"" .. tostring(sender) .. "\"") end
 	if name ~= CHANNEL or sender ~= "" then return end -- only the server mod speaks to us
-	local who, rest = message:match("^[A-Z]+:([^:]*)(.*)$")
+	local who = message:match("^[A-Z]+:([^:]*)")
 	local verb = message:match("^(%u+)")
 	if (verb == "OPEN" or verb == "CLEARED") and who == myname() then
 		if verb == "OPEN" then show() else store:set_string("skin", "") end
@@ -226,7 +226,7 @@ core.register_on_modchannel_message(function(name, sender, message)
 end)
 
 core.register_on_modchannel_signal(function(name, signal)
-	if name == CHANNEL and signal == 0 then joined = true; send_all_choices() end -- join_ok
+	if name == CHANNEL and signal == 0 then send_all_choices() end -- join_ok
 end)
 
 core.after(2, function()

@@ -1,10 +1,10 @@
-local S = core.get_translator and core.get_translator("legendary") or function(s) return s end
 local META = "legendary:data"
 
 -- numbers (draft, tune): effect duration = DUR_BASE + DUR_PER_LEVEL * (level - 1) seconds, cooldown = COOLDOWN_FACTOR x duration (user: 3x for all)
 legendary.DUR_BASE, legendary.DUR_PER_LEVEL, legendary.COOLDOWN_FACTOR = 10, 5, 3
 legendary.CHANCE = 15 -- percent per hit / per time the wearer is hit (draft)
-legendary.LIGHTNING_CHANCE = 20 -- the lightning proc only (user 2026-11-30); its cooldown stays 10 s
+legendary.LIGHTNING_CHANCE = 20 -- the lightning proc only (user 2026-11-30)
+legendary.LIGHTNING_COOLDOWN = 10 -- seconds
 function legendary.duration(level) return legendary.DUR_BASE + legendary.DUR_PER_LEVEL * (level - 1) end
 
 local ROMAN = { "I", "II", "III", "IV", "V" }
@@ -65,7 +65,7 @@ local function property_line(p)
 	local label = p[2] == "lightning" and "Lightning" or (effect_label(p[2]) .. " " .. lvl)
 	if p[1] == "on" then return "While held/worn: " .. label end
 	local d = legendary.duration(p[3])
-	if p[2] == "lightning" then return "On hit (" .. legendary.LIGHTNING_CHANCE .. "%): " .. label .. ", cooldown 10 s" end
+	if p[2] == "lightning" then return "On hit (" .. legendary.LIGHTNING_CHANCE .. "%): " .. label .. ", cooldown " .. legendary.LIGHTNING_COOLDOWN .. " s" end
 	return (p[1] == "hit" and "On hit" or "When hit") .. " (" .. legendary.CHANCE .. "%): " .. label .. ", " .. d .. " s, cooldown " .. d * legendary.COOLDOWN_FACTOR .. " s"
 end
 

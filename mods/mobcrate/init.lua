@@ -11,8 +11,7 @@ mobcrate.DEFAULTS = { allow_bosses = false, allow_other_players_pets = false, bl
 -- Settings (mod storage; the Fabric version edits a file, here /mobcrate does it)
 ----------------------------------------------------------------------------------------------------------------------
 local BOSSES = {
-	["mobs_mc:enderdragon"] = true, ["mobs_mc:dragon_piece"] = true, ["mobs_mc:wither"] = true,
-	["mobs_mc:guardian_elder"] = true, ["mobs_mc:elder_guardian"] = true, ["mobs_mc:warden"] = true,
+	["mobs_mc:enderdragon"] = true, ["mobs_mc:wither"] = true, ["mobs_mc:guardian_elder"] = true,
 }
 local function setting_bool(key) return storage:get_string(key) == "true" end
 local function blacklist()
@@ -20,7 +19,6 @@ local function blacklist()
 	for id in storage:get_string("blacklist"):gmatch("[^,%s]+") do t[id] = true end
 	return t
 end
-mobcrate.blacklist = blacklist
 
 function mobcrate.register_on_crate(fn) mobcrate.on_crate[#mobcrate.on_crate + 1] = fn end
 function mobcrate.register_on_release(fn) mobcrate.on_release[#mobcrate.on_release + 1] = fn end
@@ -141,7 +139,6 @@ function mobcrate.try_capture(player, obj)
 	meta:set_string("mob", ent.name)
 	meta:set_string("data", data)
 	meta:set_string("description", describe(ent, obj))
-	meta:set_string("mobname", ent.name) -- the original mod's field name, kept for crates made with it
 	local props = obj:get_properties()
 	if props and props.collisionbox then meta:set_string("cbox", core.serialize(props.collisionbox)) end -- to check the room needed on release
 
@@ -168,22 +165,25 @@ end
 ----------------------------------------------------------------------------------------------------------------------
 -- Release
 ----------------------------------------------------------------------------------------------------------------------
-local function free_spot(pos, height)
-	-- a node column the mob fits in: not walkable and not liquid-harmful for `height` nodes
-	for dy = 0, math.max(0, math.ceil(height) - 1) do
-		local n = core.get_node_or_nil(vector.offset(pos, 0, dy, 0))
-		if not n then return false end
-		local def = core.registered_nodes[n.name]
-		if not def or def.walkable then return false end
-		if (def.damage_per_second or 0) > 0 then return false end
-	end
+-- room for the mob: its height in nodes, and for a mob wider than a node (golem, ghast) the nodes around it as far as it reaches.
+-- Every node must be loaded, not walkable and not harmful.
+local function free_spot(pos, height, half_width)
+	local reach = math.max(0, math.ceil(half_width - 0.5))
+	for dx = -reach, reach do for dz = -reach, reach do
+		for dy = 0, math.max(0, math.ceil(height) - 1) do
+			local n = core.get_node_or_nil(vector.offset(pos, dx, dy, dz))
+			if not n then return false end
+			local def = core.registered_nodes[n.name]
+			if not def or def.walkable then return false end
+			if (def.damage_per_second or 0) > 0 then return false end
+		end
+	end end
 	return true
 end
 
 function mobcrate.release(itemstack, placer, pointed_thing)
 	local meta = itemstack:get_meta()
 	local mob = meta:get_string("mob")
-	if mob == "" then mob = meta:get_string("mobname") end
 	if mob == "" then return itemstack end
 	local data = meta:get_string("data")
 	if not core.registered_entities[mob] then
@@ -202,8 +202,9 @@ function mobcrate.release(itemstack, placer, pointed_thing)
 	local def = core.registered_entities[mob]
 	local cb = core.deserialize(meta:get_string("cbox")) or (def.initial_properties or def).collisionbox or { -0.4, -0.5, -0.4, 0.4, 0.5, 0.4 }
 	local height = cb[5] - cb[2]
+	local half_width = math.max(math.abs(cb[1]), math.abs(cb[4]), math.abs(cb[3]), math.abs(cb[6]))
 	-- Only the chosen spot is used: searching higher could put the mob on the far side of a ceiling.
-	local chosen = free_spot(spot, height) and spot or nil
+	local chosen = free_spot(spot, height, half_width) and spot or nil
 	if not chosen then say(placer, S("There is not enough room (or it is not safe) there.")); return itemstack end
 	local pos = vector.new(chosen.x, chosen.y - 0.5 - cb[2] + 0.01, chosen.z)
 	local obj = core.add_entity(pos, mob, data ~= "" and data or nil)

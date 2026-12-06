@@ -31,7 +31,7 @@ local function run()
 			for _, n in ipairs({ "tester", "obs" }) do
 				local p = core.get_player_by_name(n)
 				local tex = p and p:get_properties().textures[1]
-				check(n .. " has its own skin as the texture", C[n] and tex == skindependence.texture_of(C[n].file), tostring(tex))
+				check(n .. " has its own skin as the texture", C[n] and tex == C[n].file, tostring(tex))
 			end
 			log("DIAG files " .. tostring(f1) .. " " .. tostring(f2))
 			-- one leaves: nothing of him is kept on the server, the other keeps his skin

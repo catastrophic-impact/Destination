@@ -2,7 +2,7 @@ local function log(s) core.log("action", "[SDPNG_TEST] " .. s) end
 local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. name .. (extra and (" (" .. extra .. ")") or "")) end
 core.register_on_mods_loaded(function()
 	core.after(1, function()
-		local png = skindependence_png
+		local png = skindependence.png
 		local rnd = PcgRandom(4242)
 		local function image(w, h, kind)
 			local px = {}
@@ -85,7 +85,22 @@ core.register_on_mods_loaded(function()
 		check("an oversized message is refused", ok3 == false)
 		local ok4 = skindependence.submit("carol", "HELLO")
 		check("a message in the wrong format is refused", ok4 == false)
+		-- a join sends the skin and the cape at once: both must be accepted (each kind has its own rate limit)
+		local function flat(w, h, r) return core.encode_base64(core.encode_png(w, h, string.rep(string.char(r, 0, 0, 255), w * h))) end
+		local okc, whyc = skindependence.submit("alice", "SD2:" .. flat(64, 32, 20))
+		check("a cape right after a skin is accepted", okc == true and skindependence.capes.alice ~= nil, tostring(whyc))
+		-- a message flood is cut off whatever the kind
+		local refused = 0
+		for _ = 1, 20 do local ok, why = skindependence.submit("dave", "SD1:none"); if not ok and why == "too many messages" then refused = refused + 1 end end
+		check("a flood of messages is cut off", refused >= 10, refused .. " refused of 20")
+		-- replacing an image drops the record of the old file
+		local f_old = skindependence.capes.alice.file
+		skindependence.delivered[f_old] = { alice = true }
+		core.after(1.6, function()
+			skindependence.submit("alice", "SD2:" .. flat(64, 32, 99))
+			check("a replaced image is forgotten", skindependence.capes.alice.file ~= f_old and skindependence.delivered[f_old] == nil)
+			log("SCENARIO_DONE"); core.request_shutdown()
+		end)
 		check("the skin is remembered for alice only", skindependence.custom.alice ~= nil and skindependence.custom.bob == nil and skindependence.custom.carol == nil)
-		log("SCENARIO_DONE"); core.request_shutdown()
 	end)
 end)
