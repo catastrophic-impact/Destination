@@ -34,9 +34,10 @@ local queue = {}                       -- { kind, file, data, to (player name or
 local function log(s) core.log("action", "[skindependence] " .. s) end
 
 -- Showing ---------------------------------------------------------------------------------------------------------------------
+-- z +1.6 turned 180 degrees = on the back (seen from the side on the bundled engine): clears chest and arm armor (1.2, 1.3 behind the centre), covers leggings (1.5).
 -- Attached to the player object itself (no bone): bone-relative offsets of the player model landed beside the body (checked with three variants on
 -- screenshots, tests/skindependence_cape_shots). The cape turns with the player but does not lean with sneaking.
-local CAPE_ATTACH = { bone = "", pos = { x = 0, y = 9, z = -3.2 }, rot = { x = 0, y = 0, z = 0 } }
+local CAPE_ATTACH = { bone = "", pos = { x = 0, y = 9, z = 1.6 }, rot = { x = 0, y = 180, z = 0 } }
 
 skindependence.cape_attach = CAPE_ATTACH
 

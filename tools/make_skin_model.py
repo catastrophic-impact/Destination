@@ -1,6 +1,7 @@
 """Builds the Skindependence player models from Mineclonia's (dev-time tool; the results are committed in mods/skindependence/models).
 
   make_skin_model.py <mcl_armor_character.b3d> <out.b3d>
+  make_skin_model.py --cape <in.b3d> <preview.b3d>     (preview with a cape; run on our two models and on Mineclonia's)
 
 What changes compared with Mineclonia's model (same bones, same animations, same armor mesh = material 1):
   * the skin material (material 0) is a 64x64 texture instead of 64x32: every skin UV keeps its pixel position (v is halved);
@@ -136,5 +137,60 @@ def main(src, dst):
     print('wrote', dst, len(verts), 'vertices,', len(triangles), 'skin triangles')
 
 
+# ---------------------------------------------------------------- preview models (skin screen): the same model with a cape on its back
+def add_cape(src, dst):
+    """Mineclonia's own cape box (bone Cape) becomes triangle group 3 (= third texture of model[]) with the 64x32 cape layout,
+    sized and placed like the in-world cape obj (10x16 px, 1 px thick; 1 px = 0.5625 units, top at the shoulders, behind = -z)."""
+    data = open(src, 'rb').read()
+    root = parse(data, 0, len(data))
+    nodes, meshes = [], []
+    walk(root, lambda c: (nodes.append(c) if c.tag == 'NODE' else None, meshes.append(c) if c.tag == 'MESH' else None))
+    mesh = meshes[0]
+    vrts = next(c for c in mesh.children if c.tag == 'VRTS')
+    verts = [list(struct.unpack('<5f', vrts.raw[i:i + 20])) for i in range(12, len(vrts.raw), 20)]
+    bones = {node_name(nd): c for nd in nodes for c in nd.children if c.tag == 'BONE'}
+    cape = {v for v, w in struct.iter_unpack('<If', bones['Cape'].raw) if w > 0}
+    assert len(cape) == 24, ('cape vertices', len(cape))
+    tris = [c for c in mesh.children if c.tag == 'TRIS']
+    assert len(tris) == 2, 'expected skin + armor'
+    ids = struct.unpack('<%dI' % ((len(tris[0].raw) - 4) // 4), tris[0].raw[4:])
+    body, moved = [], []
+    for i in range(0, len(ids), 3):
+        (moved if ids[i] in cape else body).extend(ids[i:i + 3])
+    lo = [min(verts[v][a] for v in cape) for a in range(3)]
+    hi = [max(verts[v][a] for v in cape) for a in range(3)]
+    new_lo, new_hi = [-2.8125, 4.5, -1.6825], [2.8125, 13.5, -1.12]
+    quads = {}
+    for v in sorted(cape):
+        quads.setdefault(v // 4, []).append(v)
+    for vs in quads.values():
+        # position of every corner inside the box: 0 = low end, 1 = high end
+        f = {v: [round((verts[v][a] - lo[a]) / (hi[a] - lo[a])) for a in range(3)] for v in vs}
+        axis = next(a for a in range(3) if len({f[v][a] for v in vs}) == 1)
+        side = f[vs[0]][axis]
+        for v in vs:
+            x, y, z = f[v]
+            if axis == 2:   # back (outer, seen from behind) and front (inner)
+                px, py = (1 + 10 * x if side == 0 else 12 + 10 * (1 - x)), 1 + 16 * (1 - y)
+            elif axis == 1:  # top and bottom edge
+                px, py = (1 if side == 1 else 11) + 10 * x, 1 - z
+            else:           # left and right edge
+                px, py = (0 + z if side == 0 else 11 + (1 - z)), 1 + 16 * (1 - y)
+            verts[v] = [new_lo[a] + f[v][a] * (new_hi[a] - new_lo[a]) for a in range(3)] + [px / 64.0, py / 32.0]
+    vrts.raw = vrts.raw[:12] + b''.join(struct.pack('<5f', *v) for v in verts)
+    tris[0].raw = tris[0].raw[:4] + struct.pack('<%dI' % len(body), *body)
+    mesh.children.insert(mesh.children.index(tris[1]) + 1,
+        Chunk('TRIS', raw=tris[0].raw[:4] + struct.pack('<%dI' % len(moved), *moved)))
+    # the cape stands still with the body
+    bones['Cape'].raw = b''
+    bones['Body'].raw = b''.join(struct.pack('<If', v, w) for v, w in struct.iter_unpack('<If', bones['Body'].raw) if v not in cape)
+    bones['Body'].raw += b''.join(struct.pack('<If', v, 1.0) for v in sorted(cape))
+    open(dst, 'wb').write(dump(root))
+    print('wrote', dst, len(moved) // 3, 'cape triangles')
+
+
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2])
+    if sys.argv[1] == '--cape':
+        add_cape(sys.argv[2], sys.argv[3])
+    else:
+        main(sys.argv[1], sys.argv[2])

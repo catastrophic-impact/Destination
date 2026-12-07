@@ -122,3 +122,9 @@ CHANGES
 - 2026-12-06: Launcher: tabs are now Play, Mods, Get more, Wiki, Settings (Games and Folders moved into Settings, ContentDB is always visible and says when it is offline, type buttons for mods/games/texture packs); the Play tab offers the game install/update and shows when a world was last played; bigger window.
 - 2026-12-06: REFI pack: left out 11 inventory screen images so Destination's dark inventory look stays with REFI on.
 - 2026-12-06: version 1.0.1: launcher with texture packs (REFI Textures bundled), new tab layout (Play, Mods, Get more, Wiki, Settings), game install/update banner.
+- 2026-12-07: Power bows and crossbows: drawing and loading no longer make the held weapon dip at every stage (set_wielded_item skips the swap animation).
+- 2026-12-07: Power bows/tools taken from the creative menu count as fully charged (the first shot used to turn them into empty ones). Sentry bot: range doubled to 20, patrol removed; it lives on a charging pad, returns to one when knocked off, and the window says "(No charging pad found)" when none is in reach. Skindependence: the cape hung on the chest and was missing from behind, now it is on the back; the skin/cape screen previews use separate model names.
+- 2026-12-07: Villagers no longer get stuck jumping on a bed in a low room (moved off the bed to the nearest free spot).
+- 2026-12-07: Skindependence: the Skins tab no longer draws a thin body made of the cape picture when only a cape is worn; both tabs now show skin and cape together; the cape in the world no longer floats behind the back.
+- 2026-12-07: Villagers are 0.5 blocks wide again, like Mineclonia's (the borrowed zombie body had made them 0.6 by accident).
+- 2026-12-07: Villagers no longer get stuck jumping at doors: they do not jump in a doorway on level ground, and a door that stands closed while marked open is swung open and repaired.

@@ -72,7 +72,7 @@ local function fire(player, stack, g, ratio, critical)
 	local free = core.is_creative_enabled(player:get_player_name())
 	redalert.gear_set(stack, redalert.gear_charge(stack) - (free and 0 or COST[g.type]))
 	stack:get_meta():set_string("active", "")
-	player:set_wielded_item(stack)
+	player:set_wielded_item(stack, true)
 end
 
 ---------------------------------------------------------------- drawing and loading
@@ -107,7 +107,7 @@ controls.register_on_hold(function(player, key)
 		if not g or not g.draw or stack:get_name() ~= g.full or not (stack:get_meta():get("active") or key == "zoom") then return end
 		drawing[name] = { g = g, index = player:get_wield_index(), start = core.get_us_time() }
 		stack:set_name(g.full .. "_0")
-		player:set_wielded_item(stack)
+		player:set_wielded_item(stack, true)
 		playerphysics.add_physics_factor(player, "speed", "redalert:draw", 0.3)
 		if g.type == "bow" then playerphysics.add_physics_factor(player, "fov", "redalert:draw", 0.8) end
 		return
@@ -118,7 +118,7 @@ controls.register_on_hold(function(player, key)
 	local half, full = DRAW_HALF, DRAW_FULL
 	if d.g.type == "crossbow" then half, full = LOAD_HALF, LOAD_FULL end
 	local now = t >= full and 2 or t >= half and 1 or 0
-	if now > level then stack:set_name(d.g.full .. "_" .. now); player:set_wielded_item(stack) end
+	if now > level then stack:set_name(d.g.full .. "_" .. now); player:set_wielded_item(stack, true) end
 end)
 
 controls.register_on_release(function(player, key)
@@ -139,7 +139,7 @@ controls.register_on_release(function(player, key)
 		else
 			stack:set_name(d.g.full)
 		end
-		player:set_wielded_item(stack)
+		player:set_wielded_item(stack, true)
 	end
 end)
 

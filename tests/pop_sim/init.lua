@@ -9,6 +9,9 @@ local RING = 24
 local ALL = { { 0.40, "work" }, { 0.55, "social" }, { 0.70, "idle" }, { 0.85, "sleep" }, { 0.40, "work2" }, { 0.55, "social2" } }
 local PHASES = {}
 for i = 1, tonumber(core.settings:get("pop_sim_n")) or #ALL do PHASES[i] = ALL[i] end   -- pop_sim_first = start index
+-- pop_sim_phases = 1,4,5 : only these entries of ALL (e.g. a day to claim jobs, the night, the morning)
+local pick = core.settings:get("pop_sim_phases")
+if pick then PHASES = {}; for i in pick:gmatch("%d+") do PHASES[#PHASES + 1] = ALL[tonumber(i)] end end
 local PHASE_SECS = tonumber(core.settings:get("pop_sim_phase_secs")) or 45
 local rings, last, ev, dumps = {}, {}, {}, {}
 local function villagers()
@@ -41,7 +44,8 @@ local function detail(e)
 				local x, y, z, dim = mcl_levelgen.conv_pos_dimension(np)
 				rp = mcl_levelgen.is_regeneration_possible(dim, x, y, z)
 			end
-			out[#out + 1] = string.format("DOOR %s %s open=%s regeneration_possible=%s levelgen=%s", core.pos_to_string(np), nn, tostring(mcl_doors.is_open(np)), tostring(rp), tostring(mcl_levelgen and mcl_levelgen.levelgen_enabled))
+			local dm = core.get_meta(np)
+			out[#out + 1] = string.format("DOOR %s %s param2=%d is_open=%d is_mirrored=%d open=%s", core.pos_to_string(np), nn, core.get_node(np).param2, dm:get_int("is_open"), dm:get_int("is_mirrored"), tostring(mcl_doors.is_open(np)))
 		end
 	end end end
 	out[#out + 1] = string.format("collisionbox=%s", core.serialize(e.object:get_properties().collisionbox))
@@ -69,6 +73,46 @@ local function dump(kind, e, why)
 	for _, s in ipairs(rings[e] or {}) do log("   " .. s) end
 	if kind == "JUMPY" or kind == "STUCK" or kind == "TRAPPED" or kind == "DAMAGE" then for _, s in ipairs(detail(e)) do log("   DETAIL " .. s) end end
 end
+-- JAM: third jump in 6 s without getting 1 block away. Logged at that moment: route, destination, doors, and the blocks the body touches.
+local jam_state, jams = {}, {}
+local function fmt(p) return p and string.format("%.2f,%.2f,%.2f", p.x, p.y, p.z) or "-" end
+local function jam(e, p)
+	local n = jams[e] or 0
+	if n >= 2 then return end
+	jams[e] = n + 1
+	count("JAM", e)
+	log(string.format("JAM %s pos=%s act=%s goal=%s target=%s yaw=%.2f", id(e), fmt(p), tostring(e._active_activity), tostring(e.movement_goal), fmt(e.movement_target), e.object:get_yaw()))
+	local w = e.waypoints or {}
+	for i = #w, math.max(1, #w - 5), -1 do log(string.format("   JAM route %s class=%s", fmt(w[i]), tostring(w[i].class))) end
+	log(string.format("   JAM route length %d, last (destination) %s, job=%s bed=%s", #w, fmt(w[1]), fmt(e._jobsite), fmt(e._bed)))
+	local b = e.object:get_properties().collisionbox
+	local lo, hi = vector.offset(p, b[1] - 0.06, b[2] + 0.05, b[3] - 0.06), vector.offset(p, b[4] + 0.06, b[5], b[6] + 0.06)
+	for x = math.floor(lo.x + 0.5), math.floor(hi.x + 0.5) do for y = math.floor(lo.y + 0.5), math.floor(hi.y + 0.5) do for z = math.floor(lo.z + 0.5), math.floor(hi.z + 0.5) do
+		local q = vector.new(x, y, z)
+		local node = core.get_node(q)
+		for _, bx in ipairs(core.get_node_boxes("collision_box", q) or {}) do
+			if core.registered_nodes[node.name].walkable and x + bx[1] < hi.x and x + bx[4] > lo.x and y + bx[2] < hi.y and y + bx[5] > lo.y and z + bx[3] < hi.z and z + bx[6] > lo.z then
+				local extra = core.get_item_group(node.name, "door") ~= 0 and (" is_open=" .. core.get_meta(q):get_int("is_open")) or ""
+				log(string.format("   JAM touches %s %s p2=%d box x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f%s", core.pos_to_string(q), node.name, node.param2,
+					x + bx[1], x + bx[4], y + bx[2], y + bx[5], z + bx[3], z + bx[6], extra))
+			end
+		end
+	end end end
+end
+core.register_globalstep(function()
+	local now = core.get_us_time() / 1e6
+	for _, e in ipairs(villagers()) do
+		local p, v = e.object:get_pos(), e.object:get_velocity()
+		local s = jam_state[e] or { n = 0 }; jam_state[e] = s
+		if v.y > 3 and not s.up then
+			if s.n == 0 or now - s.t > 6 or vector.distance(p, s.p) > 1 then s.n, s.t, s.p = 0, now, p end
+			s.n = s.n + 1
+			if s.n == 3 then jam(e, p); s.n = 0 end
+		end
+		s.up = v.y > 3
+	end
+end)
+
 mcl_damage.register_on_damage(function(obj, damage, reason)
 	local e = obj:get_luaentity()
 	if e and e.name == "mobs_mc:villager" then
@@ -135,16 +179,25 @@ core.register_on_joinplayer(function(player)
 		local here = player:get_pos()
 		local function go(w)
 			log("village at " .. core.pos_to_string(w))
-			local p1, p2 = vector.offset(w, -64, -48, -64), vector.offset(w, 64, 48, 64)
+			local p1, p2 = vector.offset(w, -112, -48, -112), vector.offset(w, 112, 48, 112)
 			player:set_pos(vector.offset(w, 0, core.settings:get("pop_sim_pos") and 2 or 30, 0))
 			log("after set_pos: " .. core.pos_to_string(vector.round(player:get_pos())))
 			core.after(1, function() log("1 s later: " .. core.pos_to_string(vector.round(player:get_pos()))) end)
 			core.after(4, function() log("4 s later: " .. core.pos_to_string(vector.round(player:get_pos()))) end)
 			core.emerge_area(p1, p2, function(_, _, remaining)
 				if remaining ~= 0 then return end
-				core.after(5, function()
+				if core.settings:get("pop_sim_forceload") then
+					local n = 0
+					for dx = -96, 96, 16 do for dz = -96, 96, 16 do for dy = -16, 16, 16 do
+						if core.forceload_block(vector.offset(w, dx, dy, dz), true) then n = n + 1 end
+					end end end
+					log("forceloaded blocks: " .. n)
+				end
+				core.after(8, function()
 					local vs = villagers()
 					do
+						local beds = core.find_nodes_in_area(vector.subtract(w, 150), vector.add(w, 150), { "group:bed" })
+						log("beds within 150: " .. #beds .. " (a bed node is one half: villagers expected ~" .. math.floor(#beds / 2) .. ")")
 						local kinds, n = {}, 0
 						for _, o in ipairs(core.get_objects_inside_radius(w, 150)) do local en = o:get_luaentity(); local k = en and en.name or (o:is_player() and "player" or "?"); kinds[k] = (kinds[k] or 0) + 1; n = n + 1 end
 						local ks = {} for k, c in pairs(kinds) do ks[#ks + 1] = k .. "=" .. c end table.sort(ks)
@@ -170,10 +223,18 @@ core.register_on_joinplayer(function(player)
 						local n = tonumber(core.settings:get("pop_sim_spawn")) or 0
 						for k = 1, n do core.add_entity(vector.offset(w, (k - 2) * 1.2, 0.5, 0), "mobs_mc:villager") end
 					end
+					local bells0 = core.find_nodes_in_area(vector.subtract(w, 80), vector.add(w, 80), { "group:bell" })
 					log("villagers: " .. #vs)
 					for _, e in ipairs(vs) do
 						local p = e.object:get_pos()
-						log(string.format("START %-18s pos=%.1f,%.1f,%.1f bell=%s act=%s hp=%d", id(e), p.x, p.y, p.z, e._bell and core.pos_to_string(e._bell) or "-", tostring(e._active_activity), e.health or -1))
+						local bell = bells0[1]
+						local reach = "no bell"
+						if bell then
+							local from = vector.round(p)
+							local path = core.find_path(from, vector.offset(bell, 0, 0, 1), 250, 1, 3, "A*_noprefetch") or core.find_path(from, vector.offset(bell, 1, 0, 0), 250, 1, 3, "A*_noprefetch") or core.find_path(from, vector.offset(bell, 0, 0, -1), 250, 1, 3, "A*_noprefetch")
+							reach = path and ("path " .. #path) or "NO PATH to bell (jump 1, drop 3)"
+						end
+						log(string.format("START %-18s pos=%.1f,%.1f,%.1f bell=%s act=%s hp=%d kid=%s reach=%s", id(e), p.x, p.y, p.z, e._bell and core.pos_to_string(e._bell) or "-", tostring(e._active_activity), e.health or -1, tostring(e.child), reach))
 					end
 					if #vs == 0 then log("NOTE no villagers (not spawned yet?)") end
 					local i = (tonumber(core.settings:get("pop_sim_first")) or 1) - 1
@@ -195,6 +256,7 @@ core.register_on_joinplayer(function(player)
 							log("SUMMARY villagers=" .. #villagers() .. " events: " .. table.concat(keys, " "))
 							local st = populations.spacing_stats
 							log("SPACING tried=" .. st.tried .. " moved=" .. st.moved)
+				log("FIXES unstuck=" .. populations.unstuck)
 							log("SCENARIO_DONE"); return core.request_shutdown("done")
 						end
 						phase_name = ph[2]; core.set_timeofday(ph[1])
@@ -210,9 +272,9 @@ core.register_on_joinplayer(function(player)
 			local x, y, z = fixed:match("([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)")
 			return go(vector.new(tonumber(x), tonumber(y), tonumber(z)))
 		end
-		mcl_biome_dispatch.locate_structure_near(here, "mcl_villages:village_plains", 96, function(w)
+		mcl_biome_dispatch.locate_structure_near(here, "mcl_villages:village_" .. (core.settings:get("pop_sim_type") or "plains"), tonumber(core.settings:get("pop_sim_range")) or 96, function(w)
 			if w then return go(w) end
-			log("NOTE no plains village near spawn"); log("SCENARIO_ABORT")
+			log("NOTE no village of that type near spawn"); log("SCENARIO_ABORT")
 		end)
 	end)
 end)

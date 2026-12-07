@@ -89,7 +89,8 @@ local function formspec()
 	ui.rows = filtered(list)
 	if ui.sel > #ui.rows then ui.sel = #ui.rows end
 	local cur = ui.rows[ui.sel]
-	local worn = skins and applied_skin() or applied_cape()
+	local worn
+	if skins then worn = applied_skin() else worn = applied_cape() end -- not "a and b or c": nothing worn must stay nil
 	local items = {}
 	for i, e in ipairs(ui.rows) do
 		items[i] = esc((worn and worn.name == e.name and "* " or "") .. e.name)
@@ -103,22 +104,16 @@ local function formspec()
 		-- left: the preview
 		"box[0.4,1.0;5.6,7.6;#00000080]",
 	}
-	if skins then
-		local slim = (cur or worn) and arms_of(cur or worn) == "slim"
-		local shown = cur or worn   -- nothing chosen: the game skin on Mineclonia's own model (our model needs a 64x64 skin)
-		local mesh = shown and (slim and "skindependence_character_slim.b3d" or "skindependence_character.b3d") or "mcl_armor_character.b3d"
-		fs[#fs + 1] = string.format("model[0.4,1.0;5.6,7.6;preview;%s;%s,blank.png,blank.png;%s;false;true;0,79]", mesh,
-			esc(skin_tex(shown)), ui.back and "-10,20" or "-10,200")
-		fs[#fs + 1] = "button[0.4,8.8;2.7,0.8;turn;Turn Around]"
-		if cur then fs[#fs + 1] = string.format("button[3.3,8.8;2.7,0.8;arms;Arms: %s]", slim and "Slim" or "Wide") end
-	else
-		if cur then
-			fs[#fs + 1] = string.format("model[0.4,1.0;5.6,7.6;preview;skindependence_cape.obj;%s;%s;false;true]", esc("[png:" .. cur.png), ui.back and "0,20" or "0,200")
-			fs[#fs + 1] = "button[0.4,8.8;2.7,0.8;turn;Turn Around]"
-		else
-			fs[#fs + 1] = "label[0.8,4.6;Pick a cape from the list]"
-		end
-	end
+	-- skin and cape together on both tabs: the selection of this tab, otherwise what is worn
+	local skin, cape
+	if skins then skin, cape = cur or worn, applied_cape() else skin, cape = applied_skin(), cur or worn end
+	local slim = skin and arms_of(skin) == "slim"
+	-- no custom skin: the game skin on Mineclonia's own model (our models need a 64x64 skin)
+	local mesh = skin and (slim and "skindependence_preview_slim.b3d" or "skindependence_preview.b3d") or "skindependence_preview_game.b3d"
+	fs[#fs + 1] = string.format("model[0.4,1.0;5.6,7.6;preview;%s;%s,blank.png,%s;%s;false;true;0,79]", mesh,
+		esc(skin_tex(skin)), esc(cape and ("[png:" .. cape.png) or "blank.png"), ui.back and "-10,20" or "-10,200")
+	fs[#fs + 1] = "button[0.4,8.8;2.7,0.8;turn;Turn Around]"
+	if skins and cur then fs[#fs + 1] = string.format("button[3.3,8.8;2.7,0.8;arms;Arms: %s]", slim and "Slim" or "Wide") end
 	-- right: tabs, search, list
 	fs[#fs + 1] = string.format("style[tab_skins;bgcolor=%s]style[tab_capes;bgcolor=%s]", skins and "#5a8f3a" or "#3a3a3a", skins and "#3a3a3a" or "#5a8f3a")
 	fs[#fs + 1] = "button[6.4,0.3;2.4,0.7;tab_skins;Skins]button[8.9,0.3;2.4,0.7;tab_capes;Capes]"

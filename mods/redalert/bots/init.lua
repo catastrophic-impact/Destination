@@ -14,7 +14,7 @@ local B = {
 	DAMAGE = 2,           -- per rock
 	ROCK_GAP = 0.5,       -- seconds between rocks
 	ROCK_COST = 1,        -- power per rock
-	RANGE = 10,           -- how far it sees and throws (nodes)
+	RANGE = 20,           -- how far it sees and throws (nodes)
 	WALK_PER_POWER = 5,   -- nodes walked for 1 power
 	LOW = 0.25,           -- below this share of its battery it goes to a pad
 	PAD_REACH = 24,       -- pads this far from the post count
@@ -23,7 +23,6 @@ local B = {
 	KNOCK = 0.5,          -- knockback of a rock (1 = like an arrow)
 	CENTRE = 0.15,        -- how close to the middle of a pad it must stand to charge
 	CRAWL = 0.6,          -- walking speed with an empty battery (of the normal speed)
-	RADII = { 4, 8, 16 }, -- patrol sizes
 	bots = {},            -- what the Bot Station builds: { name, item, broken, parts, repair }
 }
 redalert.bots = B

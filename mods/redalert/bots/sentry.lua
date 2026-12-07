@@ -1,5 +1,5 @@
--- The sentry bot: a rebuilt snow golem that throws rocks at whatever is on its attack list. It runs on a cart battery, guards its post
--- (stationary) or wanders around it (patrol), and goes to a charging pad when low or hurt. Everything it knows is in plain fields, so the mob
+-- The sentry bot: a rebuilt snow golem that throws rocks at whatever is on its attack list. It runs on a cart battery, stands guard
+-- and lives on a charging pad (goes back to one when knocked off, low or hurt; with no pad it stands where it is). Everything it knows is in plain fields, so the mob
 -- saves them; the same fields travel in the bot item.
 local B = ...
 local S = B.S
@@ -47,7 +47,7 @@ local function spend(e, n)
 end
 
 ---------------------------------------------------------------- the bot as an item
-local KEPT = { "_ra_battery", "_ra_targets", "_ra_mode", "_ra_radius", "health" }
+local KEPT = { "_ra_battery", "_ra_targets", "health" }
 
 function B.pack(e, name)
 	local data = {}
@@ -67,8 +67,6 @@ end
 function B.deploy(stack, pos, owner)
 	local data = core.deserialize(stack:get_meta():get_string("bot")) or {}
 	data._ra_targets = data._ra_targets or default_targets()
-	data._ra_mode = data._ra_mode or "stay"
-	data._ra_radius = data._ra_radius or B.RADII[2]
 	data._ra_battery = data._ra_battery or ""
 	data.health = data.health or B.HEALTH
 	data._ra_owner = owner
@@ -94,7 +92,7 @@ end
 core.register_craftitem(B.ITEM, {
 	description = S("Sentry Bot"),
 	_tt_help = S("Guards a spot and throws rocks at hostile mobs"),
-	_doc_items_longdesc = S("A rebuilt snow golem. Right-click the ground to set it up there, then right-click the bot, put a cart battery into it and choose what it attacks. It stands guard or patrols around its spot, and walks to a powered Charging Pad when its battery runs low. Only you can open or take back your bot. Built at the Bot Station."),
+	_doc_items_longdesc = S("A rebuilt snow golem. Right-click the ground to set it up there, then right-click the bot, put a cart battery into it and choose what it attacks. It lives on a powered Charging Pad within 24 blocks of its spot, walks back to it when knocked off and charges and heals there; with no pad it stands still. Only you can open or take back your bot. Built at the Bot Station."),
 	inventory_image = "redalert_sentry_item.png",
 	stack_max = 1,
 	on_place = place,
@@ -181,37 +179,10 @@ local function throw_at(e, pos, target, dtime)
 	if B.throw(e.object, vector.offset(pos, 0, 1.5, 0), target) then spend(e, B.ROCK_COST) end
 end
 
--- a spot to stand on near x, z (a few nodes up or down from the post)
-local function ground(post, x, z)
-	for dy = 3, -3, -1 do
-		local p = vector.new(x, post.y + dy, z)
-		local function solid(q) local d = core.registered_nodes[core.get_node(q).name]; return d and d.walkable end
-		local here = core.registered_nodes[core.get_node(p).name]
-		if solid(vector.offset(p, 0, -1, 0)) and not solid(p) and not solid(vector.offset(p, 0, 1, 0)) and here.liquidtype == "none" then return p end
-	end
-end
-
-local function patrol(e, pos, dtime)
-	local post, r = e._ra_post, e._ra_radius
-	if flat(pos, post) > r + 1 then return walk(e, post, dtime) end
-	if e._ra_goal then
-		e._ra_walking = (e._ra_walking or 0) + dtime
-		if not e:navigation_finished() and e._ra_walking < 20 then return end
-		stand(e)
-		e._ra_wait = 2 + math.random() * 3
-		return
-	end
-	e._ra_wait = (e._ra_wait or 1) - dtime
-	if e._ra_wait > 0 then return end
-	local a, d = math.random() * math.pi * 2, r * math.sqrt(math.random())
-	local spot = ground(post, math.floor(post.x + math.cos(a) * d + 0.5), math.floor(post.z + math.sin(a) * d + 0.5))
-	if spot and flat(spot, post) <= r then e._ra_walking = 0; walk(e, spot, dtime) else e._ra_wait = 0.5 end
-end
-
+-- on duty away from a pad: it stands where it is and throws at what it sees
 local function on_duty(e, pos, target, dtime)
-	if target then stand(e); return throw_at(e, pos, target, dtime) end
-	if e._ra_mode == "patrol" then return patrol(e, pos, dtime) end
-	if flat(pos, e._ra_post) > 0.7 then walk(e, e._ra_post, dtime) else stand(e) end
+	stand(e)
+	if target then throw_at(e, pos, target, dtime) end
 end
 
 local function duty(e, pos, dtime)
@@ -230,8 +201,10 @@ local function duty(e, pos, dtime)
 	if have < cap * B.LOW then e._ra_seek = true elseif have >= cap then e._ra_seek = false end
 	-- to a pad when low (enemies or not), or hurt with nothing to fight; once on it, a hurt bot stays and throws from there
 	local target = find_target(e, pos, dtime)
-	local hurt = e.health < B.HEALTH
-	local pad = (e._ra_seek or (hurt and (not target or (e._ra_pad and B.at_pad(pos, e._ra_pad))))) and B.seek_pad(e, dtime)
+	-- it lives on a pad: with nothing to fight (or low, or hurt) it goes to one, and a bot already on one stays and throws from there
+	local want = e._ra_seek or not target or (e._ra_pad and B.at_pad(pos, e._ra_pad))
+	local pad = want and B.seek_pad(e, dtime)
+	if want and not target then e._ra_nopad = not pad end
 	if not pad and have <= 0 then B.release(e); stand(e); return "redalert_off" end
 	if pad then
 		if B.at_pad(pos, pad) then
@@ -277,7 +250,7 @@ local sentry = {
 sentry.ai_functions = {
 	function(self, pos, dtime)
 		if not self._ra_post then -- not set up from an item (summoned)
-			self._ra_post, self._ra_targets, self._ra_mode, self._ra_radius = vector.round(pos), self._ra_targets or default_targets(), "stay", B.RADII[2]
+			self._ra_post, self._ra_targets = vector.round(pos), self._ra_targets or default_targets()
 		end
 		duty(self, pos, dtime)
 		return true

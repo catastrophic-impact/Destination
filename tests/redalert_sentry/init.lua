@@ -21,9 +21,9 @@ if store:get_string("post") ~= "" then
 			player:set_pos(vector.offset(post, 0, 3, -6))
 			core.after(6, function()
 				local e = bots(post, 6)[1]
-				check("after a restart the bot keeps owner, list, mode and battery",
-					e and e._ra_owner == "tester" and e._ra_mode == "stay" and e._ra_targets["mobs_mc:husk"] == nil and e._ra_targets["mobs_mc:zombie"] and B.charge(e) == 111,
-					e and (tostring(e._ra_owner) .. " " .. tostring(e._ra_mode) .. " " .. B.charge(e)) or "gone")
+				check("after a restart the bot keeps owner, list and battery",
+					e and e._ra_owner == "tester" and e._ra_targets["mobs_mc:husk"] == nil and e._ra_targets["mobs_mc:zombie"] and B.charge(e) == 111,
+					e and (tostring(e._ra_owner) .. " " .. B.charge(e)) or "gone")
 				log("PERSIST_DONE"); core.request_shutdown()
 			end)
 		end)
@@ -80,7 +80,7 @@ core.register_on_joinplayer(function(player)
 				check("it kills a husk with rocks", husk.dead or (husk.health or 0) <= 0, "husk " .. tostring(husk.health) .. ", " .. state())
 				check("each rock costs 1 power (20 health = at least 10 rocks)", spent >= 8 and spent <= 30, tostring(spent))
 				check("the cow in between is unhurt", not cow.dead and cow.health >= (steps.cow or 1), tostring(cow.health) .. " / " .. tostring(steps.cow))
-				check("stationary, it is still at its post", vector.distance(e.object:get_pos(), post) < 1.5, state())
+				check("with no pad it is still at its post", vector.distance(e.object:get_pos(), post) < 1.5, state())
 				cow.object:remove()
 				-- off the list: ignored
 				e._ra_targets["mobs_mc:husk"] = nil
@@ -91,21 +91,9 @@ core.register_on_joinplayer(function(player)
 			after(5, function()
 				check("a mob taken off the list is left alone", husk.health == steps.husk and B.charge(e) == 200, tostring(husk.health) .. ", " .. state())
 				husk.object:remove()
-				e._ra_mode, e._ra_radius = "patrol", 8
-				steps.far, steps.out = 0, 0
-				local function watch(n)
-					local p = e.object:get_pos()
-					local d = math.sqrt((p.x - post.x) ^ 2 + (p.z - post.z) ^ 2)
-					steps.far = math.max(steps.far, d)
-					if n > 0 then core.after(0.5, watch, n - 1) end
-				end
-				watch(50)
 			end)
-			after(27, function()
-				check("patrolling, it walks around its post and stays within 8", steps.far > 2 and steps.far <= 9.5, ("farthest %.1f, %s"):format(steps.far, state()))
-				check("walking costs power", B.charge(e) < 200, state())
-				-- low: to the pad and back
-				e._ra_mode = "stay"
+			after(1, function()
+				-- low: to the pad
 				N(P(-7, 1, 4), B.PAD); N(P(-7, 1, 5), "redalert:battery_0"); redalert.set_battery(P(-7, 1, 5), 500)
 				B.set_charge(e, 40)
 			end)
@@ -114,14 +102,20 @@ core.register_on_joinplayer(function(player)
 				check("low, it walks to the pad and charges full", B.charge(e) >= 295, state())
 			end)
 			after(10, function()
-				check("then it goes back to its post", vector.distance(e.object:get_pos(), post) < 1.5, state())
+				local bp, pp = e.object:get_pos(), P(-7, 1, 4)
+				check("then it stays on its pad", math.abs(bp.x - pp.x) < 0.4 and math.abs(bp.z - pp.z) < 0.4, state())
+				e.object:set_pos(P(-7, 1, 9)) -- knocked off
+			end)
+			after(10, function()
+				local bp, pp = e.object:get_pos(), P(-7, 1, 4)
+				check("knocked off the pad with nothing to fight, it walks back onto it", math.abs(bp.x - pp.x) < 0.4 and math.abs(bp.z - pp.z) < 0.4, state())
 				-- empty, no pad: stands
 				N(P(-7, 1, 4), "air")
 				e.object:set_pos(P(5, 1, 5)); B.set_charge(e, 0)
 				steps.at = e.object:get_pos()
 			end)
 			after(5, function()
-				check("empty and without a pad it stands still", vector.distance(e.object:get_pos(), steps.at) < 0.6, state())
+				check("empty and without a pad it stands still, and says so", vector.distance(e.object:get_pos(), steps.at) < 0.6 and e._ra_nopad == true, state() .. " nopad " .. tostring(e._ra_nopad))
 				-- break and repair
 				B.set_battery(e, cell("gold", 77))
 				mcl_util.deal_damage(e.object, 100, { type = "generic" })

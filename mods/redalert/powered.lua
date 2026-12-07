@@ -21,7 +21,10 @@ local TYPES = {
 
 function redalert.gear_charge(stack)
 	local g = gear[stack:get_name()]
-	return g and math.min(stack:get_meta():get_int("charge"), g.cap) or 0
+	if not g then return 0 end
+	local m = stack:get_meta()
+	if not m:contains("charge") then return stack:get_name() == g.empty and 0 or g.cap end -- never charged = taken from the creative menu: full
+	return math.min(m:get_int("charge"), g.cap)
 end
 -- writes the charge into the stack: meta, full or empty item, wear bar, description
 function redalert.gear_set(stack, charge)

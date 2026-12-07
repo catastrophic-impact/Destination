@@ -10,7 +10,7 @@ WIKI.mod({
       { id: "screen", title: "The screen", blocks: [
         { ul: [
           "Type `/skindependence` (or `/sk`). The HQ list has a **Skins** button too.",
-          "Left: you in 3D, wearing the skin you have picked. Drag to turn, or press **Turn Around**. The Capes tab shows the cape.",
+          "Left: you in 3D, wearing skin and cape together: what you have picked in the list, plus what you already wear from the other tab. Drag to turn, or press **Turn Around**. Without a skin of your own the preview shows the default character.",
           "Right: the Skins and Capes tabs, a search box (Find, X to clear), the list and the buttons. The picture changes as soon as you click something; nothing is worn until you press **Apply** (or double-click). A * marks what you wear.",
           "Your choice is remembered and sent again every time you join a world."
         ] },

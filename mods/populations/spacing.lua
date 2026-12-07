@@ -4,7 +4,7 @@ local MIN_DIST = 1.1
 local NUDGE = 0.4
 local STEP = 0.5
 
--- The villager's whole body must fit at the new spot: every node overlapping its box (radius 0.3, height 1.9) is free, and there is ground below
+-- The villager's whole body must fit at the new spot: every node overlapping its box (radius 0.25 plus a margin, height 1.9) is free, and there is ground below
 -- (same floor). Checking only the node under the centre let the nudge push villagers half into posts, walls and doors (damage type in_wall).
 local RADIUS, HEIGHT = 0.32, 1.9
 local function walkable(x, y, z)
@@ -180,6 +180,53 @@ core.register_globalstep(function(dtime)
 					push(b, dx * NUDGE, dz * NUDGE)
 					pa = a.object:get_pos()
 				end
+			end
+		end
+	end
+end)
+
+-- A villager on a bed in a room with only two blocks of headroom (a bed adds 0.56 to the floor, the villager is 1.95 tall) has its head in the ceiling:
+-- it cannot walk and jumps on the spot all day (found in a generated taiga village, tests/pop_sim). Awake and on a bed with a solid block two cells above
+-- = moved to the nearest free standing spot within 3 blocks (not a bed, whole body fits).
+populations.unstick_enabled = true
+populations.unstuck = 0
+local function relocation(c)
+	local best, bd
+	for r = 1, 3 do
+		for dx = -r, r do for dz = -r, r do
+			if math.max(math.abs(dx), math.abs(dz)) == r then
+				for _, dy in ipairs({ 0, -1, 1 }) do
+					local x, y, z = c.x + dx, c.y + dy, c.z + dz
+					local to = vector.new(x, y - 0.49, z)
+					if free(to) then
+						local d = r + math.abs(dy) * 0.5
+						if not bd or d < bd then best, bd = to, d end
+					end
+				end
+			end
+		end end
+		if best then return best end
+	end
+end
+local unstick_timer = 0
+local on_bed = {} -- ent -> game time it was first seen awake on a bed
+core.register_globalstep(function(dtime)
+	unstick_timer = unstick_timer + dtime
+	if unstick_timer < 2 or not populations.unstick_enabled then return end
+	unstick_timer = 0
+	for _, ent in pairs(core.luaentities) do
+		if ent.name == "mobs_mc:villager" and movable(ent) then
+			local c = vector.round(ent.object:get_pos())
+			if core.get_item_group(core.get_node(c).name, "bed") ~= 0 then
+				-- low ceiling: at once; otherwise an awake villager that has been standing on a bed for 4 s (the walk off a bed stalls too)
+				local since = on_bed[ent] or core.get_gametime()
+				on_bed[ent] = since
+				if walkable(c.x, c.y + 2, c.z) or core.get_gametime() - since >= 4 then
+					local to = relocation(c)
+					if to then ent.object:set_pos(to); populations.unstuck = populations.unstuck + 1; on_bed[ent] = nil end
+				end
+			else
+				on_bed[ent] = nil
 			end
 		end
 	end

@@ -50,6 +50,7 @@ core.register_on_joinplayer(function(player)
 						check(tier .. " " .. kind .. " does " .. want[tier], lo .. "-" .. hi == want[tier], lo .. "-" .. hi)
 					end
 				end
+				check("a bow never charged (creative menu) counts as full, an empty one as 0", redalert.gear_charge(ItemStack("redalert:power_bow_diamond")) == 750 and redalert.gear_charge(ItemStack("redalert:power_bow_diamond_empty")) == 0)
 				check("cannot be enchanted", not mcl_enchanting.can_enchant(ItemStack("redalert:power_bow_iron"), "power", 1) and not mcl_enchanting.can_enchant(ItemStack("redalert:power_crossbow_iron"), "multishot", 1))
 				-- drawing and shooting, through the control callbacks, at a husk 8 blocks ahead
 				player:get_inventory():set_list("main", {})

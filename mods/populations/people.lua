@@ -163,6 +163,9 @@ core.register_on_mods_loaded(function()
 
 	-- Player-shaped body (the zombie body).
 	local _, zip, ip = populations.borrow_zombie_body(ent)
+	-- ...but the villager's own width: the zombie's 0.6 makes people catch on the wall beside a door and jump (Mineclonia's villager is 0.5)
+	local body = { -0.25, zip.collisionbox[2], -0.25, 0.25, zip.collisionbox[5], 0.25 }
+	ent.collisionbox, ip.collisionbox = body, body
 	ip.textures = { "blank.png", "populations_" .. skins.male[1] .. ".png" }
 	ent.animation.walk_speed, ent.animation.run_speed = 24, 24
 	ent.animation.run_start, ent.animation.run_end = ent.animation.walk_start, ent.animation.walk_end
@@ -195,6 +198,9 @@ core.register_on_mods_loaded(function()
 	ent.on_activate = function(self, staticdata, dtime)
 		local r = orig_activate(self, staticdata, dtime)
 		if r == false then return r end
+		-- villagers saved before the width change carry the old box here (used when a child grows)
+		self.base_colbox = table.copy(self.initial_properties.collisionbox)
+		if self.child then self:scale_size_of_child(0.5) end
 		self._pop_arms_down = nil -- the field is saved with the mob but bone overrides are not: re-apply the pose after every reload
 		assign(self)
 		return r

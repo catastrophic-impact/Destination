@@ -32,6 +32,7 @@ end
 -- the pad this bot goes to (kept until it stops being usable); nil when there is none
 function B.seek_pad(e, dtime)
 	e._ra_padlook = (e._ra_padlook or 0) - dtime
+	if e._ra_pad and core.get_node(e._ra_pad).name ~= B.PAD then B.release(e); e._ra_padlook = 0 end -- the pad was taken away
 	if e._ra_padlook > 0 then return e._ra_pad end
 	e._ra_padlook = 2
 	if e._ra_pad and usable(e, e._ra_pad) then return e._ra_pad end
