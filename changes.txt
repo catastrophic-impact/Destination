@@ -128,3 +128,6 @@ CHANGES
 - 2026-12-07: Skindependence: the Skins tab no longer draws a thin body made of the cape picture when only a cape is worn; both tabs now show skin and cape together; the cape in the world no longer floats behind the back.
 - 2026-12-07: Villagers are 0.5 blocks wide again, like Mineclonia's (the borrowed zombie body had made them 0.6 by accident).
 - 2026-12-07: Villagers no longer get stuck jumping at doors: they do not jump in a doorway on level ground, and a door that stands closed while marked open is swung open and repaired.
+- 2026-12-07: Villagers near the bell no longer start a pacing walk and turn back a second later (walk off, turn, stop, repeat); only villagers not wanted at the bell pace during the social hours.
+- 2026-12-07: Identifiable: a villager with 40 health showed "40 / 20"; the maximum now reads 40.
+- 2026-12-07: Villagers that cannot reach the next stretch of a far walk (to job site, bell or home) pick another stretch at once instead of standing still for a minute and then giving up their job site.

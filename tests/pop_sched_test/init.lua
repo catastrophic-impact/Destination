@@ -9,7 +9,7 @@ core.register_on_joinplayer(function(player)
 		core.set_timeofday(0.55) -- social hours
 		local v = core.add_entity(vector.offset(base, 0, 1, 0), "mobs_mc:villager"):get_luaentity()
 		local child = core.add_entity(vector.offset(base, 2, 1, 0), "mobs_mc:villager", core.serialize({ child = true })):get_luaentity()
-		local pace = core.registered_entities["mobs_mc:villager"].pace_around_village
+		local pace = populations.social_pace
 		local function copies(e) local n = 0; for _, f in ipairs(e.ai_functions or {}) do if f == pace then n = n + 1 end end return n end
 		core.after(12, function()
 			check("social hours: the adult has the pace entry exactly once", v._schedule_name == "SOCIALIZE" and copies(v) == 1, v._schedule_name .. " " .. copies(v) .. " of " .. #v.ai_functions)

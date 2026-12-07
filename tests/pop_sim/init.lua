@@ -71,6 +71,23 @@ local function dump(kind, e, why)
 	if dumps[key] > 2 then return end
 	log(string.format("EVENT %s %s %s", kind, id(e), why or ""))
 	for _, s in ipairs(rings[e] or {}) do log("   " .. s) end
+	if kind == "STUCK" and e._active_activity == "_wandering_to_job_site" and e._job_site then -- why does the hop toward a far job site not start?
+		local p, j = e.object:get_pos(), e._job_site
+		local dir = vector.direction(p, j)
+		local hits, restr, walk = 0, 0, 0
+		for _ = 1, 100 do
+			local d = e:random_node_direction(15, 7, dir, math.pi / 2)
+			if d then
+				local q = vector.add(p, d)
+				if e:node_in_restriction(q) then restr = restr + 1; if e:gwp_classify_for_movement(q) == "WALKABLE" then walk = walk + 1 end end
+			end
+		end
+		local sess = e._navigation_session
+		log(string.format("   PROBE hop targets (100 draws): in restriction %d, walkable %d | session=%s pathfinding_context=%s waypoints=%s path_requested=%s | restriction=%s | speed=%s",
+			restr, walk, tostring(sess ~= nil), tostring(e.pathfinding_context ~= nil), tostring(e.waypoints and #e.waypoints), tostring(sess and sess.path_requested), tostring(e.restriction ~= nil), tostring(e.movement_speed)))
+		local real = e:target_in_direction(p, 15, 7, dir, math.pi / 2)
+		log("   PROBE target_in_direction now = " .. tostring(real and core.pos_to_string(real)))
+	end
 	if kind == "JUMPY" or kind == "STUCK" or kind == "TRAPPED" or kind == "DAMAGE" then for _, s in ipairs(detail(e)) do log("   DETAIL " .. s) end end
 end
 -- JAM: third jump in 6 s without getting 1 block away. Logged at that moment: route, destination, doors, and the blocks the body touches.
@@ -143,6 +160,11 @@ core.register_globalstep(function(dtime)
 		local nav = (e.is_navigating and e:is_navigating()) and true or false
 		local line = string.format("t=%.1f %s pos=%.2f,%.2f,%.2f v=%.2f,%.2f,%.2f hp=%d act=%s nav=%s roof=%s", core.get_gametime() % 10000, phase_name, p.x, p.y, p.z, v.x, v.y, v.z,
 			e.health or -1, tostring(e._active_activity), tostring(nav), tostring(roofed(p)))
+		do -- the job site facts that decide a "wandering to job site" stall: distance, phase value, session state, route length
+			local j = e._job_site
+			line = line .. string.format(" job=%s jd=%s phase=%s wt=%s route=%s", j and string.format("%d,%d,%d", j.x, j.y, j.z) or "-", j and string.format("%.1f/%.1f", math.sqrt((j.x - p.x) ^ 2 + (j.z - p.z) ^ 2), j.y - p.y) or "-",
+				tostring(e._wandering_to_job_site), tostring(e._wander_time and math.floor(e._wander_time)), tostring(e.waypoints and #e.waypoints))
+		end
 		local r = rings[e] or {}; rings[e] = r
 		r[#r + 1] = line; if #r > RING then table.remove(r, 1) end
 		local s = prev or { stuck = 0, jumps = 0, jt = 0, roof = 0, spawn = p }
@@ -253,7 +275,7 @@ core.register_on_joinplayer(function(player)
 								log(string.format("AT_END %-16s dy_to_bell=%s act=%s", id(e), b and string.format("%.0f", b.y - p.y) or "-", tostring(e._active_activity)))
 							end
 							log("BELL_TRAP wandering_to_bell=" .. wanderers .. " at_cliff_foot=" .. trapped)
-							log("SUMMARY villagers=" .. #villagers() .. " events: " .. table.concat(keys, " "))
+							log("SUMMARY hops_dropped=" .. tostring(populations.hops_dropped) .. " villagers=" .. #villagers() .. " events: " .. table.concat(keys, " "))
 							local st = populations.spacing_stats
 							log("SPACING tried=" .. st.tried .. " moved=" .. st.moved)
 				log("FIXES unstuck=" .. populations.unstuck)

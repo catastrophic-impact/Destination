@@ -131,15 +131,23 @@ core.register_on_mods_loaded(function()
 			return r
 		end
 	end
-	-- during the social hours everyone who is not at the bell may also pace around the village.
+	-- during the social hours everyone who is NOT wanted at the bell may also pace around the village. Only those: a villager that is still walking
+	-- to the bell or standing next to it must not start a pacing walk, because Mineclonia's bell walk takes over again within a second (twitch: walk
+	-- off, turn back, stop; recorded with tests/pop_twitch: 7 yaw reversals in 25 s with the pacing, 1 without).
 	-- schedule() runs every AI step and only rebuilds ai_functions when the schedule changes, so add the entry once (it goes last).
 	local pace = ent.pace_around_village
+	populations.social_pacing = true -- tests switch it off to compare
+	local function social_pace(self, self_pos, dtime)
+		if not self._pacing_around_village and self._bell and not populations.bell_crowded(self) and not populations.bell_too_high(self) then return false end
+		return pace(self, self_pos, dtime)
+	end
+	populations.social_pace = social_pace
 	local prev = ent.schedule or mcl_mobs.mob_class.schedule
 	ent.schedule = function(self, ...)
 		local r = prev(self, ...)
 		local list = self.ai_functions
-		if self._schedule_name == "SOCIALIZE" and pace and list and not self.child and list[#list] ~= pace then
-			table.insert(list, pace)
+		if pace and populations.social_pacing and self._schedule_name == "SOCIALIZE" and list and not self.child and list[#list] ~= social_pace then
+			table.insert(list, social_pace)
 		end
 		return r
 	end

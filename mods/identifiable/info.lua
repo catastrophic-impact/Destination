@@ -224,7 +224,7 @@ function id.describe(player, t, cfg)
 		idname = e.name
 		info.key = "entity:" .. e.name
 		info.title = S("Entity: @1", display)
-		local hp, mx = e.health, t.obj:get_properties().hp_max
+		local hp, mx = e.health, e._pop_hp_max or t.obj:get_properties().hp_max -- hp_max of the property does not read back after set_properties (villagers have 40)
 		if cfg.show_health and hp and mx and e.is_mob then add("♥ " .. math.floor(hp + 0.5) .. " / " .. mx) end
 		if cfg.show_armor and e.is_mob then local a = armor_points_entity(e); if a > 0 then add(S("Armor: @1", a)) end end
 		if cfg.show_villager and e.name == "mobs_mc:villager" and not e.child and e._profession and e._profession ~= "" then

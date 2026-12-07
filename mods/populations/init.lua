@@ -13,3 +13,4 @@ if core.get_modpath("hq") then
 	hq.register_shortcut({ id = "populations", name = "Populations", command = "pop", icon = "mcl_core:emerald", short = "PO" })
 end
 dofile(modpath .. "/doors.lua")
+dofile(modpath .. "/wander.lua")
