@@ -121,3 +121,4 @@ CHANGES
 - 2026-12-06: Launcher: texture pack choice in the New world and World settings dialogs (default textures or REFI), shown on the world list; dialogs scroll on small windows.
 - 2026-12-06: Launcher: tabs are now Play, Mods, Get more, Wiki, Settings (Games and Folders moved into Settings, ContentDB is always visible and says when it is offline, type buttons for mods/games/texture packs); the Play tab offers the game install/update and shows when a world was last played; bigger window.
 - 2026-12-06: REFI pack: left out 11 inventory screen images so Destination's dark inventory look stays with REFI on.
+- 2026-12-06: version 1.0.1: launcher with texture packs (REFI Textures bundled), new tab layout (Play, Mods, Get more, Wiki, Settings), game install/update banner.

@@ -1,6 +1,6 @@
 # Destination
 
-**Version 1.0.0** · Linux x86_64 (including Steam Deck)
+**Version 1.0.1** · Linux x86_64 (including Steam Deck)
 
 Destination is a Luanti game: [Mineclonia](https://codeberg.org/mineclonia/mineclonia) with our own mods built in, plus a portable launcher to install and run it.
 It starts from a Minecraft-like base and changes it over time with its own features: dungeons, dimensions, bees, pets, villagers as people, Creative, Survival and Hardcore worlds and more.
@@ -69,8 +69,8 @@ The launcher only goes online when you press a button (Check for updates, Search
 
 ## Playing
 1. Download the release and unzip it anywhere you can write to.
-2. Start `LuantiLauncher-1.0.0-x86_64.AppImage` (make it executable first if needed). Systems other than SteamOS need `libfuse2`.
-3. Open the **Games** tab and install Destination.
+2. Start `LuantiLauncher-1.0.1-x86_64.AppImage` (make it executable first if needed). Systems other than SteamOS need `libfuse2`.
+3. The launcher installs Destination the first time it starts (or offers it on the **Play** tab).
 4. Create a world on the **Play** tab and press **Play** (choose Survival, Creative or Hardcore when you create it; the mode cannot be changed afterwards).
 
 Luanti is included. Everything, including worlds and settings, stays inside the unzipped folder.

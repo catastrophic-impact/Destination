@@ -96,7 +96,8 @@ Luanti Launcher (portable)
 3. luanti/ is our own Luanti (the launcher uses only this one; its worlds, games, mods and music live inside it).
    games/destination is the game (Mineclonia with our mods built in); the launcher installs it into luanti/ (Play tab banner, Settings > Games).
    Other mods and games: use the Get more tab, or "Open mods folder" / "Open games folder".
-4. wiki/ is the wiki (the launcher's Wiki tab opens it; you can also open wiki/index.html in a browser).
+4. textures/ holds the texture packs that come with the game (REFI Textures). Pick one per world when you create it or in World settings.
+5. wiki/ is the wiki (the launcher's Wiki tab opens it; you can also open wiki/index.html in a browser).
 Licenses: LICENSE and CREDITS.md.
 TXT
   chmod +x "$ROOT/local/release/$(basename "$APP")"
