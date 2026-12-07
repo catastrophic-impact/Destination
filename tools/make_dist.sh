@@ -1,5 +1,5 @@
 #!/bin/sh
-# make_dist.sh : builds the folder you can zip and publish: local/dist/Destination/ (+ local/dist/Destination-linux-x86_64.zip when `zip` exists).
+# make_dist.sh : builds the folder you can zip and publish: local/dist/Destination/ (+ local/dist/Destination-<version>-linux-x86_64.zip when `zip` exists; the version comes from launcher/package.json).
 # It copies from local/release/ (built by ./install.sh) ONLY what a new player needs, and leaves out everything that belongs to one person's setup:
 #   worlds, installed games/mods (wm_music), skins and capes, the skin data file the launcher writes from them, the cache, debug logs,
 #   the launcher's own settings (launcher-data/) and personal engine settings (window size, creative flag).
@@ -8,6 +8,9 @@ set -e
 ROOT=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 REL="$ROOT/local/release"
 OUT="$ROOT/local/dist/Destination"
+VERSION=$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$ROOT/launcher/package.json" | head -n 1)
+[ -n "$VERSION" ] || { echo "no version in launcher/package.json" >&2; exit 1; }
+ZIP="Destination-$VERSION-linux-x86_64.zip"
 APP=$(ls "$REL"/LuantiLauncher-*-x86_64.AppImage 2>/dev/null | sort | tail -n 1)
 [ -n "$APP" ] || { echo "no AppImage in local/release/ - run ./install.sh first" >&2; exit 1; }
 [ -x "$REL/luanti/bin/luanti" ] || { echo "no engine in local/release/luanti - run ./install.sh engine" >&2; exit 1; }
@@ -36,6 +39,6 @@ for bad in worlds/* games/* mods/* cache mod_data skindependence debug.txt clien
 done
 echo "local/dist/Destination: $(du -sh "$OUT" | cut -f1), $(find "$OUT" -type f | wc -l) files"
 if command -v zip >/dev/null 2>&1; then
-  (cd "$ROOT/local/dist" && zip -qr -y Destination-linux-x86_64.zip Destination)
-  echo "local/dist/Destination-linux-x86_64.zip: $(du -sh "$ROOT/local/dist/Destination-linux-x86_64.zip" | cut -f1)"
+  (cd "$ROOT/local/dist" && zip -qr -y "$ZIP" Destination)
+  echo "local/dist/$ZIP: $(du -sh "$ROOT/local/dist/$ZIP" | cut -f1)"
 fi
