@@ -7,6 +7,8 @@ dungeoneer.key_drop_chance = 0.01 -- raised by tests
 
 -- a key remembers the dungeon type it opens (item meta); no meta = castle
 function dungeoneer.key_type(stack)
+	local def = core.registered_items[stack:get_name()]
+	if def and def._dg_type and dungeoneer.types[def._dg_type] then return def._dg_type end -- creative-menu keys (items.lua)
 	local t = stack:get_meta():get_string("dungeoneer:type")
 	return dungeoneer.types[t] and t or "castle"
 end

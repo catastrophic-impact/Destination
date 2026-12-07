@@ -131,3 +131,4 @@ CHANGES
 - 2026-12-07: Villagers near the bell no longer start a pacing walk and turn back a second later (walk off, turn, stop, repeat); only villagers not wanted at the bell pace during the social hours.
 - 2026-12-07: Identifiable: a villager with 40 health showed "40 / 20"; the maximum now reads 40.
 - 2026-12-07: Villagers that cannot reach the next stretch of a far walk (to job site, bell or home) pick another stretch at once instead of standing still for a minute and then giving up their job site.
+- 2026-12-07: Creative menu: a Dungeon Key for every tier and every dungeon type (54 keys); each opens its own kind of dungeon and is used up like a normal key.
