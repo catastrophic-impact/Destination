@@ -42,7 +42,9 @@ WIKI.mod({
       { id: "commands", title: "Commands", blocks: [
         { gencmd: "op" },
         { gencmd: "deop" },
-        { p: "Hand out or take back the moderator privileges: server, kick, ban, password and rollback. They need the privs privilege, which the world owner has." }
+        { p: "Hand out or take back the moderator privileges: server, kick, ban, password and rollback. They need the privs privilege, which the world owner has." },
+        { gencmd: "fovstate" },
+        { p: "For troubleshooting: it says why the zoom key (Z) works or not." }
       ] }
     ]
   }

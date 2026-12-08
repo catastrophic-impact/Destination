@@ -14,6 +14,7 @@ var SVG={
  effects:'<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>',
  hq:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
  identifiable:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/>',
+ immersive_survival:'<path d="M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-4 3-6 6-10z"/><path d="M12 14v5"/>',
  legendary:'<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
  luanti_fixes:'<path d="M14.5 5a4.5 4.5 0 0 0-3.4 6.2L4 18.3 5.7 20l7.1-7.1A4.5 4.5 0 0 0 19 9l-3 2-2-2 2-3z"/>',
  multiversatile:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/>',

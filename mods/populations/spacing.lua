@@ -93,6 +93,9 @@ end)
 -- How many villagers stand near each bell (refreshed with the spacing pass below). A bell holds GATHER_CAP people at once; the others
 -- are not sent there and spend the social hours pacing around the village instead.
 local GATHER_CAP, GATHER_RADIUS = 6, 6
+populations.bell_hysteresis_enabled = true -- tests switch it off to compare
+populations.bell_margin = 1.0
+populations.talk_exempt = true -- tests switch it off to compare
 local at_bell = {}
 local function bell_key(pos) return pos.x .. "," .. pos.y .. "," .. pos.z end
 function populations.bell_crowded(self)
@@ -123,6 +126,14 @@ core.register_on_mods_loaded(function()
 		ent.wander_to_bell = function(self, self_pos, dtime)
 			if populations.bell_crowded(self) or populations.bell_too_high(self) then return false end
 			local was = self._wander_to_bell
+			-- Hysteresis (2026-12-08, recorded with tests/pop_twitch): Mineclonia starts a bell walk again whenever the manhattan distance to the bell
+			-- is above 6, so a villager that had arrived at the edge and was nudged or drifted over it stood up, stepped back, stopped, and repeated
+			-- every half second. One that is not walking only sets off again from more than BELL_MARGIN beyond that.
+			if not was and self._bell and populations.bell_hysteresis_enabled then
+				local v = self:gwp_align_start_pos(self_pos)
+				local d = math.abs(v.x - self._bell.x) + math.abs(v.y - self._bell.y) + math.abs(v.z - self._bell.z)
+				if d <= 6 + populations.bell_margin then return false end
+			end
 			local r = wander(self, self_pos, dtime)
 			if r and not was and self._bell then -- count a villager the moment it sets off, not half a second later
 				local k = bell_key(self._bell)
@@ -177,7 +188,10 @@ core.register_globalstep(function(dtime)
 			if math.abs(pa.y - pb.y) < 1.2 then
 				local dx, dz = pb.x - pa.x, pb.z - pa.z
 				local d = math.sqrt(dx * dx + dz * dz)
-				if d < MIN_DIST then
+				-- two villagers that are walking up to / talking to each other are meant to stand close (Mineclonia's gossip stops them about 1 block
+				-- apart, below MIN_DIST): the nudge jostled them (recorded: one-step velocity spikes, stand<->walk flips inside _gossiping)
+				local talking = populations.talk_exempt and (a._interaction_target == b.object or b._interaction_target == a.object)
+				if d < MIN_DIST and not talking then
 					if d < 0.01 then
 						local ang = (i * 2.399 + j) % (2 * math.pi) -- identical spot: fan out by index
 						dx, dz = math.cos(ang), math.sin(ang)

@@ -132,3 +132,7 @@ CHANGES
 - 2026-12-07: Identifiable: a villager with 40 health showed "40 / 20"; the maximum now reads 40.
 - 2026-12-07: Villagers that cannot reach the next stretch of a far walk (to job site, bell or home) pick another stretch at once instead of standing still for a minute and then giving up their job site.
 - 2026-12-07: Creative menu: a Dungeon Key for every tier and every dungeon type (54 keys); each opens its own kind of dungeon and is used up like a normal key.
+- 2026-12-08: Immersive Survival mod (step 1): bone meal no longer grows plants, recipes for string/wool, rotten flesh to leather, cobblestone arrows, sand + bone meal to quartz, chickens drop feathers.
+- 2026-12-08: Immersive Survival: players heal at any hunger above 0 (slow, costs hunger); at 0 hunger no healing, half walking speed, and no starvation damage.
+- 2026-12-08: Immersive Survival: caves and any place without light are extremely dark (torches and normal light unchanged; moonlit nights stay readable).
+- 2026-12-08: Villagers: far fewer stand-up/step-back/stop flickers when they arrive at the bell and when two of them stop to talk.

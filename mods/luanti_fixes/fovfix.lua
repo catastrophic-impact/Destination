@@ -13,3 +13,19 @@ pp.remove_physics_factor = function(player, attribute, id, ...)
 	end
 	return r
 end
+
+-- Diagnostic: /fovstate tells why Z (zoom) does or does not work. The client disables Z when zoom_fov < 0.001 or the server FOV override is > 0.
+core.register_chatcommand("fovstate", {
+	description = "Shows why the zoom key (Z) works or not",
+	func = function(name)
+		local p = core.get_player_by_name(name)
+		if not p then return false, "no player" end
+		local fov, mult = p:get_fov()
+		local zf = p:get_properties().zoom_fov or 0
+		local why = {}
+		if zf < 0.001 then why[#why + 1] = "zoom_fov is 0 (set by a mod)" end
+		if (fov or 0) > 0 then why[#why + 1] = "the server sets the FOV to " .. tostring(fov) .. (mult and " (multiplier: sprint or an effect)" or " (absolute)") end
+		return true, ("zoom_fov=%s fov=%s multiplier=%s physics=%s -> Z %s"):format(zf, tostring(fov), tostring(mult),
+			p:get_meta():get_string("playerphysics:physics"), #why == 0 and "should work" or ("DISABLED: " .. table.concat(why, "; ")))
+	end,
+})

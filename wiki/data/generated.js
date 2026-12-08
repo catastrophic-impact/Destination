@@ -56,13 +56,20 @@ WIKI.gen={
 		{
 			"desc" : "Dungeoneer: build, list, leave or remove dungeons",
 			"mod" : "dungeoneer",
-			"params" : "spawn <castle|catacombs|forge|sunken|overgrown|storm|mine|sand|ice> <tier 1-6> | list | leave | reset <id> | setting <name> <value> | settings",
+			"params" : "spawn <type> <tier 1-6> | list | leave | reset <id> | setting <name> <value> | settings",
 			"privs" : null
 		},
 		"effects" : 
 		{
 			"desc" : "Open the Effects switches",
 			"mod" : "effects",
+			"params" : "",
+			"privs" : null
+		},
+		"fovstate" : 
+		{
+			"desc" : "Shows why the zoom key (Z) works or not",
+			"mod" : "luanti_fixes",
 			"params" : "",
 			"privs" : null
 		},
@@ -349,6 +356,18 @@ WIKI.gen={
 				"id" : "identifiable",
 				"name" : "Identifiable",
 				"short" : "ID"
+			},
+			{
+				"command" : "idhide",
+				"id" : "identifiable_hide",
+				"name" : "Identifiable: hide/show panel",
+				"short" : "ID-"
+			},
+			{
+				"command" : "idblacklist",
+				"id" : "identifiable_blacklist",
+				"name" : "Identifiable: hide what I look at",
+				"short" : "ID!"
 			},
 			{
 				"command" : "tameful",
@@ -868,9 +887,137 @@ WIKI.gen={
 			"texture" : "dungeoneer_key_1.png",
 			"type" : "craft"
 		},
+		"dungeoneer:key_1_catacombs" : 
+		{
+			"desc" : "Dungeon Key (Tier I) - Catacombs",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_1.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_1_forge" : 
+		{
+			"desc" : "Dungeon Key (Tier I) - Forge",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_1.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_1_ice" : 
+		{
+			"desc" : "Dungeon Key (Tier I) - Ice Fortress",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_1.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_1_mine" : 
+		{
+			"desc" : "Dungeon Key (Tier I) - Abandoned Mine",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_1.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_1_overgrown" : 
+		{
+			"desc" : "Dungeon Key (Tier I) - Overgrown Ruin",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_1.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_1_sand" : 
+		{
+			"desc" : "Dungeon Key (Tier I) - Sand Tomb",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_1.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_1_storm" : 
+		{
+			"desc" : "Dungeon Key (Tier I) - Storm Citadel",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_1.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_1_sunken" : 
+		{
+			"desc" : "Dungeon Key (Tier I) - Sunken Temple",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_1.png",
+			"type" : "craft"
+		},
 		"dungeoneer:key_2" : 
 		{
 			"desc" : "Dungeon Key (Tier II)",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_2.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_2_catacombs" : 
+		{
+			"desc" : "Dungeon Key (Tier II) - Catacombs",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_2.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_2_forge" : 
+		{
+			"desc" : "Dungeon Key (Tier II) - Forge",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_2.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_2_ice" : 
+		{
+			"desc" : "Dungeon Key (Tier II) - Ice Fortress",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_2.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_2_mine" : 
+		{
+			"desc" : "Dungeon Key (Tier II) - Abandoned Mine",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_2.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_2_overgrown" : 
+		{
+			"desc" : "Dungeon Key (Tier II) - Overgrown Ruin",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_2.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_2_sand" : 
+		{
+			"desc" : "Dungeon Key (Tier II) - Sand Tomb",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_2.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_2_storm" : 
+		{
+			"desc" : "Dungeon Key (Tier II) - Storm Citadel",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_2.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_2_sunken" : 
+		{
+			"desc" : "Dungeon Key (Tier II) - Sunken Temple",
 			"groups" : null,
 			"mod" : "dungeoneer",
 			"texture" : "dungeoneer_key_2.png",
@@ -884,9 +1031,137 @@ WIKI.gen={
 			"texture" : "dungeoneer_key_3.png",
 			"type" : "craft"
 		},
+		"dungeoneer:key_3_catacombs" : 
+		{
+			"desc" : "Dungeon Key (Tier III) - Catacombs",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_3.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_3_forge" : 
+		{
+			"desc" : "Dungeon Key (Tier III) - Forge",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_3.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_3_ice" : 
+		{
+			"desc" : "Dungeon Key (Tier III) - Ice Fortress",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_3.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_3_mine" : 
+		{
+			"desc" : "Dungeon Key (Tier III) - Abandoned Mine",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_3.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_3_overgrown" : 
+		{
+			"desc" : "Dungeon Key (Tier III) - Overgrown Ruin",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_3.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_3_sand" : 
+		{
+			"desc" : "Dungeon Key (Tier III) - Sand Tomb",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_3.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_3_storm" : 
+		{
+			"desc" : "Dungeon Key (Tier III) - Storm Citadel",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_3.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_3_sunken" : 
+		{
+			"desc" : "Dungeon Key (Tier III) - Sunken Temple",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_3.png",
+			"type" : "craft"
+		},
 		"dungeoneer:key_4" : 
 		{
 			"desc" : "Dungeon Key (Tier IV)",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_4.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_4_catacombs" : 
+		{
+			"desc" : "Dungeon Key (Tier IV) - Catacombs",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_4.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_4_forge" : 
+		{
+			"desc" : "Dungeon Key (Tier IV) - Forge",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_4.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_4_ice" : 
+		{
+			"desc" : "Dungeon Key (Tier IV) - Ice Fortress",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_4.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_4_mine" : 
+		{
+			"desc" : "Dungeon Key (Tier IV) - Abandoned Mine",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_4.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_4_overgrown" : 
+		{
+			"desc" : "Dungeon Key (Tier IV) - Overgrown Ruin",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_4.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_4_sand" : 
+		{
+			"desc" : "Dungeon Key (Tier IV) - Sand Tomb",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_4.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_4_storm" : 
+		{
+			"desc" : "Dungeon Key (Tier IV) - Storm Citadel",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_4.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_4_sunken" : 
+		{
+			"desc" : "Dungeon Key (Tier IV) - Sunken Temple",
 			"groups" : null,
 			"mod" : "dungeoneer",
 			"texture" : "dungeoneer_key_4.png",
@@ -900,9 +1175,137 @@ WIKI.gen={
 			"texture" : "dungeoneer_key_5.png",
 			"type" : "craft"
 		},
+		"dungeoneer:key_5_catacombs" : 
+		{
+			"desc" : "Dungeon Key (Tier V) - Catacombs",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_5.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_5_forge" : 
+		{
+			"desc" : "Dungeon Key (Tier V) - Forge",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_5.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_5_ice" : 
+		{
+			"desc" : "Dungeon Key (Tier V) - Ice Fortress",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_5.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_5_mine" : 
+		{
+			"desc" : "Dungeon Key (Tier V) - Abandoned Mine",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_5.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_5_overgrown" : 
+		{
+			"desc" : "Dungeon Key (Tier V) - Overgrown Ruin",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_5.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_5_sand" : 
+		{
+			"desc" : "Dungeon Key (Tier V) - Sand Tomb",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_5.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_5_storm" : 
+		{
+			"desc" : "Dungeon Key (Tier V) - Storm Citadel",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_5.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_5_sunken" : 
+		{
+			"desc" : "Dungeon Key (Tier V) - Sunken Temple",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_5.png",
+			"type" : "craft"
+		},
 		"dungeoneer:key_6" : 
 		{
 			"desc" : "Dungeon Key (Tier VI)",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_6.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_6_catacombs" : 
+		{
+			"desc" : "Dungeon Key (Tier VI) - Catacombs",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_6.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_6_forge" : 
+		{
+			"desc" : "Dungeon Key (Tier VI) - Forge",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_6.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_6_ice" : 
+		{
+			"desc" : "Dungeon Key (Tier VI) - Ice Fortress",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_6.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_6_mine" : 
+		{
+			"desc" : "Dungeon Key (Tier VI) - Abandoned Mine",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_6.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_6_overgrown" : 
+		{
+			"desc" : "Dungeon Key (Tier VI) - Overgrown Ruin",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_6.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_6_sand" : 
+		{
+			"desc" : "Dungeon Key (Tier VI) - Sand Tomb",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_6.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_6_storm" : 
+		{
+			"desc" : "Dungeon Key (Tier VI) - Storm Citadel",
+			"groups" : null,
+			"mod" : "dungeoneer",
+			"texture" : "dungeoneer_key_6.png",
+			"type" : "craft"
+		},
+		"dungeoneer:key_6_sunken" : 
+		{
+			"desc" : "Dungeon Key (Tier VI) - Sunken Temple",
 			"groups" : null,
 			"mod" : "dungeoneer",
 			"texture" : "dungeoneer_key_6.png",
@@ -1512,7 +1915,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_dagger_copper" : 
 		{
-			"desc" : "Copper Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 95.5 uses\nDamage: 2\nFull punch interval: 0.3s\nMining speed: Slow",
+			"desc" : "Copper Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 191 uses\nDamage: 2\nFull punch interval: 0.3s\nMining speed: Slow",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -1538,7 +1941,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_dagger_diamond" : 
 		{
-			"desc" : "Diamond Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 781 uses\nDamage: 4\nFull punch interval: 0.3s\nMining speed: Very fast",
+			"desc" : "Diamond Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 1562 uses\nDamage: 4\nFull punch interval: 0.3s\nMining speed: Very fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 5,
@@ -1563,7 +1966,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_dagger_gold" : 
 		{
-			"desc" : "Golden Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 16.5 uses\nDamage: 1\nFull punch interval: 0.3s\nMining speed: Extremely fast",
+			"desc" : "Golden Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 33 uses\nDamage: 1\nFull punch interval: 0.3s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -1589,7 +1992,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_dagger_iron" : 
 		{
-			"desc" : "Iron Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 125.5 uses\nDamage: 3\nFull punch interval: 0.3s\nMining speed: Fast",
+			"desc" : "Iron Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 251 uses\nDamage: 3\nFull punch interval: 0.3s\nMining speed: Fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -1615,7 +2018,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_dagger_netherite" : 
 		{
-			"desc" : "Netherite Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 1015.5 uses\nDamage: 6\nFull punch interval: 0.3s\nMining speed: Extremely fast",
+			"desc" : "Netherite Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 2031 uses\nDamage: 6\nFull punch interval: 0.3s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 6,
@@ -1641,7 +2044,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_dagger_stone" : 
 		{
-			"desc" : "Stone Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 66 uses\nDamage: 2\nFull punch interval: 0.3s\nMining speed: Slow",
+			"desc" : "Stone Dagger\nThe fastest weapon, but short reach and little damage.\nDurability: 132 uses\nDamage: 2\nFull punch interval: 0.3s\nMining speed: Slow",
 			"groups" : 
 			{
 				"dig_speed_class" : 3,
@@ -1666,7 +2069,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_great_sword_copper" : 
 		{
-			"desc" : "Copper Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 95.5 uses\nDamage: 7\nFull punch interval: 1.1s\nMining speed: Slow",
+			"desc" : "Copper Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 191 uses\nDamage: 7\nFull punch interval: 1.1s\nMining speed: Slow",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -1693,7 +2096,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_great_sword_diamond" : 
 		{
-			"desc" : "Diamond Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 781 uses\nDamage: 9\nFull punch interval: 1.1s\nMining speed: Very fast",
+			"desc" : "Diamond Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 1562 uses\nDamage: 9\nFull punch interval: 1.1s\nMining speed: Very fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 5,
@@ -1719,7 +2122,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_great_sword_gold" : 
 		{
-			"desc" : "Golden Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 16.5 uses\nDamage: 6\nFull punch interval: 1.1s\nMining speed: Extremely fast",
+			"desc" : "Golden Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 33 uses\nDamage: 6\nFull punch interval: 1.1s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -1746,7 +2149,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_great_sword_iron" : 
 		{
-			"desc" : "Iron Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 125.5 uses\nDamage: 8\nFull punch interval: 1.1s\nMining speed: Fast",
+			"desc" : "Iron Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 251 uses\nDamage: 8\nFull punch interval: 1.1s\nMining speed: Fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -1773,7 +2176,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_great_sword_netherite" : 
 		{
-			"desc" : "Netherite Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 1015.5 uses\nDamage: 11\nFull punch interval: 1.1s\nMining speed: Extremely fast",
+			"desc" : "Netherite Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 2031 uses\nDamage: 11\nFull punch interval: 1.1s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 6,
@@ -1800,7 +2203,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_great_sword_stone" : 
 		{
-			"desc" : "Stone Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 66 uses\nDamage: 7\nFull punch interval: 1.1s\nMining speed: Slow",
+			"desc" : "Stone Great Sword\nSlower and stronger than a sword, with more reach. Hits sweep around the target.\nDurability: 132 uses\nDamage: 7\nFull punch interval: 1.1s\nMining speed: Slow",
 			"groups" : 
 			{
 				"dig_speed_class" : 3,
@@ -1826,7 +2229,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_halberd_copper" : 
 		{
-			"desc" : "Copper Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 95.5 uses\nDamage: 9\nFull punch interval: 1.6s\nMining speed: Slow",
+			"desc" : "Copper Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 191 uses\nDamage: 9\nFull punch interval: 1.6s\nMining speed: Slow",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -1852,7 +2255,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_halberd_diamond" : 
 		{
-			"desc" : "Diamond Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 781 uses\nDamage: 11\nFull punch interval: 1.6s\nMining speed: Very fast",
+			"desc" : "Diamond Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 1562 uses\nDamage: 11\nFull punch interval: 1.6s\nMining speed: Very fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 5,
@@ -1877,7 +2280,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_halberd_gold" : 
 		{
-			"desc" : "Golden Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 16.5 uses\nDamage: 8\nFull punch interval: 1.6s\nMining speed: Extremely fast",
+			"desc" : "Golden Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 33 uses\nDamage: 8\nFull punch interval: 1.6s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -1903,7 +2306,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_halberd_iron" : 
 		{
-			"desc" : "Iron Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 125.5 uses\nDamage: 10\nFull punch interval: 1.6s\nMining speed: Fast",
+			"desc" : "Iron Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 251 uses\nDamage: 10\nFull punch interval: 1.6s\nMining speed: Fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -1929,7 +2332,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_halberd_netherite" : 
 		{
-			"desc" : "Netherite Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 1015.5 uses\nDamage: 13\nFull punch interval: 1.6s\nMining speed: Extremely fast",
+			"desc" : "Netherite Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 2031 uses\nDamage: 13\nFull punch interval: 1.6s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 6,
@@ -1955,7 +2358,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_halberd_stone" : 
 		{
-			"desc" : "Stone Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 66 uses\nDamage: 9\nFull punch interval: 1.6s\nMining speed: Slow",
+			"desc" : "Stone Halberd\nThe hardest hitter of all, with some reach, but very slow.\nDurability: 132 uses\nDamage: 9\nFull punch interval: 1.6s\nMining speed: Slow",
 			"groups" : 
 			{
 				"dig_speed_class" : 3,
@@ -1980,7 +2383,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_mace_copper" : 
 		{
-			"desc" : "Copper Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 95.5 uses\nDamage: 6\nFull punch interval: 1.2s\nMining speed: Slow",
+			"desc" : "Copper Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 191 uses\nDamage: 6\nFull punch interval: 1.2s\nMining speed: Slow",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -2006,7 +2409,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_mace_diamond" : 
 		{
-			"desc" : "Diamond Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 781 uses\nDamage: 8\nFull punch interval: 1.2s\nMining speed: Very fast",
+			"desc" : "Diamond Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 1562 uses\nDamage: 8\nFull punch interval: 1.2s\nMining speed: Very fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 5,
@@ -2031,7 +2434,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_mace_gold" : 
 		{
-			"desc" : "Golden Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 16.5 uses\nDamage: 5\nFull punch interval: 1.2s\nMining speed: Extremely fast",
+			"desc" : "Golden Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 33 uses\nDamage: 5\nFull punch interval: 1.2s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -2057,7 +2460,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_mace_iron" : 
 		{
-			"desc" : "Iron Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 125.5 uses\nDamage: 7\nFull punch interval: 1.2s\nMining speed: Fast",
+			"desc" : "Iron Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 251 uses\nDamage: 7\nFull punch interval: 1.2s\nMining speed: Fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -2083,7 +2486,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_mace_netherite" : 
 		{
-			"desc" : "Netherite Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 1015.5 uses\nDamage: 10\nFull punch interval: 1.2s\nMining speed: Extremely fast",
+			"desc" : "Netherite Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 2031 uses\nDamage: 10\nFull punch interval: 1.2s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 6,
@@ -2109,7 +2512,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_mace_stone" : 
 		{
-			"desc" : "Stone Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 66 uses\nDamage: 6\nFull punch interval: 1.2s\nMining speed: Slow",
+			"desc" : "Stone Mace\nSlow and heavy: a hit throws the target and everything around it back.\nDurability: 132 uses\nDamage: 6\nFull punch interval: 1.2s\nMining speed: Slow",
 			"groups" : 
 			{
 				"dig_speed_class" : 3,
@@ -2134,7 +2537,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_pike_copper" : 
 		{
-			"desc" : "Copper Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 95.5 uses\nDamage: 3\nFull punch interval: 1s\nMining speed: Slow",
+			"desc" : "Copper Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 191 uses\nDamage: 3\nFull punch interval: 1s\nMining speed: Slow",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -2160,7 +2563,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_pike_diamond" : 
 		{
-			"desc" : "Diamond Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 781 uses\nDamage: 5\nFull punch interval: 1s\nMining speed: Very fast",
+			"desc" : "Diamond Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 1562 uses\nDamage: 5\nFull punch interval: 1s\nMining speed: Very fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 5,
@@ -2185,7 +2588,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_pike_gold" : 
 		{
-			"desc" : "Golden Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 16.5 uses\nDamage: 2\nFull punch interval: 1s\nMining speed: Extremely fast",
+			"desc" : "Golden Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 33 uses\nDamage: 2\nFull punch interval: 1s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -2211,7 +2614,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_pike_iron" : 
 		{
-			"desc" : "Iron Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 125.5 uses\nDamage: 4\nFull punch interval: 1s\nMining speed: Fast",
+			"desc" : "Iron Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 251 uses\nDamage: 4\nFull punch interval: 1s\nMining speed: Fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -2237,7 +2640,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_pike_netherite" : 
 		{
-			"desc" : "Netherite Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 1015.5 uses\nDamage: 7\nFull punch interval: 1s\nMining speed: Extremely fast",
+			"desc" : "Netherite Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 2031 uses\nDamage: 7\nFull punch interval: 1s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 6,
@@ -2263,7 +2666,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_pike_stone" : 
 		{
-			"desc" : "Stone Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 66 uses\nDamage: 3\nFull punch interval: 1s\nMining speed: Slow",
+			"desc" : "Stone Pike\nSlower and weaker than a sword, with a lot more reach.\nDurability: 132 uses\nDamage: 3\nFull punch interval: 1s\nMining speed: Slow",
 			"groups" : 
 			{
 				"dig_speed_class" : 3,
@@ -2288,7 +2691,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_rapier_copper" : 
 		{
-			"desc" : "Copper Rapier\nLighter and faster than a saber.\nDurability: 95.5 uses\nDamage: 3\nFull punch interval: 0.4s\nMining speed: Slow",
+			"desc" : "Copper Rapier\nLighter and faster than a saber.\nDurability: 191 uses\nDamage: 3\nFull punch interval: 0.4s\nMining speed: Slow",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -2313,7 +2716,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_rapier_diamond" : 
 		{
-			"desc" : "Diamond Rapier\nLighter and faster than a saber.\nDurability: 781 uses\nDamage: 5\nFull punch interval: 0.4s\nMining speed: Very fast",
+			"desc" : "Diamond Rapier\nLighter and faster than a saber.\nDurability: 1562 uses\nDamage: 5\nFull punch interval: 0.4s\nMining speed: Very fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 5,
@@ -2337,7 +2740,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_rapier_gold" : 
 		{
-			"desc" : "Golden Rapier\nLighter and faster than a saber.\nDurability: 16.5 uses\nDamage: 2\nFull punch interval: 0.4s\nMining speed: Extremely fast",
+			"desc" : "Golden Rapier\nLighter and faster than a saber.\nDurability: 33 uses\nDamage: 2\nFull punch interval: 0.4s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -2362,7 +2765,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_rapier_iron" : 
 		{
-			"desc" : "Iron Rapier\nLighter and faster than a saber.\nDurability: 125.5 uses\nDamage: 4\nFull punch interval: 0.4s\nMining speed: Fast",
+			"desc" : "Iron Rapier\nLighter and faster than a saber.\nDurability: 251 uses\nDamage: 4\nFull punch interval: 0.4s\nMining speed: Fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -2387,7 +2790,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_rapier_netherite" : 
 		{
-			"desc" : "Netherite Rapier\nLighter and faster than a saber.\nDurability: 1015.5 uses\nDamage: 7\nFull punch interval: 0.4s\nMining speed: Extremely fast",
+			"desc" : "Netherite Rapier\nLighter and faster than a saber.\nDurability: 2031 uses\nDamage: 7\nFull punch interval: 0.4s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 6,
@@ -2412,7 +2815,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_rapier_stone" : 
 		{
-			"desc" : "Stone Rapier\nLighter and faster than a saber.\nDurability: 66 uses\nDamage: 3\nFull punch interval: 0.4s\nMining speed: Slow",
+			"desc" : "Stone Rapier\nLighter and faster than a saber.\nDurability: 132 uses\nDamage: 3\nFull punch interval: 0.4s\nMining speed: Slow",
 			"groups" : 
 			{
 				"dig_speed_class" : 3,
@@ -2436,7 +2839,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_saber_copper" : 
 		{
-			"desc" : "Copper Saber\nLighter and faster than a sword.\nDurability: 95.5 uses\nDamage: 4\nFull punch interval: 0.5s\nMining speed: Slow",
+			"desc" : "Copper Saber\nLighter and faster than a sword.\nDurability: 191 uses\nDamage: 4\nFull punch interval: 0.5s\nMining speed: Slow",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -2461,7 +2864,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_saber_diamond" : 
 		{
-			"desc" : "Diamond Saber\nLighter and faster than a sword.\nDurability: 781 uses\nDamage: 6\nFull punch interval: 0.5s\nMining speed: Very fast",
+			"desc" : "Diamond Saber\nLighter and faster than a sword.\nDurability: 1562 uses\nDamage: 6\nFull punch interval: 0.5s\nMining speed: Very fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 5,
@@ -2485,7 +2888,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_saber_gold" : 
 		{
-			"desc" : "Golden Saber\nLighter and faster than a sword.\nDurability: 16.5 uses\nDamage: 3\nFull punch interval: 0.5s\nMining speed: Extremely fast",
+			"desc" : "Golden Saber\nLighter and faster than a sword.\nDurability: 33 uses\nDamage: 3\nFull punch interval: 0.5s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -2510,7 +2913,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_saber_iron" : 
 		{
-			"desc" : "Iron Saber\nLighter and faster than a sword.\nDurability: 125.5 uses\nDamage: 5\nFull punch interval: 0.5s\nMining speed: Fast",
+			"desc" : "Iron Saber\nLighter and faster than a sword.\nDurability: 251 uses\nDamage: 5\nFull punch interval: 0.5s\nMining speed: Fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -2535,7 +2938,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_saber_netherite" : 
 		{
-			"desc" : "Netherite Saber\nLighter and faster than a sword.\nDurability: 1015.5 uses\nDamage: 8\nFull punch interval: 0.5s\nMining speed: Extremely fast",
+			"desc" : "Netherite Saber\nLighter and faster than a sword.\nDurability: 2031 uses\nDamage: 8\nFull punch interval: 0.5s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 6,
@@ -2560,7 +2963,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_saber_stone" : 
 		{
-			"desc" : "Stone Saber\nLighter and faster than a sword.\nDurability: 66 uses\nDamage: 4\nFull punch interval: 0.5s\nMining speed: Slow",
+			"desc" : "Stone Saber\nLighter and faster than a sword.\nDurability: 132 uses\nDamage: 4\nFull punch interval: 0.5s\nMining speed: Slow",
 			"groups" : 
 			{
 				"dig_speed_class" : 3,
@@ -2584,7 +2987,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_spear_copper" : 
 		{
-			"desc" : "Copper Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 95.5 uses\nDamage: 4\nFull punch interval: 0.8s\nMining speed: Slow",
+			"desc" : "Copper Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 191 uses\nDamage: 4\nFull punch interval: 0.8s\nMining speed: Slow",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -2610,7 +3013,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_spear_diamond" : 
 		{
-			"desc" : "Diamond Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 781 uses\nDamage: 6\nFull punch interval: 0.8s\nMining speed: Very fast",
+			"desc" : "Diamond Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 1562 uses\nDamage: 6\nFull punch interval: 0.8s\nMining speed: Very fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 5,
@@ -2635,7 +3038,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_spear_gold" : 
 		{
-			"desc" : "Golden Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 16.5 uses\nDamage: 3\nFull punch interval: 0.8s\nMining speed: Extremely fast",
+			"desc" : "Golden Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 33 uses\nDamage: 3\nFull punch interval: 0.8s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -2661,7 +3064,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_spear_iron" : 
 		{
-			"desc" : "Iron Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 125.5 uses\nDamage: 5\nFull punch interval: 0.8s\nMining speed: Fast",
+			"desc" : "Iron Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 251 uses\nDamage: 5\nFull punch interval: 0.8s\nMining speed: Fast",
 			"groups" : 
 			{
 				"blast_furnace_smeltable" : 1,
@@ -2687,7 +3090,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_spear_netherite" : 
 		{
-			"desc" : "Netherite Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 1015.5 uses\nDamage: 8\nFull punch interval: 0.8s\nMining speed: Extremely fast",
+			"desc" : "Netherite Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 2031 uses\nDamage: 8\nFull punch interval: 0.8s\nMining speed: Extremely fast",
 			"groups" : 
 			{
 				"dig_speed_class" : 6,
@@ -2713,7 +3116,7 @@ WIKI.gen={
 		},
 		"medieval_weapons:mw_spear_stone" : 
 		{
-			"desc" : "Stone Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 66 uses\nDamage: 4\nFull punch interval: 0.8s\nMining speed: Slow",
+			"desc" : "Stone Spear\nA little slower and weaker than a sword, with more reach.\nDurability: 132 uses\nDamage: 4\nFull punch interval: 0.8s\nMining speed: Slow",
 			"groups" : 
 			{
 				"dig_speed_class" : 3,
@@ -3378,7 +3781,7 @@ WIKI.gen={
 		},
 		"redalert:charge_pad" : 
 		{
-			"desc" : "Charging Pad\nSentry bots recharge on it",
+			"desc" : "Charging Pad\nSentry bots recharge and heal on it",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -3865,6 +4268,921 @@ WIKI.gen={
 			"mod" : "redalert",
 			"texture" : "redalert_monitor_edge.png",
 			"type" : "node"
+		},
+		"redalert:power_bow_copper" : 
+		{
+			"desc" : "Copper Power Bow\nShoots energy bolts (200 power), never breaks\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_bow.png^[colorize:#c4663a:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_copper_0" : 
+		{
+			"desc" : "Copper Power Bow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_bow_0.png^[colorize:#c4663a:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_copper_1" : 
+		{
+			"desc" : "Copper Power Bow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_bow_1.png^[colorize:#c4663a:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_copper_2" : 
+		{
+			"desc" : "Copper Power Bow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_bow_2.png^[colorize:#c4663a:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_copper_empty" : 
+		{
+			"desc" : "Copper Power Bow\nEmpty: recharge it in a Power Station\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_bow.png^[colorize:#c4663a:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_diamond" : 
+		{
+			"desc" : "Diamond Power Bow\nShoots energy bolts (750 power), never breaks\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_bow.png^[colorize:#45dcd2:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_diamond_0" : 
+		{
+			"desc" : "Diamond Power Bow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_bow_0.png^[colorize:#45dcd2:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_diamond_1" : 
+		{
+			"desc" : "Diamond Power Bow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_bow_1.png^[colorize:#45dcd2:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_diamond_2" : 
+		{
+			"desc" : "Diamond Power Bow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_bow_2.png^[colorize:#45dcd2:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_diamond_empty" : 
+		{
+			"desc" : "Diamond Power Bow\nEmpty: recharge it in a Power Station\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_bow.png^[colorize:#45dcd2:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_gold" : 
+		{
+			"desc" : "Golden Power Bow\nShoots energy bolts (500 power), never breaks\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_bow.png^[colorize:#f2c230:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_gold_0" : 
+		{
+			"desc" : "Golden Power Bow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_bow_0.png^[colorize:#f2c230:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_gold_1" : 
+		{
+			"desc" : "Golden Power Bow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_bow_1.png^[colorize:#f2c230:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_gold_2" : 
+		{
+			"desc" : "Golden Power Bow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_bow_2.png^[colorize:#f2c230:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_gold_empty" : 
+		{
+			"desc" : "Golden Power Bow\nEmpty: recharge it in a Power Station\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_bow.png^[colorize:#f2c230:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_iron" : 
+		{
+			"desc" : "Iron Power Bow\nShoots energy bolts (300 power), never breaks\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_bow.png^[colorize:#d8d8d8:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_iron_0" : 
+		{
+			"desc" : "Iron Power Bow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_bow_0.png^[colorize:#d8d8d8:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_iron_1" : 
+		{
+			"desc" : "Iron Power Bow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_bow_1.png^[colorize:#d8d8d8:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_iron_2" : 
+		{
+			"desc" : "Iron Power Bow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_bow_2.png^[colorize:#d8d8d8:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_iron_empty" : 
+		{
+			"desc" : "Iron Power Bow\nEmpty: recharge it in a Power Station\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_bow.png^[colorize:#d8d8d8:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_netherite" : 
+		{
+			"desc" : "Netherite Power Bow\nShoots energy bolts (1000 power), never breaks\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_bow.png^[colorize:#453a42:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_netherite_0" : 
+		{
+			"desc" : "Netherite Power Bow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_bow_0.png^[colorize:#453a42:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_netherite_1" : 
+		{
+			"desc" : "Netherite Power Bow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_bow_1.png^[colorize:#453a42:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_netherite_2" : 
+		{
+			"desc" : "Netherite Power Bow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_bow_2.png^[colorize:#453a42:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_bow_netherite_empty" : 
+		{
+			"desc" : "Netherite Power Bow\nEmpty: recharge it in a Power Station\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_bow.png^[colorize:#453a42:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_copper" : 
+		{
+			"desc" : "Copper Power Crossbow\nShoots energy bolts (200 power), never breaks\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_crossbow.png^[colorize:#c4663a:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_copper_0" : 
+		{
+			"desc" : "Copper Power Crossbow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_crossbow_0.png^[colorize:#c4663a:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_copper_1" : 
+		{
+			"desc" : "Copper Power Crossbow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_crossbow_1.png^[colorize:#c4663a:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_copper_2" : 
+		{
+			"desc" : "Copper Power Crossbow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_crossbow_2.png^[colorize:#c4663a:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_copper_empty" : 
+		{
+			"desc" : "Copper Power Crossbow\nEmpty: recharge it in a Power Station\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_crossbow.png^[colorize:#c4663a:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_copper_loaded" : 
+		{
+			"desc" : "Copper Power Crossbow\nLoaded: left click to shoot\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_crossbow_3.png^[colorize:#c4663a:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_diamond" : 
+		{
+			"desc" : "Diamond Power Crossbow\nShoots energy bolts (750 power), never breaks\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_crossbow.png^[colorize:#45dcd2:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_diamond_0" : 
+		{
+			"desc" : "Diamond Power Crossbow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_crossbow_0.png^[colorize:#45dcd2:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_diamond_1" : 
+		{
+			"desc" : "Diamond Power Crossbow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_crossbow_1.png^[colorize:#45dcd2:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_diamond_2" : 
+		{
+			"desc" : "Diamond Power Crossbow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_crossbow_2.png^[colorize:#45dcd2:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_diamond_empty" : 
+		{
+			"desc" : "Diamond Power Crossbow\nEmpty: recharge it in a Power Station\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_crossbow.png^[colorize:#45dcd2:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_diamond_loaded" : 
+		{
+			"desc" : "Diamond Power Crossbow\nLoaded: left click to shoot\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_crossbow_3.png^[colorize:#45dcd2:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_gold" : 
+		{
+			"desc" : "Golden Power Crossbow\nShoots energy bolts (500 power), never breaks\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_crossbow.png^[colorize:#f2c230:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_gold_0" : 
+		{
+			"desc" : "Golden Power Crossbow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_crossbow_0.png^[colorize:#f2c230:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_gold_1" : 
+		{
+			"desc" : "Golden Power Crossbow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_crossbow_1.png^[colorize:#f2c230:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_gold_2" : 
+		{
+			"desc" : "Golden Power Crossbow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_crossbow_2.png^[colorize:#f2c230:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_gold_empty" : 
+		{
+			"desc" : "Golden Power Crossbow\nEmpty: recharge it in a Power Station\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_crossbow.png^[colorize:#f2c230:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_gold_loaded" : 
+		{
+			"desc" : "Golden Power Crossbow\nLoaded: left click to shoot\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_crossbow_3.png^[colorize:#f2c230:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_iron" : 
+		{
+			"desc" : "Iron Power Crossbow\nShoots energy bolts (300 power), never breaks\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_crossbow.png^[colorize:#d8d8d8:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_iron_0" : 
+		{
+			"desc" : "Iron Power Crossbow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_crossbow_0.png^[colorize:#d8d8d8:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_iron_1" : 
+		{
+			"desc" : "Iron Power Crossbow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_crossbow_1.png^[colorize:#d8d8d8:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_iron_2" : 
+		{
+			"desc" : "Iron Power Crossbow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_crossbow_2.png^[colorize:#d8d8d8:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_iron_empty" : 
+		{
+			"desc" : "Iron Power Crossbow\nEmpty: recharge it in a Power Station\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_crossbow.png^[colorize:#d8d8d8:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_iron_loaded" : 
+		{
+			"desc" : "Iron Power Crossbow\nLoaded: left click to shoot\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_crossbow_3.png^[colorize:#d8d8d8:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_netherite" : 
+		{
+			"desc" : "Netherite Power Crossbow\nShoots energy bolts (1000 power), never breaks\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_crossbow.png^[colorize:#453a42:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_netherite_0" : 
+		{
+			"desc" : "Netherite Power Crossbow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_crossbow_0.png^[colorize:#453a42:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_netherite_1" : 
+		{
+			"desc" : "Netherite Power Crossbow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_crossbow_1.png^[colorize:#453a42:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_netherite_2" : 
+		{
+			"desc" : "Netherite Power Crossbow\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 0,
+			"texture" : "mcl_bows_crossbow_2.png^[colorize:#453a42:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_netherite_empty" : 
+		{
+			"desc" : "Netherite Power Crossbow\nEmpty: recharge it in a Power Station\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_crossbow.png^[colorize:#453a42:110^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:power_crossbow_netherite_loaded" : 
+		{
+			"desc" : "Netherite Power Crossbow\nLoaded: left click to shoot\nDurability: 0 uses",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_craft_guide" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1,
+				"weapon" : 2,
+				"weapon_ranged" : 1
+			},
+			"mod" : "redalert",
+			"range" : 4,
+			"texture" : "mcl_bows_crossbow_3.png^[colorize:#453a42:110^redalert_powered_mark.png",
+			"type" : "tool"
 		},
 		"redalert:power_hopper" : 
 		{

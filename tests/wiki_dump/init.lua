@@ -2,7 +2,7 @@
 -- Run: lt test wiki_dump --no-client --no-restart ; then tools/wiki_build.sh --dump copies the file into wiki/data/generated.js.
 local OURS = {}
 for _, m in ipairs({ "bees", "conflictresolution", "dungeoneer", "effects", "hq", "identifiable", "legendary", "luanti_fixes", "medieval_weapons", "mobcrate",
-	"multiversatile", "nosleep", "peaceandquiet", "populations", "redalert", "skindependence", "spawnmanager", "tameful", "uikit", "wavematrix" }) do OURS[m] = true end
+	"immersive_survival", "multiversatile", "nosleep", "peaceandquiet", "populations", "redalert", "skindependence", "spawnmanager", "tameful", "uikit", "wavematrix" }) do OURS[m] = true end
 local function clean(s) return (s:gsub("\27%(T@[^%)]*%)", ""):gsub("\27[EF]", ""):gsub("\27%(c@[^%)]*%)", "")) end
 core.after(4, function()
 	local out = { commands = {}, items = {} }

@@ -2,6 +2,7 @@
 -- Events logged with the villager's last seconds (timeline): DAMAGE (with reason), STUCK (wants to move, does not), JUMPY (many jumps on the spot),
 -- JERK (moved more than its speed explains = teleports, e.g. our spacing nudge), TRAPPED (roofed spot for a long time).
 -- Needs dev.conf mg_name = v7 (temporary). No client interaction: the tester only keeps the area loaded.
+dofile(core.get_modpath(core.get_current_modname()) .. "/perf.lua")
 local P = "[POP_SIM] "
 local function log(s) core.log("action", P .. s) end
 local SAMPLE = 0.25

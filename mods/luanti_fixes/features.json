@@ -9,6 +9,7 @@
     { "id": "effects", "name": "Effects", "description": "Small visual and sound effects such as water splashes (/effects).", "default": true, "type": "free" },
     { "id": "conflictresolution", "name": "Conflict Resolution", "description": "PvP on or off, and protection for tamed animals.", "default": true, "type": "locked" },
     { "id": "dungeoneer", "name": "Dungeoneer", "description": "Random dungeons built on demand in a dimension of their own.", "default": true, "type": "locked" },
-    { "id": "redalert", "name": "Red Alert", "description": "A power system for redstone: batteries, generators, solar panels, power wire and machines; wired redstone signals only work on a powered network.", "default": true, "type": "locked" }
+    { "id": "redalert", "name": "Red Alert", "description": "A power system for redstone: batteries, generators, solar panels, power wire and machines; wired redstone signals only work on a powered network.", "default": true, "type": "locked" },
+    { "id": "immersive_survival", "name": "Immersive Survival", "description": "Harsher, more hands-on survival: bone meal no longer grows plants, new recipes for string, wool, leather, arrows and quartz, chickens drop feathers.", "default": true, "type": "locked" }
   ]
 }
