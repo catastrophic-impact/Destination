@@ -154,3 +154,9 @@ CHANGES
 - 2026-12-09: Red Alert: carts and bots keep a gap on the rails like trains and, head-on, the one with more charge turns the other around. New Sentry Cart: the sentry robot rides the rails, throws rocks while it rides, with its own window. Sharing a charging pad works for several bots.
 - 2026-12-09: Red Alert: a new Red Alert settings screen (/redalert and an HQ button) chooses whether the Sentry Cart is shown as a hovering robot or as a red cart; it changes at once and works the same either way.
 - 2026-12-09: version 1.0.2: Sentry Cart, rail traffic for red carts, shared charging pads, Red Alert settings screen; flashlight held ahead.
+- 2026-12-09: Wave Matrix: the playing song counts as selected, so Favorite works when the game starts a song on its own.
+- 2026-12-09: HQ regrouped: titled cards (Game mode, Time, Weather, Effects, Villages), tabs Mods / Your shortcuts; Identifiable is one HQ entry, its hide/show buttons moved into /idconfig.
+- 2026-12-09: Capes are now part of the player model (own bone): hang flush, swing out when walking, running and falling; no more floating cape object.
+- 2026-12-09: Wave Matrix screen: cards (Now playing, Playback), Favorite button names its song.
+- 2026-12-09: Settings screens (Red Alert, Dungeoneer, ...): more room at the bottom of the panel.
+- 2026-12-09: Cape no longer snaps back while running (the model's own cape animation was fighting the swing).

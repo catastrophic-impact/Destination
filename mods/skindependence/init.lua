@@ -34,43 +34,68 @@ local queue = {}                       -- { kind, file, data, to (player name or
 local function log(s) core.log("action", "[skindependence] " .. s) end
 
 -- Showing ---------------------------------------------------------------------------------------------------------------------
--- z +1.6 turned 180 degrees = on the back (seen from the side on the bundled engine): clears chest and arm armor (1.2, 1.3 behind the centre), covers leggings (1.5).
--- Attached to the player object itself (no bone): bone-relative offsets of the player model landed beside the body (checked with three variants on
--- screenshots, tests/skindependence_cape_shots). The cape turns with the player but does not lean with sneaking.
-local CAPE_ATTACH = { bone = "", pos = { x = 0, y = 9, z = 1.6 }, rot = { x = 0, y = 180, z = 0 } }
+-- The cape is part of the player model: a box on the model's own "Cape" bone (hinged at the shoulders, clear of chest and leg armor) that
+-- uses the third texture slot. The server swings the bone with the player's movement (see swing below), so it hangs flush when standing
+-- and streams back when walking, running or falling. Models: tools/make_skin_model.py --live-cape. Test rig: tests/cape_swing_shots.
+-- Players on the game's own skin switch to a copy of Mineclonia's model with the same bones (skindependence_game*.b3d) while a cape is on.
+local GAME_CAPE = { ["mcl_armor_character.b3d"] = "skindependence_game.b3d", ["mcl_armor_character_female.b3d"] = "skindependence_game_female.b3d" }
+for ours, theirs in pairs({ ["skindependence_game.b3d"] = "mcl_armor_character.b3d", ["skindependence_game_female.b3d"] = "mcl_armor_character_female.b3d" }) do
+	mcl_player.player_register_model(ours, table.copy(mcl_player.registered_player_models[theirs]))
+end
+local BACK_TO_GAME = { ["skindependence_game.b3d"] = true, ["skindependence_game_female.b3d"] = true }
 
-skindependence.cape_attach = CAPE_ATTACH
-
-core.register_entity("skindependence:cape", {
-	initial_properties = { visual = "mesh", mesh = "skindependence_cape.obj", textures = { "blank.png" }, visual_size = { x = 10, y = 10 },
-		physical = false, pointable = false, static_save = false, collide_with_objects = false, backface_culling = false },
-	on_step = function(self, dtime)
-		self.t = (self.t or 0) + dtime
-		if self.t < 1 then return end
-		self.t = 0
-		local parent = self.object:get_attach()
-		if not parent or not parent:is_valid() then self.object:remove() end
-	end,
-})
+local function set_cape_texture(owner, file)
+	local pl = core.get_player_by_name(owner)
+	local st = pl and mcl_player.players[pl]
+	if not st or st.textures[3] == file then return end
+	st.textures[3] = file
+	mcl_player.player_set_skin(pl, st.textures[1])   -- sends the whole texture list again
+end
 
 local function remove_cape(owner)
-	local c = capes[owner]
-	if c and c.obj and c.obj:is_valid() then c.obj:remove() end
-	if c then c.obj = nil end
+	local pl = core.get_player_by_name(owner)
+	capes[owner] = nil
+	if not pl then return end
+	set_cape_texture(owner, "blank.png")
+	local st = mcl_player.players[pl]
+	if st and BACK_TO_GAME[st.model] then mcl_skins.update_player_skin(pl) end   -- the game's own model again
 end
 
 local function apply_cape(owner)
 	local c = capes[owner]
 	local player = core.get_player_by_name(owner)
 	if not (c and c.ready and player) then return end
-	if not (c.obj and c.obj:is_valid()) then
-		local obj = core.add_entity(player:get_pos(), "skindependence:cape")
-		if not obj then return end
-		obj:set_attach(player, CAPE_ATTACH.bone, CAPE_ATTACH.pos, CAPE_ATTACH.rot)
-		c.obj = obj
-	end
-	c.obj:set_properties({ textures = { c.file } })
+	local st = mcl_player.players[player]
+	if not st then return end
+	if GAME_CAPE[st.model] then mcl_player.player_set_model(player, GAME_CAPE[st.model]) end   -- no custom skin: swap to the cape-capable copy
+	set_cape_texture(owner, c.file)
 end
+
+-- Movement -> cape angle (degrees about the hinge, negative = streams out behind). Sent only when it changes by a step.
+local STEP, last_angle = 3, {}
+local function cape_angle(player)
+	local v = player:get_velocity()
+	local s = math.sqrt(v.x * v.x + v.z * v.z)
+	local a = s < 0.3 and 0 or (3 + s * 3.5)
+	if v.y < -3 then a = a + math.min(-v.y - 3, 15) * 1.5 end   -- falling: the cape lifts
+	return -math.min(a, 55)
+end
+local swing_timer = 0
+core.register_globalstep(function(dtime)
+	swing_timer = swing_timer + dtime
+	if swing_timer < 0.1 then return end
+	swing_timer = 0
+	for owner, c in pairs(capes) do
+		local player = c.ready and core.get_player_by_name(owner)
+		if player then
+			local a = math.floor(cape_angle(player) / STEP + 0.5) * STEP
+			if last_angle[owner] ~= a then
+				last_angle[owner] = a
+				player:set_bone_override("Cape", { rotation = { vec = vector.new(math.rad(a), 0, 0), absolute = false, interpolation = 0.2 } })
+			end
+		end
+	end
+end)
 
 local function apply_skin(owner)
 	local c = skins[owner]
@@ -186,7 +211,7 @@ function skindependence.submit(name, message)
 	local kind, rest = message:match("^SD([12]):(.*)$")
 	if not kind then return false, "unknown message" end
 	if rest == "none" then
-		if kind == "1" then clear_skin(name) else remove_cape(name); capes[name] = nil end
+		if kind == "1" then clear_skin(name) else remove_cape(name) end
 		return true
 	end
 	local model, b64
@@ -222,19 +247,17 @@ core.register_on_leaveplayer(function(player)
 	local name = player:get_player_name()
 	remove_cape(name)
 	for _, list in pairs(by_kind) do local c = list[name]; if c then skindependence.delivered[c.file] = nil end end -- do not grow forever
-	skins[name], capes[name] = nil, nil   -- nothing is kept for later: a rejoin sends it again
+	skins[name], capes[name], last_angle[name] = nil, nil, nil   -- nothing is kept for later: a rejoin sends it again
 	last_accept[name], bursts[name] = nil, nil
 end)
 
--- A cape entity lost to a death, a dimension change or an unloaded area comes back (and is dropped for players that are gone).
+-- A cape lost to a death or a model change comes back (checked every 3 s; apply_cape does nothing when all is in place).
 local cape_timer = 0
 core.register_globalstep(function(dtime)
 	cape_timer = cape_timer + dtime
 	if cape_timer < 3 then return end
 	cape_timer = 0
-	for owner, c in pairs(capes) do
-		if c.ready and core.get_player_by_name(owner) and not (c.obj and c.obj:is_valid() and c.obj:get_attach()) then apply_cape(owner) end
-	end
+	for owner, c in pairs(capes) do if c.ready then apply_cape(owner) end end
 end)
 
 function skindependence.state() local n = 0 for _ in pairs(inflight) do n = n + 1 end return #queue, n end
@@ -245,6 +268,7 @@ local orig_update = mcl_skins.update_player_skin
 function mcl_skins.update_player_skin(player)
 	orig_update(player)
 	apply_skin(player:get_player_name())
+	apply_cape(player:get_player_name())
 end
 -- Opening the creator (/skin) means the player wants to work on the game skin: switch to it, so the edits are visible.
 local orig_show = mcl_skins.show_formspec
@@ -264,3 +288,5 @@ core.register_chatcommand("skindependence", {
 if core.get_modpath("hq") then
 	hq.register_shortcut({ id = "skindependence", name = "Skins", command = "skindependence", icon = "mcl_mobitems:leather", short = "SK" })
 end
+
+skindependence._apply_cape, skindependence._remove_cape = function(n) return apply_cape(n) end, function(n) return remove_cape(n) end   -- for tests

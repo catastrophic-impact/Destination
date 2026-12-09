@@ -10179,10 +10179,11 @@ WIKI.mod({
     sections: [
       { id: "screen", title: "The HQ screen", blocks: [
         { ul: [
-          "A list of the mods that registered a shortcut. Each one has a **star** that puts a mini button for it in your inventory.",
+          "The left side is a set of titled cards (Game mode, Time, Weather, Effects, village finder); the right side has two tabs, **Mods** and **Your shortcuts**.",
+          "**Mods** tab: a list of the mods that registered a shortcut. Each one has a **star** that puts a mini button for it in your inventory.",
           "A **Game mode** button at the top: click it to switch between Creative and Survival (the mode's privileges such as fly and fast come and go with it). In a world made as Survival or Hardcore it reads \"(fixed)\" and Creative is not available.",
           "**Quick buttons**, shown only if you have the privilege the command needs: time (Day, Noon, Dusk, Night), weather (Clear, Rain, Thunder), night vision and speed.",
-          "**Your own shortcuts**: add, edit, delete and run any command with a name. They only work with the privileges that command needs, exactly as if you typed it.",
+          "**Your shortcuts** tab: add, edit, delete and run any command with a name. They only work with the privileges that command needs, exactly as if you typed it.",
           "**Village finder**: go to the nearest village of each kind. Needs the teleport privilege.",
           "**Mini buttons shown**: how many mini buttons appear (0 to 10, default 4). Each mini button can show a picture; the picture button cycles through the mod's own picture, its short name and nine standard pictures."
         ] },
@@ -10283,7 +10284,7 @@ WIKI.mod({
       ] },
       { id: "notes", title: "Notes", blocks: [
         { ul: [
-          "With HQ installed there are three buttons: Identifiable opens the settings, hide/show panel runs `/idhide`, and hide what I look at runs `/idblacklist`.",
+          "With HQ installed there is one Identifiable button, which opens the settings. In the settings, **Panel hidden for now** (same as `/idhide`) and **Hide / show the last thing I looked at** (same as `/idblacklist`) are buttons in the list.",
           "Text width is estimated, so very long names may wrap slightly early or late."
         ] }
       ] }
@@ -11362,7 +11363,13 @@ WIKI.changes=[
   "2026-12-08: Wiki: Immersive Survival recipes in one table, new Sentry Bot text.",
   "2026-12-09: Red Alert: carts and bots keep a gap on the rails like trains and, head-on, the one with more charge turns the other around. New Sentry Cart: the sentry robot rides the rails, throws rocks while it rides, with its own window. Sharing a charging pad works for several bots.",
   "2026-12-09: Red Alert: a new Red Alert settings screen (/redalert and an HQ button) chooses whether the Sentry Cart is shown as a hovering robot or as a red cart; it changes at once and works the same either way.",
-  "2026-12-09: version 1.0.2: Sentry Cart, rail traffic for red carts, shared charging pads, Red Alert settings screen; flashlight held ahead."
+  "2026-12-09: version 1.0.2: Sentry Cart, rail traffic for red carts, shared charging pads, Red Alert settings screen; flashlight held ahead.",
+  "2026-12-09: Wave Matrix: the playing song counts as selected, so Favorite works when the game starts a song on its own.",
+  "2026-12-09: HQ regrouped: titled cards (Game mode, Time, Weather, Effects, Villages), tabs Mods / Your shortcuts; Identifiable is one HQ entry, its hide/show buttons moved into /idconfig.",
+  "2026-12-09: Capes are now part of the player model (own bone): hang flush, swing out when walking, running and falling; no more floating cape object.",
+  "2026-12-09: Wave Matrix screen: cards (Now playing, Playback), Favorite button names its song.",
+  "2026-12-09: Settings screens (Red Alert, Dungeoneer, ...): more room at the bottom of the panel.",
+  "2026-12-09: Cape no longer snaps back while running (the model's own cape animation was fighting the swing)."
 ]
 ;
 WIKI.credits="# Credits and licenses\n\n## This project\nUnless a file or folder says otherwise, the code and original assets in this repository are licensed\nunder the GNU General Public License, version 3 or (at your option) any later version. See `LICENSE`.\n\n## Exceptions\n- **Wave Matrix music** (`mods/wavematrix/music/`): all rights reserved. Bundled only for use with this\n  project's Wave Matrix mod. See `mods/wavematrix/music/LICENSE`.\n- **Bee model, textures and sounds** (`mods/bees/models/`, `mods/bees/textures/`, `mods/bees/sounds/`): from the X Farming mod by SaKeL (https://content.luanti.org/packages/SaKeL/x_farming/), CC BY-SA 4.0, renamed only, see `LICENSE.txt` there. `bees_bee_features_angry.png` is our recolour of the eyes (`tools/make_bee_angry_eyes.py`), same license.\n- **Villager skins** (`mods/populations/textures/`): generated from Mineclonia's mcl_skins layers (MrRar; \"Pixel Perfection\" by XSSheep), CC BY-SA 4.0, attribution in `LICENSE.txt` there.\n- **Skindependence player models** (`mods/skindependence/models/skindependence_character*.b3d`, `skindependence_preview*.b3d`): generated by `tools/make_skin_model.py` from Mineclonia's player models (mcl_armor; Mineclonia credits its 3D models to 22i, tobyplowy, epCode and pixelzone), with a 64x64 skin layout and extra outer-layer geometry (the preview ones also carry a cape on the back). They keep the license of the Mineclonia models they come from.\n\n- **Medieval weapon textures** (`mods/medieval_weapons/textures/`): from the Medival Combat mod by jawmer (https://github.com/JustJawmer/Medival-Combat), CC BY 4.0, copied and recoloured (`tools/make_medieval_textures.py`); the weapon types follow that mod's ideas, the code is ours. See `LICENSE.txt` there.\n\n- **REFI Textures** (`vendor/textures/refi_textures/`): texture pack by MysticTempest (https://github.com/MysticTempest/REFI_Textures, https://content.luanti.org/packages/MysticTempest/refi_textures/), CC BY-SA 4.0, unchanged except that scripts, menu images, skin templates, non-Mineclonia folders and 11 inventory screen images (which Destination's own interface replaces) were left out. License text in `License.txt` there. Offered by the launcher as an optional texture pack.\n\n- **Fonts** (`launcher/assets/fonts/`, `wiki/fonts/`): Arimo and Cousine, SIL Open Font License 1.1, the copies that ship with Luanti. License texts beside the files.\n\n## Built on\n- **Luanti** (https://www.luanti.org), LGPL-2.1-or-later.\n- **Mineclonia** (https://codeberg.org/mineclonia/mineclonia), GPL-3.0-or-later. These mods run on top of it\n  and are not part of it.\n- The launcher is an Electron app (MIT) and bundles Electron/Chromium and their dependencies under their own licenses.\n\n## Not affiliated\nThis is a fan project, not made or endorsed by Mojang AB or Microsoft. It contains no Minecraft assets.\n"

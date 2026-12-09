@@ -48,6 +48,8 @@ local function formspec(name)
 	local u = ui[name]
 	local player = core.get_player_by_name(name)
 	local c, st = wavematrix.cfg(name), wavematrix.state(name) or {}
+	-- a playing song counts as selected until the player clicks another row (then Favorite acts on the click)
+	if st.id and wavematrix.by_id[st.id] and (not u.sel or u.auto) then u.sel, u.auto = st.id, true end
 	u.rows = rows_for(name, u)
 	-- list (inside a scroll area; row buttons are invisible and only tint on hover)
 	local list, rowbtns = {}, {}
@@ -91,7 +93,7 @@ local function formspec(name)
 	elseif st.wait_until then timetxt = S("Starts in @1", mmss(st.wait_until - now)); frac, barcol = waitfrac(st, now), WAITCOL
 	elseif c.stopped then timetxt = S("Stopped") end
 	local sel = u.sel and wavematrix.by_id[u.sel]
-	local favtxt = (sel and wavematrix.is_favorite(name, sel.id)) and S("★ Remove favorite") or S("☆ Make favorite")
+	local favtxt = not sel and S("☆ Pick a song to make it a favorite") or (wavematrix.is_favorite(name, sel.id) and S("★ Remove favorite: @1", sel.name) or S("☆ Make favorite: @1", sel.name))
 
 	local H, G = uikit.row_h, uikit.gap
 	local RX, RW = 10.0, 6.5                        -- right column (panel 9.7..16.8)
@@ -106,7 +108,7 @@ local function formspec(name)
 	local tc = uikit.cols(RX, RW, G, { 2.2, 2.2, 2.0 })     -- Play | Stop | Next
 	local vc = uikit.cols(RX, RW, G, { "1.0", 1, "1.0" })   -- - | volume | +
 	local bc = uikit.cols(RX, RW, G, 2)                      -- Rescan | Close
-	local by = PB - 0.3 - H
+	local by = 9.9
 	local fs = {
 		uikit.begin(player, 17, 11.5),
 		uikit.title(17, S("Wave Matrix"), 0),
@@ -120,22 +122,26 @@ local function formspec(name)
 		table.concat(list),
 		"scroll_container_end[]",
 		uikit.text(0.4, PB - 1.05, 8.9, 1.0, S("Click a group title to put it in or out of Shuffle and In order. Click a song to select it, ♪ plays it."), true),
-		"label[", RX, ",1.8;", esc(S("Now playing")), "]",
-		"label[", RX, ",2.3;", esc(line), "]",
-		"box[", RX, ",2.6;", RW, ",0.22;#00000090]",
-		"box[", RX, ",2.6;", string.format("%.2f", math.max(0.001, RW * math.min(frac, 1))), ",0.22;", barcol, "]",
-		"label[", RX, ",3.1;", esc(timetxt), "]",
-		string.format("button[%.2f,3.45;%.2f,%.2f;play;%s]", tc[1].x, tc[1].w, H, esc(S("Play"))),
-		string.format("button[%.2f,3.45;%.2f,%.2f;stop;%s]", tc[2].x, tc[2].w, H, esc(S("Stop"))),
-		string.format("button[%.2f,3.45;%.2f,%.2f;next;%s]", tc[3].x, tc[3].w, H, esc(S("Next"))),
-		string.format("button[%.2f,4.35;%.2f,%.2f;fav;%s]", RX, RW, H, esc(favtxt)),
-		string.format("button[%.2f,5.2;%.2f,%.2f;b_mode;%s]", RX, RW, H, esc(S("Mode") .. ": " .. MODE_LABEL[c.mode])),
-		string.format("button[%.2f,6.05;%.2f,%.2f;b_imm;%s]", RX, RW, H, esc(S("Immersion") .. ": " .. (c.continuous and S("Continuous") or S("Natural")))),
-		string.format("button[%.2f,6.9;%.2f,%.2f;b_plays;%s]", RX, RW, H, esc(S("Plays") .. ": " .. (c.favorites_only and S("Favorites") or S("All")))),
-		string.format("button[%.2f,7.75;%.2f,%.2f;vol_dn;-]", vc[1].x, vc[1].w, H),
-		string.format("label[%.2f,%.2f;%s]", vc[2].x + 0.6, 7.75 + H / 2, esc(S("Volume") .. ": " .. math.floor(c.volume * 100 + 0.5) .. "%")),
-		string.format("button[%.2f,7.75;%.2f,%.2f;vol_up;+]", vc[3].x, vc[3].w, H),
-		uikit.toggle(RX, 8.6, RW, H, "show_name", S("Show song name"), c.show_name),
+		-- right column: three cards (Now playing, Playback settings; the volume sits in the second one)
+		uikit.panel(RX - 0.15, 1.55, RW + 0.3, 3.7), uikit.panel(RX - 0.15, 5.35, RW + 0.3, 4.15),
+		"label[", RX, ",1.85;", esc(core.colorize(uikit.theme.accent, S("Now playing"))), "]",
+		"label[", RX, ",2.4;", esc(line), "]",
+		"box[", RX, ",2.7;", RW, ",0.22;#00000090]",
+		"box[", RX, ",2.7;", string.format("%.2f", math.max(0.001, RW * math.min(frac, 1))), ",0.22;", barcol, "]",
+		"label[", RX, ",3.2;", esc(timetxt), "]",
+		string.format("button[%.2f,3.5;%.2f,%.2f;play;%s]", tc[1].x, tc[1].w, H, esc(S("Play"))),
+		string.format("button[%.2f,3.5;%.2f,%.2f;stop;%s]", tc[2].x, tc[2].w, H, esc(S("Stop"))),
+		string.format("button[%.2f,3.5;%.2f,%.2f;next;%s]", tc[3].x, tc[3].w, H, esc(S("Next"))),
+		sel and "" or uikit.disabled("fav"),
+		string.format("button[%.2f,4.4;%.2f,%.2f;fav;%s]", RX, RW, H, esc(favtxt)),
+		"label[", RX, ",5.65;", esc(core.colorize(uikit.theme.accent, S("Playback"))), "]",
+		string.format("button[%.2f,6.0;%.2f,0.6;b_mode;%s]", RX, RW, esc(S("Mode") .. ": " .. MODE_LABEL[c.mode])),
+		string.format("button[%.2f,6.68;%.2f,0.6;b_imm;%s]", RX, RW, esc(S("Immersion") .. ": " .. (c.continuous and S("Continuous") or S("Natural")))),
+		string.format("button[%.2f,7.36;%.2f,0.6;b_plays;%s]", RX, RW, esc(S("Plays") .. ": " .. (c.favorites_only and S("Favorites") or S("All")))),
+		uikit.toggle(RX, 8.04, RW, 0.6, "show_name", S("Show song name"), c.show_name),
+		string.format("button[%.2f,8.72;%.2f,0.6;vol_dn;-]", vc[1].x, vc[1].w),
+		string.format("label[%.2f,%.2f;%s]", vc[2].x + 0.6, 8.72 + 0.3, esc(S("Volume") .. ": " .. math.floor(c.volume * 100 + 0.5) .. "%")),
+		string.format("button[%.2f,8.72;%.2f,0.6;vol_up;+]", vc[3].x, vc[3].w),
 		"tooltip[b_plays;", esc(S("Favorites only works once you have a favorite.")), "]",
 		"tooltip[b_imm;", esc(S("Natural: a random 1-4 minute pause between songs. Continuous: back to back.")), "]",
 		string.format("button[%.2f,%.2f;%.2f,%.2f;refresh;%s]", bc[1].x, by, bc[1].w, H, esc(S("Rescan songs"))),
@@ -195,7 +201,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 			c.skipped[row.group] = (not c.skipped[row.group]) or nil
 			wavematrix.save(name); u.sel = nil; redraw = true
 		elseif row and kind == "song" and row.song then
-			u.sel = row.song.id; redraw = true
+			u.sel, u.auto = row.song.id, false; redraw = true
 		elseif row and kind == "play" and row.song then
 			u.sel = row.song.id; wavematrix.play(name, row.song.id); redraw = true
 		end

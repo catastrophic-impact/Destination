@@ -35,8 +35,8 @@ core.register_on_joinplayer(function(player)
 			check("Red Checker applied: a different file, shown as the texture", C.tester and tex == C.tester.file, tostring(tex))
 			cmd("tab:capes"); cmd("sel:2"); cmd("apply") end },
 		{ 4, function()
-			check("a cape (Purple) was received and shown", K.tester and K.tester.ready and K.tester.obj and K.tester.obj:is_valid(), K.tester and "no entity" or "no cape")
-			check("the cape entity is attached to the player", K.tester and K.tester.obj and K.tester.obj:get_attach() ~= nil)
+			check("a cape (Purple) was received and shown", K.tester and K.tester.ready and player:get_properties().textures[3] == K.tester.file, tostring(player:get_properties().textures[3]))
+			check("the cape is part of the model (no entity)", K.tester and K.tester.obj == nil)
 			cmd("info") end },
 		{ 2, function()
 			local sel_skin, sel_cape = (info or ""):match("^%d+,%d+,([^,]*),([^,]*)$")

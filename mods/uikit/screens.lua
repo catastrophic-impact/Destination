@@ -66,7 +66,7 @@ function uikit.screen(def)
 			body[#body + 1] = string.format("label[%.2f,%.2f;%s]", CX, y + 0.25, esc(def.denied))
 			y = y + 0.6
 		end
-		local panel_h = y + 0.15 - 0.7
+		local panel_h = y + 0.4 - 0.7
 		local total = 0.7 + panel_h + 0.25 + H + 0.3
 		return table.concat({
 			uikit.begin(player, W, total), uikit.title(W, def.title, 0), uikit.panel(0.2, 0.7, W - 0.4, panel_h),

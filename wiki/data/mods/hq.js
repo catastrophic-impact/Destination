@@ -10,10 +10,11 @@ WIKI.mod({
     sections: [
       { id: "screen", title: "The HQ screen", blocks: [
         { ul: [
-          "A list of the mods that registered a shortcut. Each one has a **star** that puts a mini button for it in your inventory.",
+          "The left side is a set of titled cards (Game mode, Time, Weather, Effects, village finder); the right side has two tabs, **Mods** and **Your shortcuts**.",
+          "**Mods** tab: a list of the mods that registered a shortcut. Each one has a **star** that puts a mini button for it in your inventory.",
           "A **Game mode** button at the top: click it to switch between Creative and Survival (the mode's privileges such as fly and fast come and go with it). In a world made as Survival or Hardcore it reads \"(fixed)\" and Creative is not available.",
           "**Quick buttons**, shown only if you have the privilege the command needs: time (Day, Noon, Dusk, Night), weather (Clear, Rain, Thunder), night vision and speed.",
-          "**Your own shortcuts**: add, edit, delete and run any command with a name. They only work with the privileges that command needs, exactly as if you typed it.",
+          "**Your shortcuts** tab: add, edit, delete and run any command with a name. They only work with the privileges that command needs, exactly as if you typed it.",
           "**Village finder**: go to the nearest village of each kind. Needs the teleport privilege.",
           "**Mini buttons shown**: how many mini buttons appear (0 to 10, default 4). Each mini button can show a picture; the picture button cycles through the mod's own picture, its short name and nine standard pictures."
         ] },

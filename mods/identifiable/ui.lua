@@ -94,6 +94,8 @@ local function main_form(player)
 	btn("b_light", S("Light level"), cfg.light_mode)
 	btn("b_talign", S("Text align"), cfg.text_align)
 	btn("b_align", S("Panel align"), cfg.align)
+	body[#body + 1] = string.format("button[0,%.2f;%.2f,%.2f;hidepanel;%s]", y, RW, H, esc(S("Panel hidden for now") .. ": " .. (s.panel_hidden and S("Yes") or S("No")))); y = y + H + G
+	body[#body + 1] = string.format("button[0,%.2f;%.2f,%.2f;hidelook;%s]", y, RW, H, esc(S("Hide / show the last thing I looked at"))); y = y + H + G
 	body[#body + 1] = string.format("button[0,%.2f;%.2f,%.2f;clearbl;%s]", y, RW, H, esc(S("Clear blacklist"))); y = y + H + 0.3
 	local total = y
 	local max = math.max(0, math.floor((total - VIEW_H) / SCROLL_STEP + 0.5))
@@ -197,6 +199,8 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	elseif fields.b_talign then cfg.text_align = cfg.text_align == "left" and "center" or "left"
 	elseif fields.b_align then cfg.align = id.cycle(id.ALIGNS, cfg.align)
 	elseif fields.clearbl then cfg.hidden = {}
+	elseif fields.hidepanel then s.panel_hidden = not s.panel_hidden
+	elseif fields.hidelook then core.registered_chatcommands.idblacklist.func(name)
 	elseif fields.reset then id.reset(player)
 	elseif fields.position then
 		id.save(player); s.config = "pos"

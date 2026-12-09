@@ -63,7 +63,7 @@ WIKI.mod({
       ] },
       { id: "notes", title: "Notes", blocks: [
         { ul: [
-          "With HQ installed there are three buttons: Identifiable opens the settings, hide/show panel runs `/idhide`, and hide what I look at runs `/idblacklist`.",
+          "With HQ installed there is one Identifiable button, which opens the settings. In the settings, **Panel hidden for now** (same as `/idhide`) and **Hide / show the last thing I looked at** (same as `/idblacklist`) are buttons in the list.",
           "Text width is estimated, so very long names may wrap slightly early or late."
         ] }
       ] }

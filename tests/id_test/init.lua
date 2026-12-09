@@ -101,7 +101,7 @@ core.register_on_joinplayer(function(player)
 											check("settings: toggle + colour cycle saved", cfg.show_id == false and cfg.hud_color == "yellow")
 											for _, f in ipairs(core.registered_on_player_receive_fields) do f(player, "identifiable:cfg", { reset = "x" }) end
 											check("reset restores defaults", cfg.show_id == true and cfg.hud_color == "white")
-											check("HQ has the three Identifiable shortcuts", hq.shortcuts.identifiable and hq.shortcuts.identifiable.command == "idconfig" and hq.shortcuts.identifiable_hide and hq.shortcuts.identifiable_hide.command == "idhide" and hq.shortcuts.identifiable_blacklist and hq.shortcuts.identifiable_blacklist.command == "idblacklist")
+											check("HQ has ONE Identifiable shortcut", hq.shortcuts.identifiable and hq.shortcuts.identifiable.command == "idconfig" and not hq.shortcuts.identifiable_hide and not hq.shortcuts.identifiable_blacklist)
 											-- name tag scan: an untagged mob is skipped for 10 s, then picked up once it has a tag
 											local cow = core.add_entity(vector.offset(O, 0, 1, 0), "mobs_mc:cow")
 											core.after(3, function()

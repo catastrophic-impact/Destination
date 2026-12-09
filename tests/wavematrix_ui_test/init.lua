@@ -17,6 +17,15 @@ core.register_on_joinplayer(function(player)
 		local u = wm._ui[n]
 		check("open: flagged open", u.open == true)
 		check("screen has the scroll area and cycle buttons, no dropdowns", wm._formspec(n):find("scroll_container", 1, true) and wm._formspec(n):find("b_mode", 1, true) and not wm._formspec(n):find("dropdown", 1, true))
+		-- a song playing on its own (nothing clicked) counts as selected, so Favorite works at once
+		local pid = wm.songs[1].id
+		wm.play(n, pid); wm.show(n)
+		check("playing song is auto-selected", u.sel == pid, tostring(u.sel))
+		send(player, { fav = "" })
+		check("favorite works with nothing clicked", wm.is_favorite(n, pid))
+		send(player, { fav = "" })
+		check("favorite toggles off again", not wm.is_favorite(n, pid))
+		wm.stop(n); u.sel, u.auto = nil, nil
 		-- clicks
 		local gi = row_of(function(r) return r.group == wm.GROUP_BUNDLED end)
 		send(player, { ["grp_" .. gi] = "" })

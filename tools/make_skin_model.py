@@ -2,6 +2,7 @@
 
   make_skin_model.py <mcl_armor_character.b3d> <out.b3d>
   make_skin_model.py --cape <in.b3d> <preview.b3d>     (preview with a cape; run on our two models and on Mineclonia's)
+  make_skin_model.py --live-cape <in.b3d> <out.b3d>    (in-game model: cape = group 3 on the live Cape bone, swung by the server)
 
 What changes compared with Mineclonia's model (same bones, same animations, same armor mesh = material 1):
   * the skin material (material 0) is a 64x64 texture instead of 64x32: every skin UV keeps its pixel position (v is halved);
@@ -138,7 +139,7 @@ def main(src, dst):
 
 
 # ---------------------------------------------------------------- preview models (skin screen): the same model with a cape on its back
-def add_cape(src, dst):
+def add_cape(src, dst, live=False):
     """Mineclonia's own cape box (bone Cape) becomes triangle group 3 (= third texture of model[]) with the 64x32 cape layout,
     sized and placed like the in-world cape obj (10x16 px, 1 px thick; 1 px = 0.5625 units, top at the shoulders, behind = -z)."""
     data = open(src, 'rb').read()
@@ -160,6 +161,8 @@ def add_cape(src, dst):
     lo = [min(verts[v][a] for v in cape) for a in range(3)]
     hi = [max(verts[v][a] for v in cape) for a in range(3)]
     new_lo, new_hi = [-2.8125, 4.5, -1.6825], [2.8125, 13.5, -1.12]
+    if live:   # in-game cape: clear of chest (1.2) and leggings (1.5) armor, still hinged on the Cape bone at the shoulders
+        new_lo[2], new_hi[2] = -2.2, -1.6375
     quads = {}
     for v in sorted(cape):
         quads.setdefault(v // 4, []).append(v)
@@ -181,10 +184,17 @@ def add_cape(src, dst):
     tris[0].raw = tris[0].raw[:4] + struct.pack('<%dI' % len(body), *body)
     mesh.children.insert(mesh.children.index(tris[1]) + 1,
         Chunk('TRIS', raw=tris[0].raw[:4] + struct.pack('<%dI' % len(moved), *moved)))
-    # the cape stands still with the body
-    bones['Cape'].raw = b''
-    bones['Body'].raw = b''.join(struct.pack('<If', v, w) for v, w in struct.iter_unpack('<If', bones['Body'].raw) if v not in cape)
-    bones['Body'].raw += b''.join(struct.pack('<If', v, 1.0) for v in sorted(cape))
+    if live:   # Mineclonia's own walk/run keyframes swing the Cape bone and snap back at every loop end: freeze them at rest, the server swings the bone
+        capenode = next(nd for nd in nodes if node_name(nd) == 'Cape')
+        for k in (c for c in capenode.children if c.tag == 'KEYS'):
+            flags = struct.unpack('<I', k.raw[:4])[0]
+            sz = 4 + 4 * (3 * bool(flags & 1) + 3 * bool(flags & 2) + 4 * bool(flags & 4))
+            first = k.raw[8:4 + sz]
+            k.raw = k.raw[:4] + b''.join(k.raw[4 + i * sz:8 + i * sz] + first for i in range((len(k.raw) - 4) // sz))
+    if not live:   # the preview cape stands still with the body; the live one stays on its bone and swings
+        bones['Cape'].raw = b''
+        bones['Body'].raw = b''.join(struct.pack('<If', v, w) for v, w in struct.iter_unpack('<If', bones['Body'].raw) if v not in cape)
+        bones['Body'].raw += b''.join(struct.pack('<If', v, 1.0) for v in sorted(cape))
     open(dst, 'wb').write(dump(root))
     print('wrote', dst, len(moved) // 3, 'cape triangles')
 
@@ -192,5 +202,7 @@ def add_cape(src, dst):
 if __name__ == '__main__':
     if sys.argv[1] == '--cape':
         add_cape(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == '--live-cape':
+        add_cape(sys.argv[2], sys.argv[3], live=True)
     else:
         main(sys.argv[1], sys.argv[2])
