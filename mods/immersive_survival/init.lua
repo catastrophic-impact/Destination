@@ -82,3 +82,4 @@ mcl_damage.register_modifier(function(obj, damage, reason)
 	return damage
 end, 100)
 dofile(core.get_modpath("immersive_survival") .. "/darkness.lua")
+dofile(core.get_modpath("immersive_survival") .. "/heldlight.lua")

@@ -32,7 +32,7 @@ Destination = Mineclonia (unchanged, at the commit in `patches/BASE.txt`) + `pat
 | `effects` | Small visual and sound effects such as water splashes, each with its own switch (off by default). |
 | `conflictresolution` | PvP on or off, and protection for tamed animals. |
 | `nosleep` | **No Sleep**: beds set your respawn point at any time of day but you never sleep (straw beds included), so the night has to be survived. The world owner can allow sleeping again (`/nosleep`). A world feature. |
-| `immersive_survival` | **Immersive Survival**: caves and anywhere without light are extremely dark, bone meal no longer grows plants, you heal at any hunger above zero but are slow at zero hunger, plus new recipes (string, wool, leather, arrows, quartz) and feathers from chickens. A world feature. |
+| `immersive_survival` | **Immersive Survival**: nights and caves are nearly black, light sources you hold light your way, bone meal no longer grows plants, you heal at any hunger above zero but are slow at zero hunger, plus new recipes (string, wool, leather, arrows, quartz) and feathers from chickens. A world feature. |
 | `peaceandquiet` | **Peace and Quiet**: hides the advancement popups and their sound; you still earn the advancement. Each player chooses (`/peaceandquiet`, hidden by default). A world feature. |
 | `hq` | One screen for the mods (`/hq`): game mode, time and weather, your own command shortcuts, village finder and inventory buttons. |
 | `uikit` | The shared dark UI theme; players style the screens in `/uikit`. |

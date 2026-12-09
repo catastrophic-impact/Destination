@@ -1,0 +1,68 @@
+--- a/src/client/shadows/dynamicshadowsrender.cpp
++++ b/src/client/shadows/dynamicshadowsrender.cpp
+@@ -3,6 +3,7 @@
+ // Copyright (C) 2021 Liso <anlismon@gmail.com>
+ 
+ #include <cstring>
++#include <ICameraSceneNode.h>
+ #include <cmath>
+ #include "client/shadows/dynamicshadowsrender.h"
+ #include "SMaterial.h"
+@@ -31,6 +32,7 @@
+ 	m_shadow_strength_gamma = core::clamp(m_shadow_strength_gamma, 0.1f, 10.0f);
+ 
+ 	m_shadow_map_max_distance = g_settings->getFloat("shadow_map_max_distance");
++	m_shadow_object_distance = g_settings->getFloat("shadow_object_distance");
+ 
+ 	m_shadow_map_texture_size = g_settings->getU32("shadow_map_texture_size");
+ 
+@@ -503,6 +505,14 @@
+ 		if (shadow_node.shadowMode == ESM_RECEIVE || !shadow_node.node->isVisible())
+ 			continue;
+ 
++		// Objects are redrawn into the shadow map every frame, so distant ones are left out.
++		// Nodes of another scene manager (the wielded item) are always at the viewer.
++		if (shadow_node.node->getSceneManager() == m_smgr &&
++				shadow_node.node->getAbsolutePosition().getDistanceFrom(
++						m_smgr->getActiveCamera()->getAbsolutePosition()) >
++						m_shadow_object_distance * BS)
++			continue;
++
+ 		// render other objects
+ 		u32 n_node_materials = shadow_node.node->getMaterialCount();
+ 
+--- a/src/client/shadows/dynamicshadowsrender.h
++++ b/src/client/shadows/dynamicshadowsrender.h
+@@ -126,6 +126,7 @@
+ 	video::SColor m_shadow_tint;
+ 	float m_shadow_strength_gamma;
+ 	float m_shadow_map_max_distance;
++	float m_shadow_object_distance;
+ 	u32 m_shadow_map_texture_size;
+ 	float m_time_day;
+ 	bool m_shadow_map_texture_32bit;
+--- a/src/defaultsettings.cpp
++++ b/src/defaultsettings.cpp
+@@ -352,6 +352,7 @@
+ 	settings->setDefault("shadow_strength_gamma", "1.0");
+ 	settings->setDefault("shadow_poisson_filter", "true");
+ 	settings->setDefault("shadow_update_frames", "16");
++	settings->setDefault("shadow_object_distance", "40.0");
+ 	settings->setDefault("shadow_soft_radius", "5.0");
+ 	settings->setDefault("shadow_sky_body_orbit_tilt", "0.0");
+ #ifndef __ANDROID__
+--- a/builtin/settingtypes.txt
++++ b/builtin/settingtypes.txt
+@@ -753,6 +753,12 @@
+ #    Requires: enable_dynamic_shadows, shadows_support
+ shadow_map_max_distance (Shadow map render distance) float 140.0 10.0 1000.0
+ 
++#    Mobs, items and other objects cast shadows only within this distance (in nodes).
++#    Their shadows are redrawn every frame, so large values cost performance in busy places.
++#
++#    Requires: enable_dynamic_shadows
++shadow_object_distance (Object shadow distance) float 40.0 0.0 1000.0
++
+ #    Texture size to render the shadow map on.
+ #    This must be a power of two.
+ #    Bigger numbers create better shadows but it is also more expensive.

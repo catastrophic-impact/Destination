@@ -35,6 +35,7 @@ core.register_on_joinplayer(function(player)
 		populations.social_pacing = core.settings:get_bool("pop_twitch_pace", true)
 		populations.bell_hysteresis_enabled = core.settings:get_bool("pop_twitch_hyst", true)
 		populations.talk_exempt = core.settings:get_bool("pop_twitch_exempt", true)
+		populations.social_enabled = core.settings:get_bool("pop_twitch_social", true)
 		core.emerge_area(vector.new(-40, -10, -40), vector.new(60, 40, 40), function(_, _, remaining)
 			if remaining ~= 0 then return end
 			local gy = ground(0, 0)

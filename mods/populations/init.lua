@@ -9,6 +9,7 @@ dofile(modpath .. "/arms.lua")
 dofile(modpath .. "/combat.lua")
 dofile(modpath .. "/zombie.lua")
 dofile(modpath .. "/spacing.lua")
+dofile(modpath .. "/social.lua") -- after spacing.lua: it works on the schedule that one extends
 if core.get_modpath("hq") then
 	hq.register_shortcut({ id = "populations", name = "Populations", command = "pop", icon = "mcl_core:emerald", short = "PO" })
 end

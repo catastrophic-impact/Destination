@@ -45,6 +45,11 @@ local bee = {
 	pace_width = 6,
 }
 
+-- The model has no animation (the wings flutter by texture, see ai_step), but Mineclonia sends animation commands to every mob; the client then
+-- logged a warning on each wing redraw, dozens a second. So none are ever sent.
+function bee:set_animation() end
+function bee:set_animation_speed() end
+
 -- Bees drift slowly 1-3 nodes above the ground (or flowers) and never perch.
 local function walkable(pos)
 	local def = core.registered_nodes[core.get_node(pos).name]

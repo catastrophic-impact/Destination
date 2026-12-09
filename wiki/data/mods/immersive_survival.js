@@ -1,6 +1,6 @@
 WIKI.mod({
   id: "immersive_survival", name: "Immersive Survival", group: "World", icon: "I", hue: 20,
-  summary: "Darker caves, no bone meal growth, healing that depends on hunger, and a few new recipes.",
+  summary: "Very dark nights and caves, held torches that light your way, no bone meal growth, healing that depends on hunger, and a few new recipes.",
   page: {
     requires: "Mineclonia",
     install: "Server (works in single player too)",
@@ -9,9 +9,16 @@ WIKI.mod({
     sections: [
       { id: "dark", title: "Darkness", blocks: [
         { ul: [
-          "Caves and any place that no light reaches are extremely dark. Torches and other light sources are not dimmed.",
-          "Moonlit open ground at night stays as easy to see as before.",
-          "Weather, night vision and the darkness effect work as they always did."
+          "Nights outdoors are nearly black, in rain too. Caves are almost completely dark, and daylight reaches only a short way into them.",
+          "Placed torches and lamps are as bright as before. Only the faint outer edge of their light is darker.",
+          "Lightning, night vision, the darkness effect, the Nether and the End keep their own light."
+        ] }
+      ] },
+      { id: "held", title: "Held light", blocks: [
+        { ul: [
+          "Anything that gives light as a block lights your way while you hold it: torches, lanterns, glowstone, jack o'lanterns and so on. A bucket of lava does too.",
+          "It works in your main hand and your off-hand.",
+          "Torches and campfires go out under water. Other light sources keep shining there."
         ] }
       ] },
       { id: "health", title: "Health and hunger", blocks: [

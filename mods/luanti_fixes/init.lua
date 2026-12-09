@@ -22,3 +22,4 @@ dofile(core.get_modpath("luanti_fixes") .. "/fovfix.lua")
 dofile(core.get_modpath("luanti_fixes") .. "/player_damage.lua") -- damage callbacks for player victims too
 if core.get_modpath("mcl_craftguide") then dofile(core.get_modpath("luanti_fixes") .. "/recipebook.lua") end
 dofile(core.get_modpath("luanti_fixes") .. "/mending.lua")
+dofile(core.get_modpath("luanti_fixes") .. "/mobpush.lua") -- mobs push each other without jitter

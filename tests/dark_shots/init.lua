@@ -1,6 +1,6 @@
--- lt shots dark_shots --conf "dark_env = tunnel|open" : 3 pictures (default curve, dark g=1.8, near black g=3.2) of the same night scene.
+-- lt shots dark_shots: open = night at 3 sky values (now, 0.10, 0.02); cave = tunnel, current and stronger fade; tunnel = curve test
 local function log(s) core.log("action", "[DARK_SHOTS] " .. s) end
-local ENV = core.settings:get("dark_env") or "open"
+local ENV = core.settings:get("dark_env") or "open" -- lt shots has no --conf: edit this default
 local function curve(g) local t = {} for i = 0, 15 do t[i + 1] = math.floor(255 * (i / 15) ^ g + 0.5) end return t end
 -- the engine's default curve (src/light.cpp, alpha 0, beta 1.5, boost 0.2/0.5/0.2, gamma 1) rebuilt, then levels below KEEP faded by (i/KEEP)^p
 local function default_curve()
@@ -20,7 +20,9 @@ local function faded(keep, pw)
 	for i = 1, 15 do if t[i + 1] < t[i] then t[i + 1] = t[i] end end
 	return t
 end
-local LEVELS = { { "default", {} }, { "combo", faded(4, 3), 0.3 }, { "combo_p5", faded(5, 3), 0.3 } }  -- 3rd = night ratio floor (natural night is 0.1-0.2: open-air light 2)
+-- { name, curve, forced day/night ratio }
+local LEVELS = { { "night_now", faded(4, 3), 0.30 }, { "night_010", faded(4, 3), 0.10 }, { "night_002", faded(4, 3), 0.02 } }
+if ENV == "cave" then LEVELS = { { "now", faded(4, 3) }, { "stronger", faded(7, 3) } } end
 if ENV == "tunnel" then LEVELS = { { "default", {} }, { "dark", curve(1.8) }, { "black", curve(3.2) } } end
 core.register_on_joinplayer(function(p)
 	if p:get_player_name() ~= "tester" then return end
@@ -44,16 +46,22 @@ core.register_on_joinplayer(function(p)
 			N(0, 0, 14, "mcl_torches:torch")
 		else
 			for _, d in ipairs({ { -3, 6 }, { 3, 9 }, { -2, 13 }, { 4, 16 } }) do for y = 0, 2 do N(d[1], y, d[2], "mcl_core:stone") end end
-			N(0, 0, 10, "mcl_torches:torch")
+			N(0, 0, 24, "mcl_torches:torch") -- far away: the foreground has sky light only
 		end
 		p:set_pos(vector.new(b.x, b.y, b.z + (ENV == "cave" and 4 or 2))); p:set_look_horizontal(0); p:set_look_vertical(0)
 		log("default light_curve entries: " .. #((p:get_lighting().static or {}).light_curve or {}))
+		local forced
+		local mt = getmetatable(p)
+		local index = type(mt.__index) == "table" and mt.__index or mt
+		local set_ratio = index.override_day_night_ratio
+		index.override_day_night_ratio = function(self, arg) return set_ratio(self, forced or arg) end
 		local i = 0
 		local function nxt()
 			i = i + 1
 			local lv = LEVELS[i]
 			if not lv then log("SHOTS_DONE"); return core.request_shutdown("done") end
 			p:set_lighting({ static = { light_curve = lv[2] } })
+			forced = lv[3]
 			p:override_day_night_ratio(lv[3])
 			core.after(4, function()
 				log("SHOT_READY dark_" .. ENV .. "_" .. lv[1])

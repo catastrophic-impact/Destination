@@ -136,3 +136,10 @@ CHANGES
 - 2026-12-08: Immersive Survival: players heal at any hunger above 0 (slow, costs hunger); at 0 hunger no healing, half walking speed, and no starvation damage.
 - 2026-12-08: Immersive Survival: caves and any place without light are extremely dark (torches and normal light unchanged; moonlit nights stay readable).
 - 2026-12-08: Villagers: far fewer stand-up/step-back/stop flickers when they arrive at the bell and when two of them stop to talk.
+- 2026-12-08: mobs push each other smoothly (no more bouncing, flinging or head-on blocking); villagers keep their distance without small teleports.
+- 2026-12-08: villagers at the bell walk there once, then stand and chat (no more flickering between standing and walking).
+- 2026-12-08: Immersive Survival: nights nearly black (rain too), darker caves; held light sources light the way (main and off-hand, torches go out in water).
+- 2026-12-08: frame-time test rig (tools/perf_frames.sh, tests/perf_fly).
+- 2026-12-08: bees no longer flood the log with animation warnings.
+- 2026-12-08: village frame-time rig for shadow settings (tools/perf_village.sh).
+- 2026-12-08: dynamic shadows: mobs and objects cast shadows only within 40 blocks (engine patch 0004, setting shadow_object_distance); fewer frame drops in villages.
