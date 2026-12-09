@@ -3,7 +3,7 @@ WIKI.site = {
   project: "Destination",
   tagline: "Tame pets, live among villagers, delve into dungeons and wield legendary gear: Mineclonia on Luanti, made bigger.",
   repo: "https://github.com/catastrophic-impact/Destination",
-  version: "1.0.1",
+  version: "1.0.2",
   engine: "Luanti 5.x (bundled)",
   base: "Mineclonia a7cfd9e"
 };
@@ -10324,15 +10324,20 @@ WIKI.mod({
       { id: "bonemeal", title: "Bone meal", blocks: [
         { ul: [
           "Bone meal no longer makes plants, crops or grass grow. It is still a white dye and still turns a sheep's wool white.",
-          "Sand and bone meal together make **1 quartz**.",
+          "Sand and bone meal together make **1 quartz** (see Recipes and drops).",
           "Farmer villagers no longer use bone meal on crops."
         ] }
       ] },
       { id: "recipes", title: "Recipes and drops", blocks: [
+        { p: "These recipes are added by this feature. All the normal recipes still work." },
+        { table: { head: ["You get", "You need", "How to place it"], rows: [
+          ["**3 string**", "1 wool of any colour", "Anywhere in the grid"],
+          ["**1 white wool**", "3 string", "Anywhere in the grid"],
+          ["**1 leather**", "1 rotten flesh", "Anywhere in the grid"],
+          ["**4 arrows**", "1 cobblestone, 1 stick, 1 paper", "In one column: cobblestone on top, stick in the middle, paper at the bottom"],
+          ["**1 quartz**", "1 sand (either colour) and 1 bone meal", "Anywhere in the grid"]
+        ] } },
         { ul: [
-          "Any wool makes **3 string**. 3 string make 1 white wool.",
-          "Rotten flesh makes 1 leather.",
-          "Cobblestone, a stick and paper in a column (cobblestone on top) make **4 arrows**. The flint recipe still works.",
           "Adult chickens also drop a feather every 5 to 10 minutes, as often as they lay an egg."
         ] }
       ] }
@@ -10822,10 +10827,24 @@ WIKI.mod({
         { shots: [ { img: "img/shots/redalert/cameras.jpg", cap: "A Security Monitor and a Large Security Monitor, each showing the live picture of its camera" }, { img: "img/shots/redalert/monitor.jpg", cap: "The monitor window: switch the screen, pick a camera, turn, tilt, swivel and change the view" } ] }
       ] },
       { id: "bots", title: "Bots", blocks: [
-        { p: "**Sentry Bot:** a hovering guard robot (it lands on its Charging Pad) that guards a spot and throws grey rocks at what is on its attack list: 2 damage and a short knockback, two rocks a second, range 20. A rock only ever hurts its target, so villagers and animals are safe. Right-click the ground with the bot item to set it up, then right-click the bot: put a cart battery into it. It lives on a Charging Pad: it walks to the nearest free powered pad within 24 blocks of where you set it up and goes back there whenever it is knocked off; with no pad it stands where it is and the window says \"(No charging pad found)\". A new bot attacks every monster, endermen and zombified piglins too; remove entries from the list, add them back or add a player name under **Add target...** (players are left alone while PvP is off). Only the owner can open the window or pick the bot up; it keeps its battery, list and health." },
+        { p: "**Sentry Bot:** a hovering robot that follows you or guards a spot and throws grey rocks at what is on its attack list: 2 damage and a short knockback, two rocks a second, range 20. A rock only ever hurts its target, so villagers and animals are safe. Right-click the ground with the bot item to set it up, then right-click the bot and put a cart battery into it. A new bot attacks every monster, endermen and zombified piglins too; remove entries from the list, add them back or add a player name under **Add target...** (players are left alone while PvP is off). Only the owner can open the window or pick the bot up; it keeps its battery, list and health." },
+        { h: "Orders" },
         { ul: [
-          "Each rock costs 1 power, walking costs 1 power per 5 blocks, standing guard is free. Empty, it cannot throw but crawls slowly to a pad if one is in reach; without a pad or a battery it stands still.",
-          "Below a quarter of its battery it walks to the nearest free, powered **Charging Pad** within 24 blocks of its spot, steps to the middle of it, charges at up to 20 power per second and goes back. One pad serves one bot at a time. The bot's window shows charge and health as they change. A hurt bot goes there too whenever it sees nothing to fight, and heals 1 health per second; on the pad it stays and throws until healed. The pad costs 1 more power per second while a bot uses it.",
+          "**Follow**: it comes with you and fights on the way. It follows only while you are within 48 blocks of a powered Charging Pad. Farther out, or if that pad is removed or loses power and no other is in reach, Follow switches off and you get a chat message.",
+          "**Guard here**: it holds the spot where you switched it on and walks back after being pushed away.",
+          "Switching one on switches the other off. With **both off** (also a newly placed bot) it goes to a Charging Pad and stays there."
+        ] },
+        { h: "Teleport" },
+        { ul: [
+          "Left more than 12 blocks behind while following, or stuck for a few seconds on any trip, it fades out and reappears where it was heading. Nothing can hurt it while it fades.",
+          "Stuck 3 times within a minute, it drops its order, returns to a pad and tells you."
+        ] },
+        { h: "Power and health" },
+        { ul: [
+          "Each rock costs 1 power, walking costs 1 power per 5 blocks, standing is free. Empty, it cannot throw but crawls slowly to a pad if one is in reach; without a pad or a battery it stands still.",
+          "Below a quarter of its battery it goes to the nearest free, powered **Charging Pad** within 48 blocks by itself, charges at up to 20 power per second and returns to its order. It lands while charging and hovers again when full. The window says \"(No charging pad found)\" when there is none.",
+          "A hurt bot goes there too whenever it sees nothing to fight, and heals 1 health per second. The pad costs 1 more power per second while a bot uses it.",
+          "One pad serves one bot at a time. The others wait beside it, and a finished bot makes way for one that needs it.",
           "40 health. At 0 it drops as a **Broken Sentry Bot** with its battery and list; the Bot Station repairs it."
         ] },
         { shots: [ { img: "img/shots/redalert/sentry.jpg", cap: "A Sentry Bot with a Charging Pad (left) and a Bot Station (right)" } ] },
@@ -10835,8 +10854,13 @@ WIKI.mod({
           ["Bot Station (crafting table)", "Iron ingot, redstone dust, iron ingot / power wire, crafting table, power wire / iron ingot, redstone dust, iron ingot"],
           ["Charging Pad (crafting table)", "Three iron ingots / three power wire / three stone"],
           ["Sentry Bot (Bot Station)", "2 snow blocks, 1 carved pumpkin, 2 iron ingots, 2 redstone dust, 4 cobblestone"],
-          ["Repair (Bot Station)", "Broken Sentry Bot and 2 iron ingots"]
-        ] } }
+          ["Repair (Bot Station)", "Broken Sentry Bot and 2 iron ingots"],
+          ["Sentry Cart (crafting table, shapeless)", "Minecart, carved pumpkin, iron ingot, redstone dust"]
+        ] } },
+        { h: "Sentry Cart" },
+        { p: "The sentry robot riding the rails like a red cart. Place it on a rail, right-click it, put a cart battery into it and choose what it attacks (the same list as the Sentry Bot). It rides like any red cart and throws rocks at everything on its list while it has charge, 1 power per rock; a powered Station Rail charges it. Only its owner can open it or take it back (sneak and punch), and nothing can hurt it." },
+        { p: "**Traffic:** red carts and the Sentry Cart keep a gap to the cart ahead and slow down smoothly, and wait behind one that has stopped. When two meet head-on, the one with more charge turns the other around." },
+        { p: "**Look:** the **Red Alert** screen (HQ button or /redalert, operators only) switches the Sentry Cart between the hovering robot and a plain red cart. It works the same either way, and the choice is per world." }
       ] },
       { id: "trouble", title: "If something stays off", blocks: [
         { ul: [
@@ -11332,7 +11356,13 @@ WIKI.changes=[
   "2026-12-08: Red Alert: scuba helmets in five metals (endless air while charged, 1 power per second underwater, protect like their metal, made in the Power Station).",
   "2026-12-08: Red Alert: flashlights in five metals (held or off-hand, light where you look, 1 power per 2 s) and a Spotlight block (aimable beam on power, switched off by redstone).",
   "2026-12-08: Sentry Bot: new robot model (torso, grey arms, thruster) instead of the snow golem; hovers with a slow float, lands on its pad or without power, swings its arm when throwing.",
-  "2026-12-08: tests: the vanishing sentry bot was a test fault (player fell off the platform, the bot's area unloaded); fixed, added an unload check; village test records hops and snaps."
+  "2026-12-08: tests: the vanishing sentry bot was a test fault (player fell off the platform, the bot's area unloaded); fixed, added an unload check; village test records hops and snaps.",
+  "2026-12-08: Flashlights are held pointing ahead instead of up at the sky.",
+  "2026-12-08: Sentry Bot: Follow and Guard here switches; with both off it stays on a pad. Charges by itself, hovers again when full, bots take turns on a pad, fades out and teleports when left behind or stuck. Pad reach is now 48 blocks.",
+  "2026-12-08: Wiki: Immersive Survival recipes in one table, new Sentry Bot text.",
+  "2026-12-09: Red Alert: carts and bots keep a gap on the rails like trains and, head-on, the one with more charge turns the other around. New Sentry Cart: the sentry robot rides the rails, throws rocks while it rides, with its own window. Sharing a charging pad works for several bots.",
+  "2026-12-09: Red Alert: a new Red Alert settings screen (/redalert and an HQ button) chooses whether the Sentry Cart is shown as a hovering robot or as a red cart; it changes at once and works the same either way.",
+  "2026-12-09: version 1.0.2: Sentry Cart, rail traffic for red carts, shared charging pads, Red Alert settings screen; flashlight held ahead."
 ]
 ;
 WIKI.credits="# Credits and licenses\n\n## This project\nUnless a file or folder says otherwise, the code and original assets in this repository are licensed\nunder the GNU General Public License, version 3 or (at your option) any later version. See `LICENSE`.\n\n## Exceptions\n- **Wave Matrix music** (`mods/wavematrix/music/`): all rights reserved. Bundled only for use with this\n  project's Wave Matrix mod. See `mods/wavematrix/music/LICENSE`.\n- **Bee model, textures and sounds** (`mods/bees/models/`, `mods/bees/textures/`, `mods/bees/sounds/`): from the X Farming mod by SaKeL (https://content.luanti.org/packages/SaKeL/x_farming/), CC BY-SA 4.0, renamed only, see `LICENSE.txt` there. `bees_bee_features_angry.png` is our recolour of the eyes (`tools/make_bee_angry_eyes.py`), same license.\n- **Villager skins** (`mods/populations/textures/`): generated from Mineclonia's mcl_skins layers (MrRar; \"Pixel Perfection\" by XSSheep), CC BY-SA 4.0, attribution in `LICENSE.txt` there.\n- **Skindependence player models** (`mods/skindependence/models/skindependence_character*.b3d`, `skindependence_preview*.b3d`): generated by `tools/make_skin_model.py` from Mineclonia's player models (mcl_armor; Mineclonia credits its 3D models to 22i, tobyplowy, epCode and pixelzone), with a 64x64 skin layout and extra outer-layer geometry (the preview ones also carry a cape on the back). They keep the license of the Mineclonia models they come from.\n\n- **Medieval weapon textures** (`mods/medieval_weapons/textures/`): from the Medival Combat mod by jawmer (https://github.com/JustJawmer/Medival-Combat), CC BY 4.0, copied and recoloured (`tools/make_medieval_textures.py`); the weapon types follow that mod's ideas, the code is ours. See `LICENSE.txt` there.\n\n- **REFI Textures** (`vendor/textures/refi_textures/`): texture pack by MysticTempest (https://github.com/MysticTempest/REFI_Textures, https://content.luanti.org/packages/MysticTempest/refi_textures/), CC BY-SA 4.0, unchanged except that scripts, menu images, skin templates, non-Mineclonia folders and 11 inventory screen images (which Destination's own interface replaces) were left out. License text in `License.txt` there. Offered by the launcher as an optional texture pack.\n\n- **Fonts** (`launcher/assets/fonts/`, `wiki/fonts/`): Arimo and Cousine, SIL Open Font License 1.1, the copies that ship with Luanti. License texts beside the files.\n\n## Built on\n- **Luanti** (https://www.luanti.org), LGPL-2.1-or-later.\n- **Mineclonia** (https://codeberg.org/mineclonia/mineclonia), GPL-3.0-or-later. These mods run on top of it\n  and are not part of it.\n- The launcher is an Electron app (MIT) and bundles Electron/Chromium and their dependencies under their own licenses.\n\n## Not affiliated\nThis is a fan project, not made or endorsed by Mojang AB or Microsoft. It contains no Minecraft assets.\n"

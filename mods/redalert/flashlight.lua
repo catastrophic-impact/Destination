@@ -26,10 +26,15 @@ for _, t in ipairs(TIERS) do
 	end
 	g.shape, g.alt = column(2), { column(1), column(3) }
 	gear[g.full], gear[g.empty], bases["redalert:shape_flashlight_" .. t.id] = g, g, g -- the key is not an item
+	-- the turned image would hang lens-down on the body: others see this hidden item with the image as drawn (lens ahead)
+	local body = full .. "_body"
+	core.register_craftitem(body, { description = t.title, inventory_image = "redalert_flashlight_" .. t.id .. ".png", groups = { not_in_creative_inventory = 1 }, _doc_items_create_entry = false })
 	local shared = {
+		_mcl_wieldview_item = body,
 		description = t.title,
 		stack_max = 1,
 		inventory_image = "redalert_flashlight_" .. t.id .. ".png",
+		wield_image = "redalert_flashlight_" .. t.id .. ".png^[transformR90", -- turned: the lens points ahead, not at the sky
 		_mcl_toollike_wield = true,
 		_doc_items_longdesc = S("Lights what you look at, up to 24 blocks away, while you hold it or carry it in the off-hand. Uses 1 power every 2 seconds. Empty, it stays dark: recharge it in a Power Station. Holds @1 power.", cap),
 	}

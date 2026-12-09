@@ -1,11 +1,9 @@
--- The sentry bot: a hovering robot that throws rocks at whatever is on its attack list. It runs on a cart battery, stands guard
--- (it lands on its pad and when it has no power) and lives on a charging pad (goes back to one when knocked off, low or hurt; with no pad it stands where it is). Everything it knows is in plain fields, so the mob
--- saves them; the same fields travel in the bot item.
+-- The sentry bot: a hovering robot that throws rocks at whatever is on its attack list and runs on a cart battery. This file: its
+-- battery, items, looks and mob; what it does is in duty.lua. Everything it knows is in plain fields, so the mob saves them; the
+-- battery, list and health also travel in the bot item.
 local B = ...
 local S = B.S
-local hash = core.hash_node_position
 local mob_class = mcl_mobs.mob_class
-local SPEED = 1 -- of movement_speed
 
 ---------------------------------------------------------------- the attack list
 -- every monster the game has, the sometimes hostile ones (endermen, zombified piglins) too
@@ -20,6 +18,8 @@ local function default_targets()
 	for _, name in ipairs(B.monsters()) do t[name] = true end
 	return t
 end
+
+B.default_targets = default_targets
 
 ---------------------------------------------------------------- battery
 -- the bot keeps its battery as an item string; the charge lives in that item
@@ -41,7 +41,7 @@ function B.set_charge(e, charge)
 	local st = B.battery(e)
 	if st then B.set_battery(e, redalert.cell_set(st, charge)) end
 end
-local function spend(e, n)
+function B.spend(e, n)
 	local have = B.charge(e)
 	B.set_charge(e, have - n)
 end
@@ -63,14 +63,13 @@ function B.pack(e, name)
 	return stack
 end
 
--- puts a bot item down at pos (its post) for owner
+-- puts a bot item down at pos for owner; it starts with no order
 function B.deploy(stack, pos, owner)
 	local data = core.deserialize(stack:get_meta():get_string("bot")) or {}
 	data._ra_targets = data._ra_targets or default_targets()
 	data._ra_battery = data._ra_battery or ""
 	data.health = data.health or B.HEALTH
 	data._ra_owner = owner
-	data._ra_post = vector.round(pos)
 	return core.add_entity(vector.offset(vector.round(pos), 0, -0.49, 0), B.SENTRY, core.serialize(data))
 end
 
@@ -91,8 +90,8 @@ end
 
 core.register_craftitem(B.ITEM, {
 	description = S("Sentry Bot"),
-	_tt_help = S("Guards a spot and throws rocks at hostile mobs"),
-	_doc_items_longdesc = S("A hovering guard robot. Right-click the ground to set it up there, then right-click the bot, put a cart battery into it and choose what it attacks. It lives on a powered Charging Pad within 24 blocks of its spot, walks back to it when knocked off and charges and heals there; with no pad it stands still. Only you can open or take back your bot. Built at the Bot Station."),
+	_tt_help = S("Follows you or guards a spot and throws rocks at hostile mobs"),
+	_doc_items_longdesc = S("A hovering guard robot. Right-click the ground to set it up there, then right-click the bot, put a cart battery into it and choose what it attacks. Its window has two switches, Follow and Guard here; with both off it goes to a powered Charging Pad and stays there. Low or hurt, it visits a free pad within 48 blocks by itself and then goes back to its order. It follows you only within 48 blocks of a powered pad. When stuck it fades out and reappears where it was heading. Only you can open or take back your bot. Built at the Bot Station."),
 	inventory_image = "redalert_sentry_item.png",
 	stack_max = 1,
 	on_place = place,
@@ -110,73 +109,11 @@ B.bots[#B.bots + 1] = {
 	repair = { { "mcl_core:iron_ingot", 2 } },
 }
 
----------------------------------------------------------------- what it does
-local function flat(a, b) local x, z = a.x - b.x, a.z - b.z; return math.sqrt(x * x + z * z) end
-
-local function wanted(e, obj)
-	if obj == e.object or not obj:is_valid() then return false end
-	local cr = rawget(_G, "conflictresolution") -- not there when the world feature is off
-	if cr and cr.blocked(obj, e._ra_owner) then return false end
-	local le = obj:get_luaentity()
-	if le then return le.is_mob == true and not le.dead and (le.health or 0) > 0 and (e._ra_targets or {})[le.name] == true end
-	if not obj:is_player() then return false end
-	local name = obj:get_player_name()
-	return name ~= e._ra_owner and obj:get_hp() > 0 and e._ra_targets["player:" .. name] == true and core.settings:get_bool("enable_pvp", true)
-end
-
--- the nearest wanted target it can see; looked for 4 times a second, kept while it stays good
-local function find_target(e, pos, dtime)
-	e._ra_look = (e._ra_look or 0) - dtime
-	local t = e._ra_target
-	if t and wanted(e, t) and vector.distance(pos, t:get_pos()) <= B.RANGE and e:target_visible(pos, t) then return t end
-	e._ra_target = nil
-	if e._ra_look > 0 then return nil end
-	e._ra_look = 0.25
-	local best, dist
-	for _, obj in ipairs(core.get_objects_inside_radius(pos, B.RANGE)) do
-		if wanted(e, obj) then
-			local d = vector.distance(pos, obj:get_pos())
-			if (not dist or d < dist) and e:target_visible(pos, obj) then best, dist = obj, d end
-		end
-	end
-	e._ra_target = best
-	return best
-end
-
-local function stand(e)
-	if e:is_navigating() or e.pathfinding_context then e:cancel_navigation() end
-	if e.movement_goal or e._current_animation == "walk" then e:halt_in_tracks() end
-	e._ra_goal = nil
-end
-
--- walks to pos; a new path only for a new goal or when the last one ended short
-local function walk(e, pos, dtime, speed)
-	speed = speed or SPEED
-	e._ra_repath = (e._ra_repath or 0) - dtime
-	local same = e._ra_goal and vector.equals(e._ra_goal, pos)
-	if same and (not e:navigation_finished() or e._ra_repath > 0) then return end
-	e._ra_goal, e._ra_repath = vector.copy(pos), 1
-	local here = e.object:get_pos()
-	if same and flat(here, pos) < 1.6 then e:go_to_stupidly(pos, speed) -- the last step the path does not take
-	else e:gopath(pos, speed, "walk") end
-end
-
--- the last bit to the middle of a pad: slid there in small steps, which the path finder cannot do
-local function centre(e, pos, pad, dtime)
-	local dx, dz = pad.x - pos.x, pad.z - pos.z
-	local left = math.sqrt(dx * dx + dz * dz)
-	if left < 0.02 then return end
-	local k = math.min(1, 1.2 * dtime / left)
-	local v = e.object:get_velocity()
-	e.object:set_velocity(vector.new(0, v.y, 0))
-	e.object:set_pos(vector.new(pos.x + dx * k, math.max(pos.y, pad.y - 0.365), pos.z + dz * k))
-end
-
 ---------------------------------------------------------------- looks
 local LIFT = 2 -- hover height in model units (10 = 1 node); the slow bob is in the model's own frames
 local SWING = math.rad(-110) -- the throwing arm, forward and up
 
--- floats, or sits on the ground (on its pad, or without power)
+-- floats, or sits on the ground (while charging, or without power)
 local function hover(e, up)
 	if e._ra_up == up then return end
 	e._ra_up = up
@@ -186,63 +123,10 @@ local function hover(e, up)
 	e:set_animation(now == "land" and "stand" or now)
 end
 
-local function swing_arm(obj)
+function B.swing_arm(obj)
 	local function turn(x, t) obj:set_bone_override("arm_right", { rotation = { vec = vector.new(x, 0, 0), interpolation = t, absolute = false } }) end
 	turn(SWING, 0.12)
 	core.after(0.18, function() if obj:is_valid() then turn(0, 0.25) end end)
-end
-
-local function throw_at(e, pos, target, dtime)
-	e:look_at(target:get_pos())
-	if (e._ra_reload or 0) > 0 or B.charge(e) < B.ROCK_COST then return end
-	e._ra_reload = B.ROCK_GAP
-	if B.throw(e.object, vector.offset(pos, 0, 1.5, 0), target) then
-		spend(e, B.ROCK_COST)
-		swing_arm(e.object)
-	end
-end
-
--- on duty away from a pad: it stands where it is and throws at what it sees
-local function on_duty(e, pos, target, dtime)
-	stand(e)
-	if target then throw_at(e, pos, target, dtime) end
-end
-
-local function duty(e, pos, dtime)
-	e._ra_reload = (e._ra_reload or 0) - dtime
-	-- walking costs power; standing is free
-	local last = e._ra_last
-	e._ra_last = vector.copy(pos)
-	if last then
-		local moved = flat(pos, last)
-		if moved > 0.005 and moved < 2 then e._ra_walked = (e._ra_walked or 0) + moved end
-		if (e._ra_walked or 0) >= B.WALK_PER_POWER then e._ra_walked = e._ra_walked - B.WALK_PER_POWER; spend(e, 1) end
-	end
-	local have, cap = B.charge(e)
-	if cap == 0 then B.release(e); e._ra_seek = false; stand(e); return "redalert_off" end
-	if have <= 0 then e._ra_walked = 0 end -- the crawl to a pad is free
-	if have < cap * B.LOW then e._ra_seek = true elseif have >= cap then e._ra_seek = false end
-	-- to a pad when low (enemies or not), or hurt with nothing to fight; once on it, a hurt bot stays and throws from there
-	local target = find_target(e, pos, dtime)
-	-- it lives on a pad: with nothing to fight (or low, or hurt) it goes to one, and a bot already on one stays and throws from there
-	local want = e._ra_seek or not target or (e._ra_pad and B.at_pad(pos, e._ra_pad))
-	local pad = want and B.seek_pad(e, dtime)
-	if want and not target then e._ra_nopad = not pad end
-	if not pad and have <= 0 then B.release(e); stand(e); return "redalert_off" end
-	if pad then
-		if B.at_pad(pos, pad) then
-			stand(e)
-			B.occupy(pad, e)
-			centre(e, pos, pad, dtime)
-			if target then throw_at(e, pos, target, dtime) end
-			return "redalert_charging"
-		end
-		walk(e, pad, dtime, have <= 0 and B.CRAWL or nil)
-		return "redalert_to_pad"
-	end
-	B.release(e)
-	on_duty(e, pos, target, dtime)
-	return "redalert_duty"
 end
 
 local sentry = {
@@ -257,6 +141,7 @@ local sentry = {
 	_can_freeze = false,
 	head_eye_height = 1.7,
 	armor = { fleshy = 100 },
+	use_texture_alpha = true, -- for the fade of a teleport (beam.lua)
 	collisionbox = { -0.35, -0.01, -0.35, 0.35, 1.89, 0.35 },
 	visual = "mesh",
 	mesh = "redalert_bot.b3d", -- tools/make_bot_model.py
@@ -272,10 +157,9 @@ local sentry = {
 
 sentry.ai_functions = {
 	function(self, pos, dtime)
-		if not self._ra_post then -- not set up from an item (summoned)
-			self._ra_post, self._ra_targets = vector.round(pos), self._ra_targets or default_targets()
-		end
-		local doing = duty(self, pos, dtime)
+		self._ra_targets = self._ra_targets or default_targets() -- not set up from an item (summoned)
+		if self._ra_beam then B.beam_step(self, dtime); return true end
+		local doing = B.duty(self, pos, dtime)
 		hover(self, doing ~= "redalert_charging" and doing ~= "redalert_off")
 		return true
 	end,
@@ -286,6 +170,13 @@ sentry._targeting_rules = {}
 function sentry:set_animation(anim, fixed_frame)
 	if self._ra_up == false and anim ~= "die" then anim = "land" end
 	return mob_class.set_animation(self, anim, fixed_frame)
+end
+
+-- nothing touches a bot while it teleports
+function sentry.do_punch(self) if self._ra_beam then return false end end
+function sentry:receive_damage(reason, damage)
+	if self._ra_beam then return false end
+	return mob_class.receive_damage(self, reason, damage)
 end
 
 function sentry:on_rightclick(clicker)

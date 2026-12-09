@@ -66,3 +66,4 @@ redalert.step = I.step
 function redalert.in_network(pos) return I.member_map[I.hash(pos)] ~= nil end
 function redalert.charge_at(pos) local n = I.net_at(pos); return n.charge, n.alive, n.made, n.cost end
 function redalert.stats_at(pos) return I.net_at(pos).stats end
+dofile(modpath .. "/settings.lua")

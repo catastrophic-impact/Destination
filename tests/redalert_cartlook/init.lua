@@ -1,0 +1,30 @@
+local function log(s) core.log("action", "[REDALERT_TEST] " .. s) end
+local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. name .. (extra and (" (" .. extra .. ")") or "")) end
+core.register_on_joinplayer(function(player)
+	if player:get_player_name() ~= "tester" then return end
+	core.after(15, function()
+		local base = vector.offset(vector.round(player:get_pos()), 0, 30, 0)
+		for x = -3, 8 do for z = -3, 3 do core.set_node(vector.offset(base, x, 0, z), { name = "mcl_core:stone" }); for y = 1, 3 do core.set_node(vector.offset(base, x, y, z), { name = "air" }) end end end
+		core.set_node(vector.offset(base, 0, 1, 0), { name = "mcl_minecarts:rail" })
+		core.after(1, function()
+			local obj = core.add_entity(vector.offset(base, 0, 1, 0), "mcl_minecarts:redalert_sentry_minecart")
+			local e = obj:get_luaentity()
+			redalert.cart_give_battery(e, "copper", 100)
+			local function shows()
+				local pr = obj:get_properties()
+				return pr.mesh == "redalert_bot.b3d" and "bot" or (table.concat(pr.textures, ","):find("mcl_minecarts_minecart") and "cart" or "other:" .. tostring(pr.mesh))
+			end
+			core.after(2, function()
+				check("default: a hovering robot", redalert.cart_look() == "bot" and shows() == "bot", shows())
+				redalert.set_cart_look("cart")
+				check("switched to cart: the placed cart changes at once", shows() == "cart", shows())
+				local ok = pcall(redalert.settings_screen.show, "tester")
+				check("the settings screen opens", ok)
+				check("HQ has the Red Alert shortcut", not core.get_modpath("hq") or hq.shortcuts["redalert"] ~= nil)
+				redalert.set_cart_look("bot")
+				check("switched back to robot", shows() == "bot", shows())
+				log("SCENARIO_DONE"); core.request_shutdown()
+			end)
+		end)
+	end)
+end)

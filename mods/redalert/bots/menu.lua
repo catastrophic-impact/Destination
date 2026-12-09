@@ -1,4 +1,4 @@
--- The sentry bot's window: battery, stationary or patrol, the attack list, picking it up. Only the owner (or an admin with
+-- The sentry bot's window: battery, the Follow and Guard here switches, the attack list, picking it up. Only the owner (or an admin with
 -- protection_bypass) can open it.
 local B = ...
 local S = B.S
@@ -87,7 +87,7 @@ local function label(x, y, text) return "label[" .. x .. "," .. y .. ";" .. F(C(
 -- the numbers the window shows; it is sent again when they change
 local function numbers(e)
 	local have, cap = B.charge(e)
-	return have, cap, math.ceil(e.health), e._ra_nopad and "nopad" or ""
+	return have, cap, math.ceil(e.health), (e._ra_nopad and "nopad" or "") .. (e._ra_order or "")
 end
 
 -- the attack list and what can still be added to it
@@ -126,8 +126,8 @@ local function formspec(pname, note)
 	if o.adding then return add_formspec(pname, note) end
 	local listed = {}
 	for i, r in ipairs(o.rows) do listed[i] = F(r.text) end
-	local have, cap, health, nopad = numbers(e)
-	o.seen = have .. "/" .. cap .. "/" .. health .. nopad
+	local have, cap, health, state = numbers(e)
+	o.seen = have .. "/" .. cap .. "/" .. health .. state
 	local id = inv_name(e)
 	return table.concat({
 		"formspec_version[4]", "size[11.75,14.2]",
@@ -137,7 +137,9 @@ local function formspec(pname, note)
 		label(1.7, 1.4, cap > 0 and S("Charge: @1 / @2", have, cap) or S("No battery")),
 		label(1.7, 1.9, S("Health: @1 / @2", health, B.HEALTH)),
 		"button[8.4,1.15;3,0.8;pickup;" .. F(S("Pick up")) .. "]",
-		label(0.375, 2.95, e._ra_nopad and S("(No charging pad found)") or ""),
+		"button[0.375,2.45;3.7,0.8;follow;" .. F(e._ra_order == "follow" and S("Follow: On") or S("Follow: Off")) .. "]",
+		"button[4.35,2.45;3.7,0.8;guard;" .. F(e._ra_order == "guard" and S("Guard here: On") or S("Guard here: Off")) .. "]",
+		label(0.375, 3.45, e._ra_nopad and S("(No charging pad found)") or ""),
 		label(0.375, 3.8, S("Attacks")),
 		"textlist[0.375,4.05;7,3.6;list;" .. table.concat(listed, ",") .. ";" .. o.sel .. "]",
 		"button[7.65,4.05;3.7,0.8;remove;" .. F(S("Remove selected")) .. "]",
@@ -194,6 +196,12 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	if fields.list then
 		local ev = core.explode_textlist_event(fields.list)
 		if ev.type == "CHG" or ev.type == "DCL" then o.sel = ev.index end
+	elseif fields.follow then
+		local ok = B.set_order(e, e._ra_order ~= "follow" and "follow" or nil)
+		show(pname, not ok and S("No powered Charging Pad within 48 blocks of you.") or nil)
+	elseif fields.guard then
+		B.set_order(e, e._ra_order ~= "guard" and "guard" or nil)
+		show(pname)
 	elseif fields.remove then
 		local row = o.rows[o.sel or 0]
 		if row then for _, name in ipairs(row.names) do e._ra_targets[name] = nil end end

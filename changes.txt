@@ -148,3 +148,9 @@ CHANGES
 - 2026-12-08: Red Alert: flashlights in five metals (held or off-hand, light where you look, 1 power per 2 s) and a Spotlight block (aimable beam on power, switched off by redstone).
 - 2026-12-08: Sentry Bot: new robot model (torso, grey arms, thruster) instead of the snow golem; hovers with a slow float, lands on its pad or without power, swings its arm when throwing.
 - 2026-12-08: tests: the vanishing sentry bot was a test fault (player fell off the platform, the bot's area unloaded); fixed, added an unload check; village test records hops and snaps.
+- 2026-12-08: Flashlights are held pointing ahead instead of up at the sky.
+- 2026-12-08: Sentry Bot: Follow and Guard here switches; with both off it stays on a pad. Charges by itself, hovers again when full, bots take turns on a pad, fades out and teleports when left behind or stuck. Pad reach is now 48 blocks.
+- 2026-12-08: Wiki: Immersive Survival recipes in one table, new Sentry Bot text.
+- 2026-12-09: Red Alert: carts and bots keep a gap on the rails like trains and, head-on, the one with more charge turns the other around. New Sentry Cart: the sentry robot rides the rails, throws rocks while it rides, with its own window. Sharing a charging pad works for several bots.
+- 2026-12-09: Red Alert: a new Red Alert settings screen (/redalert and an HQ button) chooses whether the Sentry Cart is shown as a hovering robot or as a red cart; it changes at once and works the same either way.
+- 2026-12-09: version 1.0.2: Sentry Cart, rail traffic for red carts, shared charging pads, Red Alert settings screen; flashlight held ahead.

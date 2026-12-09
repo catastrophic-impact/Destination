@@ -1,9 +1,12 @@
 -- Red Alert bots. The files share one table B (settings and the functions one file offers the others):
 --   rock.lua     the thrown rock: flies at one target and can only hurt that one
---   sentry.lua   the sentry bot (mob), its two items, power and what it does
+--   sentry.lua   the sentry bot (mob), its two items, battery and looks
+--   duty.lua     what it does: orders, targets, walking, charging
+--   beam.lua     its teleport (fade out, move, fade in)
 --   menu.lua     the sentry bot's window (owner only)
 --   pad.lua      the charging pad block on the power network
 --   station.lua  the Bot Station: builds and repairs bots
+--   sentrycart.lua, cartmenu.lua  the Sentry Cart (the sentry riding rails as a red cart) and its window
 local B = {
 	S = core.get_translator("redalert"),
 	SENTRY = "redalert:sentry",          -- the mob
@@ -17,7 +20,14 @@ local B = {
 	RANGE = 20,           -- how far it sees and throws (nodes)
 	WALK_PER_POWER = 5,   -- nodes walked for 1 power
 	LOW = 0.25,           -- below this share of its battery it goes to a pad
-	PAD_REACH = 24,       -- pads this far from the post count
+	PAD_REACH = 48,       -- a pad this close counts, and it follows only this near one
+	HEEL = 1.7,           -- walking speed while following (of the normal speed; speed grows about with its square)
+	LEFT_BEHIND = 12,     -- following: farther than this from the owner it teleports
+	STUCK = 3,            -- seconds without moving that count as stuck
+	NO_NEARER = 10,       -- seconds without getting nearer to a fixed goal that count too
+	STRIKES = 3,          -- this many times stuck within STRIKE_TIME seconds and it drops its order
+	STRIKE_TIME = 60,
+	FADE = 1.5,           -- seconds to fade out, and again to fade in
 	PAD_RATE = 20,        -- most power per second into a bot
 	PAD_HEAL = 1,         -- health per second on a pad
 	KNOCK = 0.5,          -- knockback of a rock (1 = like an arrow)
@@ -28,6 +38,6 @@ local B = {
 redalert.bots = B
 
 local path = core.get_modpath("redalert") .. "/bots/"
-for _, name in ipairs({ "rock", "sentry", "menu", "pad", "station" }) do
+for _, name in ipairs({ "rock", "sentry", "duty", "beam", "menu", "pad", "station", "cartmenu", "sentrycart" }) do
 	assert(loadfile(path .. name .. ".lua"))(B)
 end

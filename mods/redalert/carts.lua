@@ -10,8 +10,15 @@ redalert.CART_CHARGE_RATE = RATE
 local function body(light) return "(mcl_minecarts_minecart.png^[colorizehsl:0:75:8)^redalert_cart_light_" .. light .. ".png" end
 local function light_of(e) return (e._redalert_charge <= 0 and "off") or (e._redalert_charge <= (e._redalert_cap or 0) / 4 and "yellow") or "green" end
 
+-- A cart type with its own robot model (spec.plain) can be shown as a normal red cart instead. One choice per world (mod storage),
+-- changed in the Red Alert settings screen (settings.lua); it applies at once to every cart already placed.
+local store = core.get_mod_storage()
+function redalert.cart_look() return store:get_string("cart_look") == "cart" and "cart" or "bot" end
+function redalert.bot_look(spec) return spec.plain == true and redalert.cart_look() == "bot" end
+
 local function textures(spec, light)
-	local t = table.copy(spec.textures)
+	local t = table.copy((spec.plain and not redalert.bot_look(spec)) and (spec.cart_textures or {}) or spec.textures)
+	if redalert.bot_look(spec) then return t end -- its own model with its own texture (no cart body)
 	t[#t + 1] = body(light)
 	return t
 end
@@ -22,6 +29,18 @@ local function show_light(e)
 		e._redalert_light = light
 		e.object:set_properties({ textures = textures(redalert.carts[e.name], light) })
 	end
+end
+
+function redalert.apply_look(e)
+	local spec = redalert.carts[e.name]
+	if not (spec and spec.plain and e.object:get_pos()) then return end
+	local bot = redalert.bot_look(spec)
+	e.object:set_properties({ mesh = bot and spec.mesh or spec._cart_mesh, textures = textures(spec, light_of(e)), selectionbox = bot and spec.selectionbox or spec._cart_box })
+	if bot then e._ra_posed = nil else e.object:set_bone_override("body", nil) end
+end
+function redalert.set_cart_look(look)
+	store:set_string("cart_look", look == "cart" and "cart" or "bot")
+	for _, e in pairs(core.luaentities) do if e.name and redalert.carts[e.name] then redalert.apply_look(e) end end
 end
 
 ---------------------------------------------------------------- slots (battery + tools): own detached inventory per cart
@@ -66,6 +85,8 @@ end
 
 local function near(e, player)
 	local p = e.object:get_pos()
+	local spec = redalert.carts[e.name]
+	if spec and spec.may and player and not spec.may(e, player) then return false end -- e.g. only the owner of a sentry cart
 	return p and player and vector.distance(p, player:get_pos()) <= 6
 end
 local function owner_of(inv) return owners[inv:get_location().name] end
@@ -111,6 +132,7 @@ local function slots_inv(e)
 end
 
 -- the tool in a tool slot (nil when empty): what the cart works with
+redalert.cart_slots_name, redalert.cart_slots_inv = xid, slots_inv
 function redalert.cart_tool(e, list)
 	local inv = slot_inv(e)
 	local st = inv and inv:get_stack(list, 1)
@@ -295,6 +317,7 @@ local function place(spec, itemstack, placer, pointed_thing)
 	local opts = itemstack:get_meta():get_string("opts")
 	e._redalert_opts = opts ~= "" and core.deserialize(opts) or {}
 	slots_inv(e)
+	if spec.on_placed then spec.on_placed(e, placer) end
 	if node == "redalert:station_rail" and name ~= "" then e._redalert_dir = redalert.station_faced(pos, placer:get_look_horizontal()) end
 	obj:set_yaw(core.dir_to_yaw(mcl_minecarts:get_rail_direction(pos, vector.new(1, 0, 0), nil, nil, e._railtype)))
 	if node == "mcl_minecarts:detector_rail" then mcl_redstone.swap_node(pos, { name = "mcl_minecarts:detector_rail_on", param2 = core.get_node(pos).param2 }) end
@@ -315,7 +338,11 @@ function redalert.register_cart(spec)
 	local def = table.copy(base)
 	def.name = nil
 	def.description = spec.description
-	def.initial_properties.mesh = core.registered_entities[spec.mesh_of].initial_properties.mesh
+	local cart_mesh = core.registered_entities[spec.mesh_of or "mcl_minecarts:minecart"].initial_properties.mesh
+	spec._cart_mesh, spec._cart_box = cart_mesh, base.initial_properties.selectionbox or base.initial_properties.collisionbox
+	def.initial_properties.mesh = redalert.bot_look(spec) and spec.mesh or cart_mesh
+	if spec.selectionbox and redalert.bot_look(spec) then def.initial_properties.selectionbox = spec.selectionbox end
+	if spec.visual_size then def.initial_properties.visual_size = spec.visual_size end
 	def.initial_properties.textures = textures(spec, "off")
 	def.on_rightclick = nil -- nobody sits in it; right-click opens the storage
 	def._redalert_charge = 0
@@ -336,8 +363,11 @@ function redalert.register_cart(spec)
 		if not self._redalert_ready then self._redalert_ready = true; slots_inv(self) end
 		if touches_cactus(pos) then step_past_cactus(base.on_step, self, dtime) else base.on_step(self, dtime) end
 		if not self.object:get_pos() then return end
-		if not (spec.work and spec.work(self, dtime)) then motor(self, dtime) end
+		if not (spec.work and spec.work(self, dtime)) then
+			if not redalert.traffic(self, dtime) then motor(self, dtime) end
+		end
 		show_light(self)
+		if spec.animate and redalert.bot_look(spec) then spec.animate(self, dtime) end
 	end
 	local old_deactivate = def.on_deactivate
 	def.on_deactivate = function(self, removal)
@@ -354,7 +384,10 @@ function redalert.register_cart(spec)
 		if old_deactivate then return old_deactivate(self, removal) end
 	end
 	def.on_punch = function(self, puncher, ...)
-		if puncher and puncher:is_player() and puncher:get_player_control().sneak then redalert.cart_pick_up(self, puncher); return end
+		if puncher and puncher:is_player() and puncher:get_player_control().sneak then
+			if spec.may and not spec.may(self, puncher) then return end
+			redalert.cart_pick_up(self, puncher); return
+		end
 		if spec.interrupt then spec.interrupt(self) end
 		self._redalert_job = nil
 		return base.on_punch(self, puncher, ...)
@@ -372,6 +405,8 @@ function redalert.register_cart(spec)
 		self._redalert_laid = type(data) == "table" and data._redalert_laid or nil
 		local d = type(data) == "table" and data._redalert_working
 		if d then self._redalert_job = { dir = vector.new(d.x, d.y, d.z), tree = data._redalert_tree, time = 0 } end -- was working: go on
+		if spec.on_load then spec.on_load(self) end
+		if spec.plain then redalert.apply_look(self) end
 	end
 	def.get_staticdata = function(self)
 		local data = core.deserialize(save(self)) or {}
@@ -388,12 +423,14 @@ function redalert.register_cart(spec)
 	redalert.carts[spec.entity] = spec
 	core.register_entity(":" .. spec.entity, def)
 	mcl_entity_invs.register_inv(spec.entity, spec.description, spec.slots, false, true)
-	core.registered_entities[spec.entity].on_rightclick = function(self, clicker) show_form(self, clicker) end
+	core.registered_entities[spec.entity].on_rightclick = function(self, clicker)
+		if spec.window then spec.window(self, clicker) else show_form(self, clicker) end
+	end
 	core.register_craftitem(spec.item, {
 		description = spec.description,
 		_tt_help = spec.tt_help,
 		_doc_items_longdesc = spec.longdesc,
-		inventory_image = "redalert_cart_" .. spec.id .. "_item.png",
+		inventory_image = spec.image or ("redalert_cart_" .. spec.id .. "_item.png"),
 		stack_max = 1,
 		groups = { minecart = 1, transport = 1 },
 		on_place = function(itemstack, placer, pointed_thing)
@@ -411,6 +448,7 @@ function redalert.register_cart(spec)
 	core.register_craft({ type = "shapeless", output = spec.item, recipe = spec.recipe })
 end
 
+dofile(core.get_modpath("redalert") .. "/traffic.lua")
 dofile(core.get_modpath("redalert") .. "/forester.lua")
 dofile(core.get_modpath("redalert") .. "/chestcart.lua")
 dofile(core.get_modpath("redalert") .. "/harvester.lua")

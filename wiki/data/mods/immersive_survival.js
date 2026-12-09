@@ -32,15 +32,20 @@ WIKI.mod({
       { id: "bonemeal", title: "Bone meal", blocks: [
         { ul: [
           "Bone meal no longer makes plants, crops or grass grow. It is still a white dye and still turns a sheep's wool white.",
-          "Sand and bone meal together make **1 quartz**.",
+          "Sand and bone meal together make **1 quartz** (see Recipes and drops).",
           "Farmer villagers no longer use bone meal on crops."
         ] }
       ] },
       { id: "recipes", title: "Recipes and drops", blocks: [
+        { p: "These recipes are added by this feature. All the normal recipes still work." },
+        { table: { head: ["You get", "You need", "How to place it"], rows: [
+          ["**3 string**", "1 wool of any colour", "Anywhere in the grid"],
+          ["**1 white wool**", "3 string", "Anywhere in the grid"],
+          ["**1 leather**", "1 rotten flesh", "Anywhere in the grid"],
+          ["**4 arrows**", "1 cobblestone, 1 stick, 1 paper", "In one column: cobblestone on top, stick in the middle, paper at the bottom"],
+          ["**1 quartz**", "1 sand (either colour) and 1 bone meal", "Anywhere in the grid"]
+        ] } },
         { ul: [
-          "Any wool makes **3 string**. 3 string make 1 white wool.",
-          "Rotten flesh makes 1 leather.",
-          "Cobblestone, a stick and paper in a column (cobblestone on top) make **4 arrows**. The flint recipe still works.",
           "Adult chickens also drop a feather every 5 to 10 minutes, as often as they lay an egg."
         ] }
       ] }
