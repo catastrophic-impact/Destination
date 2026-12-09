@@ -19,7 +19,13 @@ end
 core.register_on_mods_loaded(function()
 	local def = core.registered_entities["mobs_mc:villager"]
 	wrap(def, "on_step")
-	if mode >= 2 then
+	if mode == 3 then -- the generic mob step only (parts of mcl_mobs on_step)
+		for _, k in ipairs({ "check_despawn", "update_mob_caps", "check_proto_chunk", "should_drive", "check_jockey_status", "check_fall_damage", "check_dying",
+			"ai_step", "run_ai", "check_head_swivel", "check_item_pickup", "check_particlespawners", "check_standin", "drive", "expel_underwater_drivers",
+			"halt_in_tracks", "motion_step", "movement_step", "navigation_step", "post_motion_step", "pre_motion_step", "rotate_step", "run_targeting_rules",
+			"set_animation_speed", "update_timers", "mob_sound" }) do wrap(def, k) end
+	end
+	if mode == 2 then
 		local names = {}
 		for k, v in pairs(def) do if type(v) == "function" and k ~= "on_step" and k ~= "get_staticdata" then names[#names + 1] = k end end
 		for _, k in ipairs({ "run_ai", "ai_step", "schedule", "run_sensor", "step_sensing", "do_custom", "do_navigate", "gopath", "check_timer", "target_visible" }) do

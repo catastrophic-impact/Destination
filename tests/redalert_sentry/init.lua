@@ -40,6 +40,7 @@ core.register_on_joinplayer(function(player)
 		player:set_pos(P(0, 4, -8))
 		core.after(1, function()
 			for x = -20, 40 do for z = -20, 20 do N(P(x, 0, z), "mcl_core:stone"); for y = 1, 5 do N(P(x, y, z), "air") end end end
+			player:set_pos(P(0, 1, -8)) -- onto the platform: set before it existed, the tester fell to the ground and zombies shoved it out of range
 			-- Bot Station on a battery
 			local s = P(30, 1, 0)
 			N(s, "redalert:bot_station"); N(P(30, 1, 1), "redalert:battery_0"); redalert.set_battery(P(30, 1, 1), 500)

@@ -3,6 +3,7 @@
 -- JERK (moved more than its speed explains = teleports, e.g. our spacing nudge), TRAPPED (roofed spot for a long time).
 -- Needs dev.conf mg_name = v7 (temporary). No client interaction: the tester only keeps the area loaded.
 dofile(core.get_modpath(core.get_current_modname()) .. "/perf.lua")
+dofile(core.get_modpath(core.get_current_modname()) .. "/hops.lua")
 local P = "[POP_SIM] "
 local function log(s) core.log("action", P .. s) end
 local SAMPLE = 0.25

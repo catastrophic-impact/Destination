@@ -17,24 +17,16 @@ def border(im, c):
     rect(im, 0, 0, 15, 0, c); rect(im, 0, 15, 15, 15, c); rect(im, 0, 0, 0, 15, c); rect(im, 15, 0, 15, 15, c)
 def save(name, im): pnglib.write(os.path.join(OUT, name + '.png'), 16, 16, im)
 
-# head: steel box with a red visor
-side = img(METAL); border(side, METAL_D); rect(side, 0, 5, 15, 6, RED); rect(side, 6, 9, 9, 12, METAL_D); rect(side, 7, 10, 8, 11, BLACK)
-save('redalert_sentry_side', side)
-face = img(METAL); border(face, METAL_D); rect(face, 1, 4, 14, 8, BLACK); rect(face, 3, 5, 6, 7, BRIGHT); rect(face, 9, 5, 12, 7, BRIGHT)
-rect(face, 4, 6, 5, 6, GLOW); rect(face, 10, 6, 11, 6, GLOW)
-for x in (4, 7, 10): rect(face, x, 11, x + 1, 13, METAL_D)
-save('redalert_sentry_face', face)
-top = img(METAL_L); border(top, METAL_D); rect(top, 5, 5, 10, 10, METAL_D); rect(top, 7, 7, 8, 8, BRIGHT)
-save('redalert_sentry_top', top)
 # items
 def bot(broken):
     im = img(CLEAR)
-    rect(im, 5, 1, 10, 5, METAL); rect(im, 5, 3, 10, 3, BLACK); rect(im, 6, 3, 6, 3, METAL_D if broken else BRIGHT); rect(im, 9, 3, 9, 3, METAL_D if broken else BRIGHT)
-    rect(im, 6, 6, 9, 9, METAL_L); rect(im, 6, 7, 9, 7, RED)
-    rect(im, 4, 10, 11, 14, METAL_L); rect(im, 4, 14, 11, 14, METAL_D)
-    rect(im, 2, 7, 5, 7, METAL_D); rect(im, 10, 7, 13, 7, METAL_D)
+    rect(im, 5, 1, 10, 6, METAL); rect(im, 5, 3, 10, 3, BLACK); rect(im, 6, 3, 6, 3, METAL_D if broken else BRIGHT); rect(im, 9, 3, 9, 3, METAL_D if broken else BRIGHT)
+    rect(im, 5, 7, 10, 12, METAL_L); rect(im, 7, 8, 8, 9, METAL_D if broken else BRIGHT); rect(im, 5, 11, 10, 11, RED)
+    rect(im, 3, 7, 4, 12, METAL); rect(im, 11, 7, 12, 12, METAL); rect(im, 3, 12, 4, 12, METAL_D); rect(im, 11, 12, 12, 12, METAL_D)
+    rect(im, 6, 13, 9, 13, METAL_D)
+    if not broken: rect(im, 7, 14, 8, 14, GLOW)
     if broken:
-        for x, y in ((9, 1), (10, 1), (10, 2), (8, 6), (7, 7), (8, 8), (6, 10), (7, 11), (7, 12), (8, 13), (13, 7), (12, 7)): im[y][x] = CLEAR
+        for x, y in ((9, 1), (10, 1), (10, 2), (8, 6), (7, 7), (8, 8), (6, 10), (7, 11), (7, 12), (11, 11), (11, 12), (12, 12)): im[y][x] = CLEAR
         for x, y in ((12, 13), (13, 14), (2, 14)): im[y][x] = METAL_D
     return im
 save('redalert_sentry_item', bot(False)); save('redalert_sentry_broken', bot(True))

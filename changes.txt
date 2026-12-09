@@ -146,3 +146,5 @@ CHANGES
 - 2026-12-08: Red Alert: Auto Crafter (3x3 sample recipe, 9 ingredient slots, 2 power per craft, works with hoppers).
 - 2026-12-08: Red Alert: scuba helmets in five metals (endless air while charged, 1 power per second underwater, protect like their metal, made in the Power Station).
 - 2026-12-08: Red Alert: flashlights in five metals (held or off-hand, light where you look, 1 power per 2 s) and a Spotlight block (aimable beam on power, switched off by redstone).
+- 2026-12-08: Sentry Bot: new robot model (torso, grey arms, thruster) instead of the snow golem; hovers with a slow float, lands on its pad or without power, swings its arm when throwing.
+- 2026-12-08: tests: the vanishing sentry bot was a test fault (player fell off the platform, the bot's area unloaded); fixed, added an unload check; village test records hops and snaps.

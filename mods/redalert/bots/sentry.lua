@@ -1,5 +1,5 @@
--- The sentry bot: a rebuilt snow golem that throws rocks at whatever is on its attack list. It runs on a cart battery, stands guard
--- and lives on a charging pad (goes back to one when knocked off, low or hurt; with no pad it stands where it is). Everything it knows is in plain fields, so the mob
+-- The sentry bot: a hovering robot that throws rocks at whatever is on its attack list. It runs on a cart battery, stands guard
+-- (it lands on its pad and when it has no power) and lives on a charging pad (goes back to one when knocked off, low or hurt; with no pad it stands where it is). Everything it knows is in plain fields, so the mob
 -- saves them; the same fields travel in the bot item.
 local B = ...
 local S = B.S
@@ -92,7 +92,7 @@ end
 core.register_craftitem(B.ITEM, {
 	description = S("Sentry Bot"),
 	_tt_help = S("Guards a spot and throws rocks at hostile mobs"),
-	_doc_items_longdesc = S("A rebuilt snow golem. Right-click the ground to set it up there, then right-click the bot, put a cart battery into it and choose what it attacks. It lives on a powered Charging Pad within 24 blocks of its spot, walks back to it when knocked off and charges and heals there; with no pad it stands still. Only you can open or take back your bot. Built at the Bot Station."),
+	_doc_items_longdesc = S("A hovering guard robot. Right-click the ground to set it up there, then right-click the bot, put a cart battery into it and choose what it attacks. It lives on a powered Charging Pad within 24 blocks of its spot, walks back to it when knocked off and charges and heals there; with no pad it stands still. Only you can open or take back your bot. Built at the Bot Station."),
 	inventory_image = "redalert_sentry_item.png",
 	stack_max = 1,
 	on_place = place,
@@ -172,11 +172,34 @@ local function centre(e, pos, pad, dtime)
 	e.object:set_pos(vector.new(pos.x + dx * k, math.max(pos.y, pad.y - 0.365), pos.z + dz * k))
 end
 
+---------------------------------------------------------------- looks
+local LIFT = 2 -- hover height in model units (10 = 1 node); the slow bob is in the model's own frames
+local SWING = math.rad(-110) -- the throwing arm, forward and up
+
+-- floats, or sits on the ground (on its pad, or without power)
+local function hover(e, up)
+	if e._ra_up == up then return end
+	e._ra_up = up
+	e.object:set_bone_override("body", { position = { vec = vector.new(0, up and LIFT or 0, 0), interpolation = 0.6, absolute = false } })
+	local now = e._current_animation or "stand"
+	e._current_animation = nil
+	e:set_animation(now == "land" and "stand" or now)
+end
+
+local function swing_arm(obj)
+	local function turn(x, t) obj:set_bone_override("arm_right", { rotation = { vec = vector.new(x, 0, 0), interpolation = t, absolute = false } }) end
+	turn(SWING, 0.12)
+	core.after(0.18, function() if obj:is_valid() then turn(0, 0.25) end end)
+end
+
 local function throw_at(e, pos, target, dtime)
 	e:look_at(target:get_pos())
 	if (e._ra_reload or 0) > 0 or B.charge(e) < B.ROCK_COST then return end
 	e._ra_reload = B.ROCK_GAP
-	if B.throw(e.object, vector.offset(pos, 0, 1.5, 0), target) then spend(e, B.ROCK_COST) end
+	if B.throw(e.object, vector.offset(pos, 0, 1.5, 0), target) then
+		spend(e, B.ROCK_COST)
+		swing_arm(e.object)
+	end
 end
 
 -- on duty away from a pad: it stands where it is and throws at what it sees
@@ -236,14 +259,14 @@ local sentry = {
 	armor = { fleshy = 100 },
 	collisionbox = { -0.35, -0.01, -0.35, 0.35, 1.89, 0.35 },
 	visual = "mesh",
-	mesh = "mobs_mc_snowman.b3d",
-	textures = { "mobs_mc_snowman.png^[multiply:#8d939f", "redalert_sentry_side.png", "redalert_sentry_top.png", "redalert_sentry_face.png",
-		"redalert_sentry_side.png", "redalert_sentry_side.png", "redalert_sentry_top.png" },
-	visual_size = { x = 3, y = 3 },
+	mesh = "redalert_bot.b3d", -- tools/make_bot_model.py
+	textures = { "redalert_bot.png" },
+	visual_size = { x = 1, y = 1 },
 	movement_speed = 4.0,
 	view_range = B.RANGE,
-	makes_footstep_sound = true,
-	animation = { stand_start = 20, stand_end = 40, stand_speed = 25, walk_start = 0, walk_end = 20, walk_speed = 25 },
+	makes_footstep_sound = false,
+	animation = { stand_start = 0, stand_end = 60, stand_speed = 20, walk_start = 0, walk_end = 60, walk_speed = 20,
+		land_start = 64, land_end = 68, land_speed = 20 },
 	drops = {},
 }
 
@@ -252,11 +275,18 @@ sentry.ai_functions = {
 		if not self._ra_post then -- not set up from an item (summoned)
 			self._ra_post, self._ra_targets = vector.round(pos), self._ra_targets or default_targets()
 		end
-		duty(self, pos, dtime)
+		local doing = duty(self, pos, dtime)
+		hover(self, doing ~= "redalert_charging" and doing ~= "redalert_off")
 		return true
 	end,
 }
 sentry._targeting_rules = {}
+
+-- Mineclonia asks for "stand"/"walk" as it moves: a landed bot stays still
+function sentry:set_animation(anim, fixed_frame)
+	if self._ra_up == false and anim ~= "die" then anim = "land" end
+	return mob_class.set_animation(self, anim, fixed_frame)
+end
 
 function sentry:on_rightclick(clicker)
 	if B.show_window then B.show_window(self, clicker) end

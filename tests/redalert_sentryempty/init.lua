@@ -9,6 +9,7 @@ core.register_on_joinplayer(function(player)
 		player:set_pos(P(0, 3, -6))
 		core.after(1, function()
 			for x = -14, 14 do for z = -8, 8 do core.set_node(P(x, 0, z), { name = "mcl_core:stone" }); for y = 1, 4 do core.set_node(P(x, y, z), { name = "air" }) end end end
+			player:set_pos(P(0, 1, -6)) -- onto the platform (redalert_bots.md: vanishing bot)
 			local pad = P(-5, 1, 2)
 			core.set_node(pad, { name = B.PAD }); core.set_node(P(-5, 1, 3), { name = "redalert:battery_0" }); redalert.set_battery(P(-5, 1, 3), 500)
 			local empty = function() return redalert.cell_set(ItemStack("redalert:cell_copper"), 0) end
