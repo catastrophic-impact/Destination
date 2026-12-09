@@ -90,6 +90,7 @@ I.orig_get_power = orig_get_power
 local function signal_at(pos, other)
 	return orig_get_power(pos) ~= 0 or (other ~= nil and orig_get_power(other) ~= 0)
 end
+redalert.signal_at = signal_at -- a signal without paying for it (parts that are switched OFF by one)
 mcl_redstone.get_power = function(pos, dir, option)
 	local p = orig_get_power(pos, dir, option)
 	local name = core.get_node(pos).name

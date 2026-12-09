@@ -133,6 +133,7 @@ local function can_push(pos, to_pos)
 	if hinv:is_empty("main") then return false end
 	local node = core.get_node(to_pos)
 	local to_def = core.registered_nodes[node.name] or {}
+	if to_def._redalert_can_take then return to_def._redalert_can_take(pos, to_pos) end
 	if to_def._redalert_sorts then
 		if sorting.filtering(to_pos) then return sorting.allow_hopper_in(pos, to_pos) end
 	elseif to_def._on_hopper_in then return true end

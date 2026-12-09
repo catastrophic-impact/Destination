@@ -42,10 +42,19 @@ local function laid_out(items, shape)
 	return straight or mirrored
 end
 
+-- a shape of our own fits where it is drawn or in one of its other places
+local function own_fits(items, g)
+	if laid_out(items, g.shape) then return true end
+	for _, shape in ipairs(g.alt or {}) do
+		if laid_out(items, shape) then return true end
+	end
+	return false
+end
+
 -- what the grid makes: the gear info, or nil
 local function shape_of(items)
 	for _, g in pairs(powered.bases) do
-		if g.own and laid_out(items, g.shape) then return g end
+		if g.own and own_fits(items, g) then return g end
 	end
 	local netherite, diamond, probe = false, false, {}
 	for i, s in ipairs(items) do
@@ -131,7 +140,7 @@ local function touched(pos) core.get_meta(pos):set_int("progress", 0); refresh(p
 core.register_node(NAME, {
 	description = S("Power Station"),
 	_tt_help = S("Makes and charges powered gear"),
-	_doc_items_longdesc = S("Makes powered tools, armour, bows and crossbows: lay out the normal crafting shape (bows and crossbows take the metal in place of the sticks), put the cart battery of the same metal beside it, and wait 10 seconds (netherite uses the same shape with netherite ingots). The charge slot refills powered gear and cart batteries, up to 20 power per second. Needs a powered network; 1 power per second of work."),
+	_doc_items_longdesc = S("Makes powered tools, armour, bows, crossbows, scuba helmets and flashlights: lay out the normal crafting shape (bows and crossbows take the metal in place of the sticks, a scuba helmet is a helmet with glass in the middle, a flashlight is glass over two pieces of metal in a column), put the cart battery of the same metal beside it, and wait 10 seconds (netherite uses the same shape with netherite ingots). The charge slot refills powered gear and cart batteries, up to 20 power per second. Needs a powered network; 1 power per second of work."),
 	paramtype2 = "facedir",
 	tiles = { "redalert_station_top.png", "redalert_rsfurnace_side.png", "redalert_rsfurnace_side.png", "redalert_rsfurnace_side.png", "redalert_rsfurnace_side.png", "redalert_station_front.png" },
 	groups = { pickaxey = 1, unmovable_by_piston = 1 },

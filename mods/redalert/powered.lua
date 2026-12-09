@@ -47,7 +47,7 @@ local function pay(player)
 	if not (player and player:is_player()) or core.is_creative_enabled(player:get_player_name()) then return end
 	local stack = player:get_wielded_item()
 	local g = gear[stack:get_name()]
-	if g and stack:get_name() == g.full then player:set_wielded_item(use(stack)) end
+	if g and stack:get_name() == g.full and not g.no_use then player:set_wielded_item(use(stack)) end
 end
 core.register_on_dignode(function(_, _, digger) pay(digger) end)
 local function on_hit(_, _, reason) if reason and reason.type == "player" then pay(reason.direct) end end

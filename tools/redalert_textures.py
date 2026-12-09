@@ -76,8 +76,49 @@ for on in (0, 1):
     rect(f, 3, 8, 12, 12, (255, 90, 50, A) if on else (90, 20, 20, A))
     if on: rect(f, 5, 6, 10, 9, (255, 200, 90, A))
     rect(f, 0, 14, 15, 15, RED); save('redalert_rsfurnace_front_' + ('on' if on else 'off'), f)
+# auto crafter: iron box, 3x3 grid on top and front
+def grid(f, cell):
+    rect(f, 2, 2, 13, 13, BLACK)
+    for gx in (3, 7, 11):
+        for gy in (3, 7, 11): rect(f, gx, gy, gx + 1, gy + 1, cell)
+top = img(METAL); border(top, METAL_D); grid(top, METAL_L); save('redalert_autocrafter_top', top)
+side = img(METAL); border(side, METAL_D); rect(side, 0, 4, 15, 5, RED); rect(side, 0, 10, 15, 11, METAL_D); save('redalert_autocrafter_side', side)
+for on in (0, 1):
+    f = img(METAL); border(f, METAL_D); grid(f, BRIGHT if on else METAL_L); rect(f, 0, 15, 15, 15, RED)
+    save('redalert_autocrafter_front_' + ('on' if on else 'off'), f)
+# scuba helmet: a glass visor drawn over the metal helmet's icon (16x16) and over its worn picture (64x32, front of the head at 40..47 x 8..15)
+FRAME = (35, 45, 55, A); GLASS = (120, 205, 235, A); SHINE = (225, 250, 255, A)
+def visor(im, x0, y0, x1, y1):
+    rect(im, x0, y0, x1, y1, FRAME); rect(im, x0 + 1, y0 + 1, x1 - 1, y1 - 1, GLASS)
+    im[y0 + 1][x0 + 1] = SHINE
+icon = img((0, 0, 0, 0)); visor(icon, 5, 7, 10, 10); save('redalert_scuba_icon', icon)
+worn = [[(0, 0, 0, 0) for _ in range(64)] for _ in range(32)]
+visor(worn, 41, 10, 46, 14); pnglib.write(os.path.join(OUT, 'redalert_scuba_worn.png'), 64, 32, worn)
+# flashlights: a short tube pointing up and to the right, glass at its head, one colour per metal
+for tier, base, light in (('copper', (180, 95, 60, A), (230, 140, 100, A)), ('iron', (150, 150, 158, A), (215, 215, 222, A)), ('gold', (200, 160, 35, A), (255, 225, 90, A)),
+        ('diamond', (60, 170, 175, A), (140, 235, 235, A)), ('netherite', (62, 54, 58, A), (115, 100, 105, A))):
+    im = img((0, 0, 0, 0))
+    for i in range(7):  # the handle, bottom left to the middle
+        x, y = 3 + i, 12 - i
+        im[y][x] = light; im[y][x + 1] = base; im[y + 1][x] = base; im[y + 1][x + 1] = METAL_D
+    rect(im, 9, 3, 12, 6, base); rect(im, 10, 2, 13, 5, light)  # the head
+    rect(im, 11, 2, 13, 4, (200, 240, 255, A)); im[2][13] = (255, 255, 255, A)  # the lens
+    im[9][7] = BRIGHT  # switch
+    save('redalert_flashlight_' + tier, im)
+# spotlight: a round lens on the front, vents at the back
+def disc(f, r2, c):
+    for y in range(16):
+        for x in range(16):
+            if (x - 7.5) ** 2 + (y - 7.5) ** 2 <= r2: f[y][x] = c
+for on in (0, 1):
+    f = img(METAL_D); border(f, BLACK); disc(f, 40, BLACK); disc(f, 28, (255, 235, 150, A) if on else (70, 90, 105, A)); disc(f, 8, (255, 255, 235, A) if on else (110, 140, 160, A))
+    save('redalert_spotlight_front_' + ('on' if on else 'off'), f)
+side = img(METAL); border(side, METAL_D); rect(side, 0, 7, 15, 8, RED); save('redalert_spotlight_side', side)
+back = img(METAL); border(back, METAL_D)
+for y in (4, 7, 10): rect(back, 4, y, 11, y + 1, BLACK)
+save('redalert_spotlight_back', back)
 # wood rails: same layout as a rail piece (grey pixels = the two rails, brown = sleepers), own colours: pale planks with a red-brown wooden rail
-SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'reference', 'mineclonia', 'mods', 'ENTITIES', 'mcl_minecarts', 'textures')
+SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'local', 'reference', 'mineclonia', 'mods', 'ENTITIES', 'mcl_minecarts', 'textures')
 def woodrail(srcname, outname):
     w, h, px = pnglib.read(os.path.join(SRC, srcname + '.png'))
     out = []

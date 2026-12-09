@@ -143,3 +143,6 @@ CHANGES
 - 2026-12-08: bees no longer flood the log with animation warnings.
 - 2026-12-08: village frame-time rig for shadow settings (tools/perf_village.sh).
 - 2026-12-08: dynamic shadows: mobs and objects cast shadows only within 40 blocks (engine patch 0004, setting shadow_object_distance); fewer frame drops in villages.
+- 2026-12-08: Red Alert: Auto Crafter (3x3 sample recipe, 9 ingredient slots, 2 power per craft, works with hoppers).
+- 2026-12-08: Red Alert: scuba helmets in five metals (endless air while charged, 1 power per second underwater, protect like their metal, made in the Power Station).
+- 2026-12-08: Red Alert: flashlights in five metals (held or off-hand, light where you look, 1 power per 2 s) and a Spotlight block (aimable beam on power, switched off by redstone).
