@@ -1,6 +1,6 @@
 local function log(s) core.log("action", "[REDALERT_TEST] " .. s) end
 local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. name .. (extra and (" (" .. extra .. ")") or "")) end
-local ENT = "mcl_minecarts:redalert_forester_minecart"
+local ENT = "mcl_minecarts:redalert_bot_minecart"
 local function count(list, match) local n = 0; for _, s in ipairs(list or {}) do if s:get_name():find(match) then n = n + s:get_count() end end return n end
 redalert.CHOP_SLOW = 0.01
 core.register_on_joinplayer(function(player)
@@ -37,7 +37,7 @@ core.register_on_joinplayer(function(player)
 				local obj = core.add_entity(P(1, 1, 0), ENT)
 				local e = obj:get_luaentity()
 				e._railtype = core.get_item_group("mcl_minecarts:rail", "connect_to_raillike")
-				e._redalert_found = true; redalert.cart_give_battery(e, "copper", 200); redalert.cart_give_tool(e, "axe", "mcl_tools:axe_netherite"); print("[REDALERT_TEST] NOTE log time " .. tostring(core.get_dig_params(core.registered_nodes["mcl_trees:tree_oak"].groups, ItemStack("mcl_tools:axe_wood"):get_tool_capabilities()).time))
+				e._redalert_found = true; redalert.cart_give_battery(e, "copper", 200); redalert.cart_give_tool(e, "tool", "mcl_tools:axe_netherite"); print("[REDALERT_TEST] NOTE log time " .. tostring(core.get_dig_params(core.registered_nodes["mcl_trees:tree_oak"].groups, ItemStack("mcl_tools:axe_wood"):get_tool_capabilities()).time))
 				mcl_entity_invs.load_inv(e, 27):add_item("main", "mcl_trees:sapling_oak 3"); mcl_entity_invs.save_inv(e)
 				mcl_minecarts:set_velocity(e, vector.new(1, 0, 0), 3)
 				-- judge the felling the moment the cart drives off (a fresh sapling may grow at any time after)

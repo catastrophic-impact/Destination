@@ -23,7 +23,7 @@ if sb then
 		_mcl_hardness = sb._mcl_hardness,
 		_redalert = "frame",
 	})
-	core.register_craft({ type = "shapeless", output = "redalert:frame 2", recipe = { "mcl_core:stone", "mcl_core:stone", "redalert:wire", "mcl_redstone:redstone" } })
+	core.register_craft({ output = "redalert:frame 2", recipe = { { "", "redalert:wire", "" }, { "mcl_core:stone", "", "mcl_core:stone" }, { "", "mcl_redstone:redstone", "" } } })
 	-- the three earlier frames (cobblestone, stone bricks, oak planks) became this one
 	for _, old in ipairs({ "cobble", "stonebrick", "planks" }) do core.register_alias("redalert:frame_" .. old, "redalert:frame") end
 
@@ -72,5 +72,5 @@ if sb then
 	end
 	core.register_node("redalert:junction", def(false))
 	core.register_node("redalert:junction_on", def(true))
-	core.register_craft({ type = "shapeless", output = "redalert:junction", recipe = { "mcl_core:stonebrick", "redalert:wire", "mcl_redstone:redstone" } })
+	core.register_craft({ output = "redalert:junction", recipe = { { "redalert:wire" }, { "mcl_core:stonebrick" }, { "mcl_redstone:redstone" } } })
 end

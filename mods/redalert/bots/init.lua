@@ -1,20 +1,21 @@
--- Red Alert bots and the sentry's weapon. The files share one table B (settings and the functions one file offers the others):
---   rock.lua       the thrown rock: flies at one target and can only hurt that one
---   cartmenu.lua   the window of the Sentry Cart and Sentry Bot
---   sentrycart.lua the Sentry Cart and Sentry Bot
---   station.lua    the Bot Station: builds the bots (the forester, farmer and mining ones are registered beside their carts)
+-- The Red Alert bot and its station. The files share one table B (settings and the functions one file offers the others):
+--   look.lua        the robot's model, float, facing and arm
+--   bot.lua         the bot itself: tool slot decides the job, window, loot job, unloading at stations
+--   forestry.lua    axe job          farming.lua  hoe job          mining.lua  pickaxe job
+--   sentry.lua      bow job and its bolt          sentrymenu.lua   the window of an armed bot
+--   station.lua     the Bot Station: builds the bots
 local B = {
 	S = core.get_translator("redalert"),
-	DAMAGE = 2,           -- per rock
-	ROCK_GAP = 0.5,       -- seconds between rocks
-	ROCK_COST = 1,        -- power per rock
-	RANGE = 20,           -- how far it sees and throws (nodes)
-	KNOCK = 0.5,          -- knockback of a rock (1 = like an arrow)
-	bots = {},            -- what the Bot Station builds: { name, item, shape }
+	DAMAGE = 2,           -- per bolt
+	GAP = 0.5,            -- seconds between bolts
+	COST = 1,             -- power per bolt
+	RANGE = 20,           -- how far it sees and shoots (nodes)
+	KNOCK = 0.5,          -- knockback of a bolt (1 = like an arrow)
+	bots = {},            -- what the Bot Station builds: { name, item }
 }
 redalert.bots = B
 
 local path = core.get_modpath("redalert") .. "/bots/"
-for _, name in ipairs({ "rock", "cartmenu", "sentrycart", "station" }) do
+for _, name in ipairs({ "look", "bot", "forestry", "farming", "mining", "sentry", "sentrymenu", "station" }) do
 	assert(loadfile(path .. name .. ".lua"))(B)
 end

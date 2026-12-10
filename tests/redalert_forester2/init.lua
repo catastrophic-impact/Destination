@@ -1,6 +1,6 @@
 local function log(s) core.log("action", "[REDALERT_TEST] " .. s) end
 local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. name .. (extra and (" (" .. extra .. ")") or "")) end
-local ENT = "mcl_minecarts:redalert_forester_minecart"
+local ENT = "mcl_minecarts:redalert_bot_minecart"
 local store = core.get_mod_storage()
 local function count(e, match) local n = 0; for _, s in ipairs(mcl_entity_invs.load_inv(e, 27):get_list("main")) do if s:get_name():find(match) then n = n + s:get_count() end end return n end
 redalert.CHOP_SLOW = 0.01
@@ -34,7 +34,7 @@ core.register_on_joinplayer(function(player)
 				N(P(8, h + 1, z + 1), "mcl_trees:leaves_oak")
 				local obj = core.add_entity(P(1, 1, z), ENT); local e = obj:get_luaentity()
 				e._railtype = core.get_item_group("mcl_minecarts:rail", "connect_to_raillike")
-				e._redalert_found = true; redalert.cart_give_battery(e, "copper", charge); redalert.cart_give_tool(e, "axe", "mcl_tools:axe_netherite")
+				e._redalert_found = true; redalert.cart_give_battery(e, "copper", charge); redalert.cart_give_tool(e, "tool", "mcl_tools:axe_netherite")
 				if fill then local inv = mcl_entity_invs.load_inv(e, 27); for i = 1, 27 do inv:set_stack("main", i, "mcl_core:cobble 64") end; mcl_entity_invs.save_inv(e) end
 				mcl_minecarts:set_velocity(e, vector.new(1, 0, 0), 3)
 				return obj, e

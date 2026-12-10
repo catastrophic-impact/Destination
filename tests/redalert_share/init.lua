@@ -13,7 +13,7 @@ core.register_on_joinplayer(function(player)
 			core.set_node(station, { name = "redalert:station_rail" }); core.set_node(batt, { name = "redalert:battery_0" })
 			core.set_node(g1, { name = "redalert:grinder" }); core.set_node(g2, { name = "redalert:grinder" })
 			local obj
-			core.after(1, function() redalert.set_battery(batt, 1, false); obj = core.add_entity(station, "mcl_minecarts:redalert_forester_minecart") end)
+			core.after(1, function() redalert.set_battery(batt, 1, false); obj = core.add_entity(station, "mcl_minecarts:redalert_chest_minecart") end)
 			core.after(5, function()
 				local e = obj:get_luaentity()
 				for _, g in ipairs({ g1, g2 }) do core.get_meta(g):get_inventory():set_stack("src", 1, ItemStack("mcl_raw_ores:raw_iron 60")) end

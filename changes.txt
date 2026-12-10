@@ -164,3 +164,5 @@ CHANGES
 - 2026-12-09: Red Alert: four bots (Sentry, Forester, Farmer, Mining) that ride rails, built at the Bot Station; the Sentry Cart looks like a cart again; the free-moving Sentry Bot, Charging Pad, bot repair and the cart look setting are removed.
 - 2026-12-09: Wiki pictures of the bots; farming tests no longer fail when plants grow back.
 - 2026-12-09: Red Alert: the Bot Station uses a laid-out recipe shown in its window; the bots float smoothly.
+- 2026-12-09: Red Alert: Power Wire, Station Rail, Frame, Junction, Power Hopper and Chest Cart now craft in a set shape; the Chest Cart takes 2 redstone.
+- 2026-12-09: Red Alert: one Bot replaces the job carts and job bots; its item sets the job (nothing = collects items, axe, hoe, pickaxe, bow or crossbow without arrows); it unloads into chests beside a Station Rail.

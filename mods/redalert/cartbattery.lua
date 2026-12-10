@@ -34,7 +34,7 @@ for _, t in ipairs(redalert.cells) do
 	core.register_craftitem(name, {
 		description = t.name,
 		_tt_help = S("Goes into the battery slot of a red cart. Stores @1 power.", t.cap),
-		_doc_items_longdesc = S("A battery for red carts. Put it into the battery slot of a Forester, Mining, Harvest or Chest Cart: the cart works from its charge and a powered Station Rail refills it. It keeps its charge when you take it out. It cannot be placed; the Redstone Battery block is the one that stores power for a network. This one stores @1 power.", t.cap),
+		_doc_items_longdesc = S("A battery for red carts. Put it into the battery slot of a Bot or Chest Cart: the cart works from its charge and a powered Station Rail refills it. It keeps its charge when you take it out. It cannot be placed; the Redstone Battery block is the one that stores power for a network. This one stores @1 power.", t.cap),
 		inventory_image = "redalert_cell_" .. t.id .. ".png",
 		stack_max = 1,
 		groups = { redalert_cell = 1 },

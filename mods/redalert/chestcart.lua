@@ -1,15 +1,6 @@
 -- Chest Cart: a red cart with 27 slots that sweeps up items lying within 2 blocks of the track while charged and rolling.
 local S = core.get_translator("redalert")
 
-local function work(e, dtime)
-	e._redalert_look = (e._redalert_look or 0) + dtime
-	if e._redalert_look >= 0.2 then
-		e._redalert_look = 0
-		if e._redalert_charge > 0 and vector.length(e.object:get_velocity()) > 0.3 then redalert.cart_sweep(e, e.object:get_pos()) end
-	end
-	return false
-end
-
 redalert.register_cart({
 	id = "chest",
 	description = S("Chest Cart"),
@@ -18,6 +9,6 @@ redalert.register_cart({
 	mesh_of = "mcl_minecarts:chest_minecart",
 	textures = { "mcl_chests_normal.png" },
 	slots = 27,
-	recipe = { "mcl_minecarts:minecart", "mcl_chests:chest", "mcl_redstone:redstone" },
-	work = work,
+	recipe = { { "mcl_redstone:redstone", "mcl_chests:chest", "mcl_redstone:redstone" }, { "", "mcl_minecarts:minecart", "" } },
+	work = redalert.cart_loot,
 })

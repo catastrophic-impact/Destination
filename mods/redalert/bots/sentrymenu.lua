@@ -1,9 +1,9 @@
--- The window of the Sentry Cart and Sentry Bot: battery, attack list, picking it up. Only the owner (or an admin with protection_bypass) can open it.
+-- The window of an armed bot: battery, bow, attack list, picking it up. Only the owner (or an admin with protection_bypass) can open it.
 local B = ...
 local S = B.S
 local F = core.formspec_escape
 local C = core.colorize
-local FORM = "redalert:sentrycart"
+local FORM = "redalert:sentry"
 local REACH = 6
 local open = {} -- player name -> { e = cart, rows, add, sel, adding, seen }
 
@@ -33,7 +33,7 @@ local function label(x, y, text) return "label[" .. x .. "," .. y .. ";" .. F(C(
 local function numbers(e) return e._redalert_charge or 0, e._redalert_cap or 0 end
 
 local function lists(o)
-	local t, on, off = B.cart_targets(o.e), {}, {}
+	local t, on, off = B.targets(o.e), {}, {}
 	for name, v in pairs(t) do if v then on[#on + 1] = name end end
 	for _, name in ipairs(B.monsters()) do if not t[name] then off[#off + 1] = name end end
 	o.rows, o.add = rows_of(on), rows_of(off)
@@ -71,10 +71,11 @@ local function formspec(pname, note)
 	local id = redalert.cart_slots_name(e)
 	return table.concat({
 		"formspec_version[4]", "size[11.75,12.4]",
-		label(0.375, 0.375, redalert.carts[e.name].description),
+		label(0.375, 0.375, S("@1: @2", redalert.carts[e.name].description, S("Sentry"))),
 		label(0.375, 0.9, S("Battery")),
 		mcl_formspec.get_itemslot_bg_v4(0.375, 1.15, 1, 1), "list[detached:" .. id .. ";battery;0.375,1.15;1,1;]",
-		label(1.7, 1.65, cap > 0 and S("Charge: @1 / @2", have, cap) or S("No battery")),
+		mcl_formspec.get_itemslot_bg_v4(1.7, 1.15, 1, 1), "list[detached:" .. id .. ";tool;1.7,1.15;1,1;]",
+		label(3, 1.65, cap > 0 and S("Charge: @1 / @2", have, cap) or S("No battery")),
 		"button[8.4,1.15;3,0.8;pickup;" .. F(S("Pick up")) .. "]",
 		label(0.375, 2.4, S("Attacks")),
 		"textlist[0.375,2.65;7,3.6;list;" .. table.concat(listed, ",") .. ";" .. o.sel .. "]",
@@ -90,12 +91,12 @@ end
 
 function show(pname, note) core.show_formspec(pname, FORM, formspec(pname, note)) end
 
-function B.show_cart_window(e, player)
+function B.show_sentry_window(e, player)
 	if not player or not player:is_player() or not near(e, player) then return end
 	local pname = player:get_player_name()
 	if not may(e, player) then core.chat_send_player(pname, S("This one belongs to @1.", owner(e) or "?")); return end
 	if not redalert.cart_slots_inv(e) then return end
-	open[pname] = { e = e }
+	if not (open[pname] and open[pname].e == e) then open[pname] = { e = e } end
 	show(pname)
 end
 
@@ -106,7 +107,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	if not o then return true end
 	local e = o.e
 	if not may(e, player) or not near(e, player) then open[pname] = nil; core.close_formspec(pname, FORM); return true end
-	local targets = B.cart_targets(e)
+	local targets = B.targets(e)
 	if fields.pickup then
 		open[pname] = nil
 		core.close_formspec(pname, FORM)
@@ -165,4 +166,4 @@ core.register_globalstep(function(dtime)
 	end
 end)
 core.register_on_leaveplayer(function(player) open[player:get_player_name()] = nil end)
-B.cart_open = open -- for tests
+B.sentry_open = open

@@ -1,10 +1,10 @@
--- Harvest Cart: a charged, rolling cart stops at a rail cell when there is work directly left or right of the track
--- and does it one task at a time, with a pause after every task that depends on its hoe (wood 10 s ... netherite 1 s):
---   harvest a full-grown crop (wheat, carrots, potatoes, beetroot) and replant that spot from the cart's own seeds if it has them,
+-- Farming job (a hoe): a charged, rolling bot stops at a rail cell when there is work directly left or right of the track and does it
+-- one task at a time, with a pause after every task that depends on the hoe (wood 10 s ... netherite 1 s):
+--   harvest a full-grown crop (wheat, carrots, potatoes, beetroot) and replant that spot from its own seeds if it has them,
 --   cut sugar cane and cactus from the second block up (nothing is replanted), break a melon or pumpkin that grows beside its stem,
 --   till dirt, grass and path into farmland (only when the Tilling switch is on, and only where water is close enough to keep it wet).
--- It never plants on land it did not just harvest. Power is the time it works: every task costs as many power as the seconds of its pause. Without a hoe or battery it does nothing.
-local S = core.get_translator("redalert")
+-- It never plants on land it did not just harvest. Power is the time it works: every task costs as many power as the seconds of its pause.
+local B = ...
 local REACH = 1 -- only the block directly left and right of the track
 local DELAYS = { wood = 10, stone = 7, copper = 5, iron = 4, gold = 3, diamond = 2, netherite = 1 }
 local hash = core.hash_node_position
@@ -29,7 +29,7 @@ local FRUIT = { ["mcl_farming:melon"] = "mcl_farming:melontige_linked", ["mcl_fa
 local STACKED = { ["mcl_core:reeds"] = true, ["mcl_core:cactus"] = true } -- cut from the second block up
 local TILLABLE = { ["mcl_core:dirt"] = true, ["mcl_core:dirt_with_grass"] = true, ["mcl_core:grass_path"] = true, ["mcl_lush_caves:rooted_dirt"] = true }
 
-local function delay_of(hoe) return DELAYS[hoe:get_name():match("hoe_(.+)$") or ""] or 10 end -- also the power a task costs (1 per second)
+local function delay_of(hoe) return DELAYS[hoe:get_name():gsub("_enchanted$", ""):match("hoe_(.+)$") or ""] or 10 end -- also the power a task costs (1 per second)
 
 -- a melon or pumpkin counts only while a stem of its kind is connected to it (decoration blocks stay)
 local function has_stem(pos, prefix)
@@ -115,17 +115,6 @@ local function perform(e, t, hoe)
 	return true
 end
 
-local function drive_on(e, job)
-	e._redalert_job = nil
-	local rail = vector.round(e.object:get_pos())
-	local d = job.dir
-	local function track(dir) for dy = -1, 1 do if is_rail(vector.offset(rail, dir.x, dy, dir.z)) then return true end end return false end
-	if not track(d) then -- a corner: take the side that has track
-		for _, s in ipairs(sides) do if not vector.equals(s, vector.multiply(job.dir, -1)) and track(s) then d = s end end
-	end
-	mcl_minecarts:set_velocity(e, d, 3)
-end
-
 -- returns true while the cart is busy (the motor stays off then)
 local function work(e, dtime)
 	local pos = e.object:get_pos()
@@ -135,14 +124,15 @@ local function work(e, dtime)
 		if e._punched or vector.length(e.object:get_velocity()) > 0.1 then e._redalert_job = nil; return false end -- pushed away
 		job.wait = (job.wait or 0) - dtime
 		if job.wait > 0 then return true end
-		local hoe = redalert.cart_tool(e, "hoe")
+		local hoe = redalert.cart_tool(e, "tool")
 		if not hoe then return true end -- without its hoe the cart waits
 		job.tasks = job.tasks or build(e, rail, job.dir, hoe)
 		while job.tasks[1] do
 			local t = table.remove(job.tasks, 1)
 			if perform(e, t, hoe) then job.at = t.pos; job.wait = delay_of(hoe); return true end
 		end
-		drive_on(e, job)
+		e._redalert_job = nil
+		redalert.cart_drive_on(e, job.dir)
 		return true
 	end
 	if e._redalert_charge <= 0 or not e._redalert_found then return false end
@@ -153,7 +143,7 @@ local function work(e, dtime)
 	e._redalert_cell = cell
 	local name = core.get_node(rail).name
 	if core.get_item_group(name, "rail") == 0 or name == "redalert:station_rail" then return false end
-	local hoe = redalert.cart_tool(e, "hoe")
+	local hoe = redalert.cart_tool(e, "tool")
 	if not hoe then return false end
 	local dir = math.abs(v.x) >= math.abs(v.z) and vector.new(v.x > 0 and 1 or -1, 0, 0) or vector.new(0, 0, v.z > 0 and 1 or -1)
 	local tasks = build(e, rail, dir, hoe)
@@ -165,28 +155,12 @@ local function work(e, dtime)
 	return true
 end
 
-local load_side, load_top = "redalert_cart_harvest_side.png", "redalert_cart_harvest_top.png"
-local cart = {
-	id = "harvest",
-	description = S("Harvest Cart"),
-	tt_help = S("Red cart that harvests and replants crops beside the track, and can till"),
-	longdesc = S("A red cart that works as a farmer. While it has charge and rolls, it stops where there is work directly to the left or right of the track and does it one task at a time: it harvests full-grown wheat, carrots, potatoes and beetroot and replants the same spot from its own seeds, cuts sugar cane and cactus from the second block up (they regrow by themselves), and breaks melons and pumpkins that grow beside their stem. With the Tilling switch on it also turns dirt, grass and path into farmland, but only where water is close enough to keep it wet. It never plants on land it did not just harvest. It does no work until it has stopped at a powered Station Rail once. The hoe in its hoe slot sets how long it pauses after each task: wood 10 s, stone 7, copper 5, iron 4, gold 3, diamond 2, netherite 1. Power is the time it works: each task costs as many power as the seconds of its pause, driving with its motor 1 power per 5 blocks. It needs a cart battery and a hoe; it comes with a wooden hoe. Without charge it is an ordinary cart you can punch along. Sneak and punch to pick it up."),
-	mesh_of = "mcl_minecarts:tnt_minecart",
-	textures = { load_top, load_top, load_side, load_side, load_side, load_side },
-	slots = 27,
-	recipe = { "mcl_minecarts:minecart", "mcl_chests:chest", "mcl_redstone:redstone", "mcl_farming:hoe_wood" },
-	tools = { { list = "hoe", group = "hoe", label = S("Hoe"), start = "mcl_farming:hoe_wood" } },
-	checks = { { key = "till", label = S("Tilling") } },
+B.add_job({
+	id = "farming",
+	name = B.S("Farming"),
+	accepts = function(item) return core.get_item_group(item, "hoe") > 0 end,
 	work = work,
-}
-redalert.register_cart(cart)
-
-redalert.register_bot(cart, {
-	id = "farmer_bot", item = "redalert:farmer_bot",
-	description = S("Farmer Bot"),
-	tt_help = S("Rides the rails and harvests and replants crops beside the track"),
-	longdesc = S("It does the same job as the Harvest Cart, by the same rules, but as a hovering robot that turns to what it works on. Built at the Bot Station. Place it on a rail; it needs a cart battery and a hoe in its window (it comes without). Sneak and punch to pick it up."),
-	image = "redalert_farmer_bot_item.png",
 	look_at = function(e) local job = e._redalert_job; return job and job.at end,
 	swings = true,
+	check = { key = "till", label = B.S("Tilling") },
 })

@@ -1,10 +1,10 @@
--- Forester Cart work: a charged, rolling cart stops where a natural tree stands directly beside the track (any of the four sides)
+-- Forestry job (an axe): a charged, rolling bot stops where a natural tree stands directly beside the track (any of the four sides)
 -- and breaks it log by log from the top down (never leaves half a tree: pushed or punched away, the rest falls at once), stores
 -- logs and leaf drops, picks up items lying near, replants from its own saplings and drives on. A tree counts as natural when at
--- least MIN_LEAVES leaves that no player placed touch it.
-local S = core.get_translator("redalert")
+-- least MIN_LEAVES leaves that no player placed touch it. Power is the time it works.
+local B = ...
 local MIN_LEAVES, MAX_LOGS = 4, 200
-redalert.CHOP_SLOW = 4          -- the cart chops at 1/4 of a player's speed with the same axe (tests lower it)
+redalert.CHOP_SLOW = 4          -- the bot chops at 1/4 of a player's speed with the same axe (tests lower it)
 local LEAF_REACH = 6
 local sides = { vector.new(1, 0, 0), vector.new(-1, 0, 0), vector.new(0, 0, 1), vector.new(0, 0, -1) }
 local touching = { sides[1], sides[2], sides[3], sides[4], vector.new(0, 1, 0), vector.new(0, -1, 0) }
@@ -46,7 +46,7 @@ end
 
 -- seconds per log with the axe in the cart (nil: no axe, or it cannot break this log)
 local function log_time(e, log)
-	local tool = redalert.cart_tool(e, "axe")
+	local tool = redalert.cart_tool(e, "tool")
 	if not tool then return nil end
 	local dp = core.get_dig_params(core.registered_nodes[log].groups, tool:get_tool_capabilities())
 	if not dp.diggable then return nil end
@@ -157,7 +157,7 @@ local function break_log(e, tree, show)
 			core.remove_node(p)
 			core.check_for_falling(p) -- vines and other things that hung on this log let go, as when a player digs it
 			store(e, ItemStack(tree.log), tree.at)
-			redalert.cart_set_charge(e, e._redalert_charge - (log_cost(e, tree.log) or 1))
+			redalert.cart_set_charge(e, e._redalert_charge - (log_cost(e, tree.log) or tree.cost or 1))
 			return true
 		end
 	end
@@ -179,41 +179,6 @@ local function interrupt(e)
 	end
 end
 
-local function drive_on(e, job)
-	e._redalert_job = nil
-	local rail = vector.round(e.object:get_pos())
-	local d = job.dir
-	local function track(dir) for dy = -1, 1 do if is_rail(vector.offset(rail, dir.x, dy, dir.z)) then return true end end return false end
-	if not track(d) then -- a corner: take the side that has track
-		for _, s in ipairs(sides) do if not vector.equals(s, vector.multiply(job.dir, -1)) and track(s) then d = s end end
-	end
-	mcl_minecarts:set_velocity(e, d, 3)
-end
-
--- dropped items within PICK blocks to either side (sticks from decaying leaves, anything else lying there); what does not fit stays.
--- Shared by every red cart that sweeps (Forester, Chest Cart).
-local PICK = 2
-function redalert.cart_sweep(e, pos)
-	local inv, took
-	for obj in core.objects_inside_radius(pos, PICK * 2) do
-		local item = obj:get_luaentity()
-		if item and item.name == "__builtin:item" and not item._removed and item.itemstring and item.itemstring ~= "" then
-			local p = obj:get_pos()
-			if math.abs(p.x - pos.x) <= PICK and math.abs(p.z - pos.z) <= PICK and p.y - pos.y > -1 and p.y - pos.y < 2.5 then
-				local stack = ItemStack(item.itemstring)
-				inv = inv or cargo(e)
-				local left = inv:add_item("main", stack)
-				if left:get_count() < stack:get_count() then
-					took = true
-					if left:is_empty() then item.itemstring = ""; item._removed = true; obj:remove()
-					else item.itemstring = left:to_string() end
-				end
-			end
-		end
-	end
-	if took then mcl_entity_invs.save_inv(e) end
-end
-
 -- returns true while the cart is busy (the motor stays off then)
 local function chop(e, dtime)
 	local pos = e.object:get_pos()
@@ -223,8 +188,9 @@ local function chop(e, dtime)
 		if e._punched or vector.length(e.object:get_velocity()) > 0.1 then interrupt(e); return false end -- pushed away
 		if not job.tree then
 			local tree = next_tree(e, rail)
-			if not tree then drive_on(e, job); return true end
+			if not tree then e._redalert_job = nil; redalert.cart_drive_on(e, job.dir); return true end
 			job.tree, job.time = begin(tree), log_time(e, tree.log) or 1
+			job.tree.cost = log_cost(e, tree.log)
 		end
 		job.time = job.time - dtime
 		local per = log_time(e, job.tree.log)
@@ -261,29 +227,12 @@ local function work(e, dtime)
 	return chop(e, dtime)
 end
 
-local load_side, load_top = "redalert_cart_forester_side.png", "redalert_cart_forester_top.png"
-local cart = {
-	id = "forester",
-	description = S("Forester Cart"),
-	tt_help = S("Red cart that chops trees beside the track and replants them"),
-	longdesc = S("A red cart that works as a forester. While it has charge and rolls, it stops at a tree standing directly beside the track, chops it down log by log, stores the logs and what the leaves drop, plants a new sapling from its storage and drives on. While charged and working it also picks up anything lying within 2 blocks of the track. It leaves wood you built alone: only trees with natural leaves are chopped. It needs a cart battery in its battery slot and an axe in its axe slot (it comes with a wooden one; swap in a better axe to chop faster). It chops at a quarter of the speed a player would have with that axe. Power is the time it works: a log costs as many power as the seconds the cart needs to chop it, so a better axe is cheaper to run. Driving with its motor 1 power per 5 blocks. It chops nothing until it has stopped at a powered Station Rail once. It skips a tree it cannot store, or cannot pay for and still keep enough charge to get back to a station (1 power per 5 blocks driven since the last one). Hoppers leave it up to 16 saplings. A powered Station Rail charges the battery and holds the cart until it is full and the Power Hoppers beside it are done. Without charge it is an ordinary cart you can punch along. Sneak and punch to pick it up."),
-	mesh_of = "mcl_minecarts:tnt_minecart", -- the model that carries a block
-	textures = { load_top, load_top, load_side, load_side, load_side, load_side },
-	slots = 27,
-	recipe = { "mcl_minecarts:minecart", "mcl_chests:chest", "mcl_redstone:redstone", "mcl_tools:axe_wood" },
-	tools = { { list = "axe", group = "axe", label = S("Axe"), start = "mcl_tools:axe_wood" } },
+B.add_job({
+	id = "forestry",
+	name = B.S("Forestry"),
+	accepts = function(item) return core.get_item_group(item, "axe") > 0 end,
 	work = work,
 	interrupt = interrupt,
-	keep = { group = "sapling", count = 16 }, -- hoppers leave these in the cart
-}
-redalert.register_cart(cart)
-
-redalert.register_bot(cart, {
-	id = "forester_bot", item = "redalert:forester_bot",
-	description = S("Forester Bot"),
-	tt_help = S("Rides the rails, chops trees beside the track and replants them"),
-	longdesc = S("It does the same job as the Forester Cart, by the same rules, but as a hovering robot that turns to what it works on. Built at the Bot Station. Place it on a rail; it needs a cart battery and an axe in its window (it comes without). Sneak and punch to pick it up."),
-	image = "redalert_forester_bot_item.png",
 	look_at = function(e) local job = e._redalert_job; return job and job.tree and job.tree.at end,
 	swings = true,
 })

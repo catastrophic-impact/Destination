@@ -308,9 +308,8 @@ core.register_lbm({
 })
 
 core.register_craft({
-	type = "shapeless",
 	output = "redalert:power_hopper",
-	recipe = { "mcl_hoppers:hopper", "mcl_redstone:redstone", "mcl_core:iron_ingot" },
+	recipe = { { "mcl_redstone:redstone" }, { "mcl_hoppers:hopper" }, { "mcl_core:iron_ingot" } },
 })
 -- the two Power Hoppers turn into each other
 core.register_craft({ type = "shapeless", output = "redalert:power_hopper_flat", recipe = { "redalert:power_hopper" } })

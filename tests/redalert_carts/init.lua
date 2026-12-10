@@ -1,7 +1,7 @@
 local storage = core.get_mod_storage()
 local function log(s) core.log("action", "[REDALERT_TEST] " .. s) end
 local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. name .. (extra and (" (" .. extra .. ")") or "")) end
-local ITEM, ENT = "redalert:forester_cart", "mcl_minecarts:redalert_forester_minecart"
+local ITEM, ENT = "redalert:chest_cart", "mcl_minecarts:redalert_chest_minecart"
 local function find(pos, r)
 	for obj in core.objects_inside_radius(pos, r) do
 		local e = obj:get_luaentity()
@@ -36,8 +36,8 @@ core.register_on_joinplayer(function(player)
 		core.after(1, function()
 			for x = -2, 42 do for y = -1, 4 do for z = -3, 12 do core.set_node(P(x, y, z), { name = y <= 0 and "mcl_core:stone" or "air" }) end end end
 			local function rail(x, z) core.set_node(P(x, 1, z), { name = "mcl_minecarts:rail" }) end
-			local out = core.get_craft_result({ method = "normal", width = 3, items = { ItemStack("mcl_minecarts:minecart"), ItemStack("mcl_chests:chest"), ItemStack("mcl_redstone:redstone"), ItemStack("mcl_tools:axe_wood") } })
-			check("recipe: minecart + chest + redstone + wooden axe", out.item:get_name() == ITEM, out.item:get_name())
+			local out = core.get_craft_result({ method = "normal", width = 3, items = { ItemStack("mcl_redstone:redstone"), ItemStack("mcl_chests:chest"), ItemStack("mcl_redstone:redstone"), ItemStack(""), ItemStack("mcl_minecarts:minecart") } })
+			check("recipe: redstone, chest, redstone over a minecart", out.item:get_name() == ITEM, out.item:get_name())
 			-- 1: loop with a charged cart, and an uncharged one on a long straight line
 			for i = 0, 8 do rail(i, 0); rail(i, 8); rail(0, i); rail(8, i) end
 			for x = 12, 40 do rail(x, 0) end

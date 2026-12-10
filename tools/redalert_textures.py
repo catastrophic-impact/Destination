@@ -180,40 +180,12 @@ for on in (0, 1):
     for (x0, y0) in ((1, 1), (12, 1), (1, 12), (12, 12)): rect(sig, x0, y0, x0 + 2, y0 + 2, DARK); rect(sig, x0 + 1, y0 + 1, x0 + 1, y0 + 1, GLOW if on else c)
     pnglib.write(os.path.join(OUT, 'redalert_signal%s.png' % ('_on' if on else '')), 16, 16, sig)
 
-# red carts: the load of the Forester Cart and the charge light. Only the top ~9 rows of a load side show above the cart rim.
-BARK = (104, 74, 44, A); BARK_D = (70, 48, 28, A); WOOD = (188, 148, 92, A); RING = (140, 102, 60, A); GREEN = (60, 170, 70, A); GREEN_D = (30, 100, 42, A)
-STEEL = (190, 195, 204, A); STEEL_D = (105, 110, 122, A); HANDLE = (222, 186, 120, A); WHITE = (240, 243, 248, A)
-def axe(im, x, y):  # long vertical handle, short broad head to the left with a bright curved edge: 8 wide, 8 high
-    rect(im, x + 5, y, x + 6, y + 7, HANDLE)
-    rect(im, x + 2, y + 1, x + 4, y + 2, STEEL); rect(im, x + 1, y, x + 1, y + 3, STEEL); rect(im, x, y + 1, x, y + 3, WHITE); im[y][x + 1] = WHITE
-    rect(im, x + 7, y + 1, x + 7, y + 2, STEEL_D)
-s = img(BARK_D)
-for ox, w in ((0, 5), (5, 6), (11, 5)):
-    rect(s, ox, 11, ox + w - 1, 15, BARK); rect(s, ox + 1, 12, ox + w - 2, 14, WOOD); rect(s, ox + 2, 13, ox + w - 3, 13, RING)
-rect(s, 0, 0, 15, 9, GREEN); rect(s, 0, 10, 15, 10, GREEN_D); rect(s, 3, 0, 12, 9, BLACK); axe(s, 4, 1)
-save('redalert_cart_forester_side', s)
-t = img(BARK)
-for x in (0, 4, 8, 12, 15): rect(t, x, 0, x, 15, BARK_D)
-for y in range(16):
-    for x in range(16):
-        r = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
-        if r <= 5.2 or (r <= 6.6 and (x + y) % 2 == 0): t[y][x] = STEEL
-        if 3.2 < r <= 4.0: t[y][x] = STEEL_D
-        if r <= 2.2: t[y][x] = GREEN
-        if r <= 0.9: t[y][x] = BLACK
-save('redalert_cart_forester_top', t)
+# red carts: the charge light
 CLEAR = (0, 0, 0, 0)
 for name, c, hi in (('green', (60, 230, 80, A), (190, 255, 190, A)), ('yellow', (250, 205, 30, A), (255, 240, 160, A)), ('off', (45, 20, 20, A), (80, 45, 45, A))):
     l = [[CLEAR] * 64 for _ in range(32)]  # all four outer walls of the cart share pixels x 20..35, y 2..9
     rect(l, 26, 4, 29, 7, BLACK); rect(l, 27, 5, 28, 6, c); l[5][27] = hi
     pnglib.write(os.path.join(OUT, 'redalert_cart_light_%s.png' % name), 64, 32, l)
-# item icon: red cart, green load with the axe
-i = img(CLEAR)
-rect(i, 3, 0, 12, 8, GREEN); rect(i, 4, 0, 11, 8, BLACK); axe(i, 4, 0)
-rect(i, 1, 8, 14, 9, BRIGHT); rect(i, 2, 10, 13, 12, RED); rect(i, 2, 13, 13, 13, DARK); rect(i, 7, 10, 8, 11, (60, 230, 80, A))
-rect(i, 3, 14, 4, 15, BLACK); rect(i, 11, 14, 12, 15, BLACK)
-save('redalert_cart_forester_item', i)
-
 # item icon of the Chest Cart: red cart carrying a chest
 CHEST = (160, 110, 50, A); CHEST_D = (110, 70, 30, A); LATCH = (210, 210, 220, A)
 i = img(CLEAR)
@@ -231,58 +203,6 @@ for tier, col, hi in (('copper', (190, 100, 62, A), (235, 150, 105, A)), ('iron'
     rect(c, 6, 6, 9, 11, RED); rect(c, 7, 7, 8, 10, BRIGHT); c[7][7] = GLOW
     save('redalert_cell_' + tier, c)
 
-# Harvest Cart: a load of wheat with a hoe, same cart as the Forester
-WH = (214, 178, 62, A); WH_D = (150, 118, 34, A); WH_L = (240, 214, 110, A); SOIL = (96, 64, 40, A)
-def hoe(im, x, y):  # vertical handle, a flat blade turned to the left at the top: 8 wide, 8 high
-    rect(im, x + 5, y, x + 6, y + 7, HANDLE)
-    rect(im, x + 1, y, x + 6, y + 1, STEEL); rect(im, x + 1, y + 2, x + 2, y + 3, STEEL); im[y][x + 1] = WHITE; rect(im, x + 3, y + 1, x + 6, y + 1, STEEL_D)
-s = img(WH_D)
-for ox, w in ((0, 5), (5, 6), (11, 5)):
-    rect(s, ox, 11, ox + w - 1, 15, WH); rect(s, ox + 1, 12, ox + w - 2, 14, WH_L); rect(s, ox + 2, 13, ox + w - 3, 13, WH_D)
-rect(s, 0, 0, 15, 9, SOIL); rect(s, 0, 10, 15, 10, (60, 40, 24, A)); rect(s, 3, 0, 12, 9, BLACK); hoe(s, 4, 1)
-save('redalert_cart_harvest_side', s)
-t = img(WH)
-for x in (0, 4, 8, 12, 15): rect(t, x, 0, x, 15, WH_D)
-for y in range(16):
-    for x in range(16):
-        r = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
-        if r <= 5.2 or (r <= 6.6 and (x + y) % 2 == 0): t[y][x] = STEEL
-        if 3.2 < r <= 4.0: t[y][x] = STEEL_D
-        if r <= 2.2: t[y][x] = (230, 190, 60, A)
-        if r <= 0.9: t[y][x] = BLACK
-save('redalert_cart_harvest_top', t)
-i = img(CLEAR)
-rect(i, 3, 0, 12, 8, SOIL); rect(i, 4, 0, 11, 8, BLACK); hoe(i, 4, 0)
-rect(i, 1, 8, 14, 9, BRIGHT); rect(i, 2, 10, 13, 12, RED); rect(i, 2, 13, 13, 13, DARK); rect(i, 7, 10, 8, 11, (60, 230, 80, A))
-rect(i, 3, 14, 4, 15, BLACK); rect(i, 11, 14, 12, 15, BLACK)
-save('redalert_cart_harvest_item', i)
-
-# Mining Cart: a load of stone with a pickaxe
-STONE = (128, 128, 134, A); STONE_D = (84, 84, 92, A); STONE_L = (170, 170, 176, A)
-def pick(im, x, y):  # vertical handle, an arched head across the top: 8 wide, 8 high
-    rect(im, x + 3, y + 1, x + 4, y + 7, HANDLE)
-    rect(im, x + 1, y, x + 6, y, STEEL); rect(im, x, y + 1, x + 1, y + 2, STEEL); rect(im, x + 6, y + 1, x + 7, y + 2, STEEL)
-    im[y][x + 1] = WHITE; im[y + 1][x] = WHITE; rect(im, x + 2, y + 1, x + 5, y + 1, STEEL_D)
-s = img(STONE_D)
-for ox, w in ((0, 5), (5, 6), (11, 5)):
-    rect(s, ox, 11, ox + w - 1, 15, STONE); rect(s, ox + 1, 12, ox + w - 2, 14, STONE_L); rect(s, ox + 2, 13, ox + w - 3, 13, STONE_D)
-rect(s, 0, 0, 15, 9, (50, 70, 110, A)); rect(s, 0, 10, 15, 10, (30, 44, 70, A)); rect(s, 3, 0, 12, 9, BLACK); pick(s, 4, 1)
-save('redalert_cart_miner_side', s)
-t = img(STONE)
-for x in (0, 4, 8, 12, 15): rect(t, x, 0, x, 15, STONE_D)
-for y in range(16):
-    for x in range(16):
-        r = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
-        if r <= 5.2 or (r <= 6.6 and (x + y) % 2 == 0): t[y][x] = STEEL
-        if 3.2 < r <= 4.0: t[y][x] = STEEL_D
-        if r <= 2.2: t[y][x] = (60, 90, 150, A)
-        if r <= 0.9: t[y][x] = BLACK
-save('redalert_cart_miner_top', t)
-i = img(CLEAR)
-rect(i, 3, 0, 12, 8, (50, 70, 110, A)); rect(i, 4, 0, 11, 8, BLACK); pick(i, 4, 0)
-rect(i, 1, 8, 14, 9, BRIGHT); rect(i, 2, 10, 13, 12, RED); rect(i, 2, 13, 13, 13, DARK); rect(i, 7, 10, 8, 11, (60, 230, 80, A))
-rect(i, 3, 14, 4, 15, BLACK); rect(i, 11, 14, 12, 15, BLACK)
-save('redalert_cart_miner_item', i)
 # security camera: grey head with a lens on the front (+Z), and the item picture
 side = img(METAL); border(side, METAL_D); rect(side, 0, 10, 15, 12, RED); save('redalert_camera_side', side)
 lens = img(METAL_D); border(lens, METAL); rect(lens, 3, 3, 12, 12, BLACK); rect(lens, 5, 5, 10, 10, (40, 60, 110, A)); rect(lens, 6, 6, 7, 7, (180, 210, 255, A)); rect(lens, 12, 1, 14, 3, BRIGHT); save('redalert_camera_front', lens)

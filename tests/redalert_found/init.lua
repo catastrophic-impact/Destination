@@ -1,6 +1,6 @@
 local function log(s) core.log("action", "[REDALERT_TEST] " .. s) end
 local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. name .. (extra and (" (" .. extra .. ")") or "")) end
-local function ENT(id) return "mcl_minecarts:redalert_" .. id .. "_minecart" end
+local function ENT() return "mcl_minecarts:redalert_bot_minecart" end
 redalert.CHOP_SLOW, redalert.MINE_SLOW = 0.01, 0.01
 core.register_on_joinplayer(function(player)
 	if player:get_player_name() ~= "tester" then return end
@@ -38,14 +38,14 @@ core.register_on_joinplayer(function(player)
 			track(64, 24); N(P(12, 0, 65), "mcl_farming:soil_wet"); N(P(12, 1, 65), "mcl_farming:wheat"); N(P(5, 1, 64), "redalert:station_rail"); N(P(5, 1, 63), "redalert:battery_0")
 			core.after(1, function()
 				redalert.set_battery(P(5, 1, 7), 500, false); redalert.set_battery(P(4, 1, 55), 500, false); redalert.set_battery(P(5, 1, 63), 500, false)
-				local oa, a = cart("forester", 0, 200, "mcl_tools:axe_netherite", "axe")
-				local ob, b = cart("forester", 8, 200, "mcl_tools:axe_netherite", "axe")
-				local oc, c = cart("forester", 16, 105, "mcl_tools:axe_netherite", "axe")
-				local od, d = cart("forester", 24, 130, "mcl_tools:axe_netherite", "axe")
-				local om, m = cart("miner", 32, 200, "mcl_tools:pick_netherite", "pick"); redalert.cart_give_tool(m, "track", "mcl_minecarts:rail 8")
-				local oh, h = cart("harvest", 40, 200, "mcl_farming:hoe_netherite", "hoe")
-				local om2, m2 = cart("miner", 56, 190, "mcl_tools:pick_netherite", "pick"); redalert.cart_give_tool(m2, "track", "mcl_minecarts:rail 8")
-				local oh2, h2 = cart("harvest", 64, 190, "mcl_farming:hoe_netherite", "hoe")
+				local oa, a = cart("forester", 0, 200, "mcl_tools:axe_netherite", "tool")
+				local ob, b = cart("forester", 8, 200, "mcl_tools:axe_netherite", "tool")
+				local oc, c = cart("forester", 16, 105, "mcl_tools:axe_netherite", "tool")
+				local od, d = cart("forester", 24, 130, "mcl_tools:axe_netherite", "tool")
+				local om, m = cart("miner", 32, 200, "mcl_tools:pick_netherite", "tool"); redalert.cart_give_tool(m, "track", "mcl_minecarts:rail 8")
+				local oh, h = cart("harvest", 40, 200, "mcl_farming:hoe_netherite", "tool")
+				local om2, m2 = cart("miner", 56, 190, "mcl_tools:pick_netherite", "tool"); redalert.cart_give_tool(m2, "track", "mcl_minecarts:rail 8")
+				local oh2, h2 = cart("harvest", 64, 190, "mcl_farming:hoe_netherite", "tool")
 				go(m2); go(h2)
 				c._redalert_found, c._redalert_trip = true, 500 -- 101 held back, a 10 log tree leaves too little
 				d._redalert_found, d._redalert_trip = true, 500

@@ -1,6 +1,6 @@
 local function log(s) core.log("action", "[REDALERT_TEST] " .. s) end
 local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. name .. (extra and (" (" .. extra .. ")") or "")) end
-local ENT = "mcl_minecarts:redalert_miner_minecart"
+local ENT = "mcl_minecarts:redalert_bot_minecart"
 redalert.MINE_SLOW = 0.01
 local thrown = {} -- z of every experience throw
 local throw = mcl_experience.throw_xp
@@ -26,7 +26,7 @@ core.register_on_joinplayer(function(player)
 				local function cart(z, pick, rails)
 					local o = core.add_entity(P(1, 1, z), ENT); local e = o:get_luaentity()
 					e._railtype = core.get_item_group("mcl_minecarts:rail", "connect_to_raillike")
-					e._redalert_found = true; redalert.cart_give_battery(e, "copper", 200); redalert.cart_give_tool(e, "pick", pick)
+					e._redalert_found = true; redalert.cart_give_battery(e, "copper", 200); redalert.cart_give_tool(e, "tool", pick)
 					if rails > 0 then core.get_inventory({ type = "detached", name = "redalert_slots_" .. e._inv_id }):add_item("track", "mcl_minecarts:rail " .. rails) end
 					mcl_minecarts:set_velocity(e, vector.new(1, 0, 0), 3)
 					return o, e

@@ -1,12 +1,12 @@
--- Mining Cart: a charged, rolling cart that reaches the END of its track stops there and digs on. It breaks a tunnel 3 wide and 2 high: the block
--- ahead and the one above it, then the blocks to its left and right and the ones above them, lays a rail from its track slots in the cell ahead
--- and rolls into it. It does this one block at a time at 1/4 of a player's speed with the pickaxe or shovel in its slots (whichever is faster on
--- that block). Power is the time it works: a block costs as many power as the seconds the cart needs for it (at least 1). It digs only while its
--- charge also covers the trip back to the last Station Rail (1 power per 5 blocks); then it turns round and rolls back along its track.
--- It also turns back when a block is too hard for its tools, when the cell ahead has no floor or has liquid, when its storage is full or when it
--- has no more rails. Without a pickaxe/shovel, a battery or rails it does nothing.
-local S = core.get_translator("redalert")
-redalert.MINE_SLOW = 4 -- the cart works at 1/4 of a player's speed (tests lower it)
+-- Mining job (a pickaxe): a charged, rolling bot that reaches the END of its track stops there and digs on. It breaks a tunnel 3 wide
+-- and 2 high: the block ahead and the one above it, then the blocks to its left and right and the ones above them, lays a rail from its
+-- track slots in the cell ahead and rolls into it. It does this one block at a time at 1/4 of a player's speed with the pickaxe; dirt,
+-- gravel and the like go at pickaxe speed too. Power is the time it works: a block costs as many power as the seconds it needs (at
+-- least 1). It digs only while its charge also covers the trip back to the last Station Rail (1 power per 5 blocks); then it turns
+-- round and rolls back along its track. It also turns back when a block is too hard for the pickaxe, when the cell ahead has no floor
+-- or has liquid, when its storage is full or when it has no more rails.
+local B = ...
+redalert.MINE_SLOW = 4 -- the bot works at 1/4 of a player's speed (tests lower it)
 local hash = core.hash_node_position
 local SETTLE = 0.4
 local sides = { vector.new(1, 0, 0), vector.new(-1, 0, 0), vector.new(0, 0, 1), vector.new(0, 0, -1) }
@@ -58,17 +58,22 @@ local function mine_drops(name, tool)
 	return drops
 end
 
--- the best tool for a node: its stack and the seconds it needs; nil when neither tool can break it
+-- the pickaxe and the seconds it needs for a node; nil when it cannot break it. Blocks that are no pickaxe work (dirt, gravel, wood)
+-- count as if they were: the same speed on their hardness.
 local function best_tool(e, name, def)
-	local best, time
-	for _, list in ipairs({ "pick", "shovel" }) do
-		local tool = redalert.cart_tool(e, list)
-		if tool and mcl_autogroup.can_harvest(name, tool:get_name()) then -- Mineclonia's own rule for which tool breaks what
-			local dp = core.get_dig_params(def.groups, tool:get_tool_capabilities())
-			if dp.diggable and (not time or dp.time < time) then best, time = tool, dp.time end
-		end
+	local tool = redalert.cart_tool(e, "tool")
+	if not tool then return end
+	local time
+	if (def.groups.pickaxey or 0) > 0 then
+		if not mcl_autogroup.can_harvest(name, tool:get_name()) then return end -- Mineclonia's own rule for which tool breaks what
+		local dp = core.get_dig_params(def.groups, tool:get_tool_capabilities())
+		time = dp.diggable and dp.time
+	else
+		local groups = tool:get_definition()._mcl_diggroups
+		local speed, hard = groups and groups.pickaxey and groups.pickaxey.speed, def._mcl_hardness or 0
+		time = speed and hard >= 0 and 1.5 * hard / speed
 	end
-	if best then return best, math.max(0.2, time * redalert.MINE_SLOW) end
+	if time then return tool, math.max(0.2, time * redalert.MINE_SLOW) end
 end
 
 -- the cells to clear for one step forward from rail cell c heading dir (ahead first, then left and right, each with the one above)
@@ -185,7 +190,7 @@ local function work(e, dtime)
 			return true
 		end
 		if job.wait > 0 then return true end
-		if not (redalert.cart_tool(e, "pick") or redalert.cart_tool(e, "shovel")) or e._redalert_charge <= 0 then return true end
+		if not redalert.cart_tool(e, "tool") or e._redalert_charge <= 0 then return true end
 		if job.dig then
 			local d = job.dig
 			job.dig = nil
@@ -224,7 +229,7 @@ local function work(e, dtime)
 	end
 	if not dir or track_ahead(rail, dir) then return false end -- not the end of the track
 	if math.abs(pos.x - rail.x) > 0.6 or math.abs(pos.z - rail.z) > 0.6 then return false end
-	if not (redalert.cart_tool(e, "pick") or redalert.cart_tool(e, "shovel")) then return false end
+	if not redalert.cart_tool(e, "tool") then return false end
 	local slots = core.get_inventory({ type = "detached", name = "redalert_slots_" .. e._inv_id })
 	if not slots or not slots:contains_item("track", ItemStack("mcl_minecarts:rail")) then return false end
 	stop_at(e, rail)
@@ -232,32 +237,13 @@ local function work(e, dtime)
 	return true
 end
 
-local load_side, load_top = "redalert_cart_miner_side.png", "redalert_cart_miner_top.png"
-local cart = {
-	id = "miner",
-	description = S("Mining Cart"),
-	tt_help = S("Red cart that digs a tunnel at the end of its track and lays rails"),
-	longdesc = S("A red cart that digs. When it rolls to the end of its track with charge, a pickaxe or shovel and rails, it stops and digs on: the block ahead and the one above it, then the blocks to its left and right and the ones above them (a tunnel 3 wide and 2 high), lays a rail from its track slots and rolls into the new cell. It works at a quarter of a player's speed with the tool in its slots, and power is the time it works: a block costs as many power as the seconds it takes. It keeps enough charge to roll back to the Station Rail it came from (1 power per 5 blocks) and turns back when its charge runs low, when a block is too hard for its tools, when there is no floor or liquid ahead, when its storage is full or when it has no rails. It digs nothing until it has stopped at a powered Station Rail once, and does nothing without a battery, a tool or rails. With the Pick up track on way back box ticked it takes up the rails it laid as it rolls home. Ore in the tunnel is collected as if you had mined it, Fortune and Silk Touch included, and experience orbs are left where it dug. It comes with a wooden pickaxe and shovel; better tools dig harder blocks and faster. Sneak and punch to pick it up."),
-	mesh_of = "mcl_minecarts:tnt_minecart",
-	textures = { load_top, load_top, load_side, load_side, load_side, load_side },
-	slots = 27,
-	recipe = { "mcl_minecarts:minecart", "mcl_chests:chest", "mcl_redstone:redstone", "mcl_tools:pick_wood", "mcl_tools:shovel_wood" },
-	tools = {
-		{ list = "pick", group = "pickaxe", label = S("Pickaxe"), start = "mcl_tools:pick_wood" },
-		{ list = "shovel", group = "shovel", label = S("Shovel"), start = "mcl_tools:shovel_wood" },
-		{ list = "track", item = "mcl_minecarts:rail", size = 3, label = S("Track") },
-	},
-	checks = { { key = "pickup", label = S("Pick up track on way back") } },
+B.add_job({
+	id = "mining",
+	name = B.S("Mining"),
+	accepts = function(item) return core.get_item_group(item, "pickaxe") > 0 end,
 	work = work,
-}
-redalert.register_cart(cart)
-
-redalert.register_bot(cart, {
-	id = "mining_bot", item = "redalert:mining_bot",
-	description = S("Mining Bot"),
-	tt_help = S("Rides the rails and digs a tunnel at the end of its track"),
-	longdesc = S("It does the same job as the Mining Cart, by the same rules, but as a hovering robot that turns to what it works on. Built at the Bot Station. Place it on a rail; it needs a cart battery and a pickaxe or shovel and rails in its window (it comes without). Sneak and punch to pick it up."),
-	image = "redalert_mining_bot_item.png",
 	look_at = function(e) local job = e._redalert_job; return job and job.at end,
 	swings = true,
+	check = { key = "pickup", label = B.S("Pick up track on way back") },
+	track = true,
 })

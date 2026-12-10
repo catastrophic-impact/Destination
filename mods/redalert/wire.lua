@@ -157,7 +157,6 @@ core.register_on_placenode(function(pos, newnode) if not wireflag_tab[newnode.na
 core.register_on_dignode(function(pos, oldnode) if not wireflag_tab[oldnode.name] then update_around(pos) end end)
 
 core.register_craft({
-	type = "shapeless",
 	output = "redalert:wire 4",
-	recipe = { "mcl_copper:copper_ingot", "mcl_redstone:redstone" },
+	recipe = { { "mcl_copper:copper_ingot" }, { "mcl_redstone:redstone" } },
 })

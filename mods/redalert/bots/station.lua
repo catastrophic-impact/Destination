@@ -1,5 +1,5 @@
 -- Bot Station: builds bots from parts. A machine on a power network: 1 power per second of work. The parts are laid
--- out in the grid like a crafting recipe. It builds every bot of redalert.bot_list (carts.lua: register_bot).
+-- out in the grid like a crafting recipe. It builds every bot of B.bots (a dropdown picks one once there are several).
 local B = ...
 local S = B.S
 local F = core.formspec_escape
@@ -9,7 +9,7 @@ local SECS = 10
 local IRON, DUST, WIRE, GEM = "mcl_core:iron_ingot", "mcl_redstone:redstone", "redalert:wire", "mcl_core:diamond"
 -- the 3x3 grid, row by row ("" = empty)
 local SHAPE = { "", WIRE, "", DUST, GEM, DUST, IRON, IRON, IRON }
-for i, spec in ipairs(redalert.bot_list) do B.bots[i] = { name = spec.description, item = spec.item, shape = SHAPE } end
+for _, bot in ipairs(B.bots) do bot.shape = bot.shape or SHAPE end
 
 local function chosen(meta) return B.bots[meta:get_int("choice")] or B.bots[1] end
 
@@ -36,7 +36,7 @@ local function refresh(pos, state)
 	local fs = {
 		"formspec_version[4]", "size[11.75,11.4]",
 		label(0.375, 0.375, S("Bot Station")),
-		"dropdown[0.375,0.75;4,0.8;bot;" .. table.concat(names, ",") .. ";" .. at .. ";true]",
+		#B.bots > 1 and ("dropdown[0.375,0.75;4,0.8;bot;" .. table.concat(names, ",") .. ";" .. at .. ";true]") or "",
 		slot("grid", 0.375, 1.85, 3, 3),
 		"image[4.4,3.1;1.5,1;gui_furnace_arrow_bg.png^[lowpart:" .. math.floor(meta:get_int("progress") / SECS * 100) .. ":gui_furnace_arrow_fg.png^[transformR270]",
 		slot("out", 6.4, 3.1, 1, 1),

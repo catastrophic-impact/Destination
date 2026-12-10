@@ -1,6 +1,6 @@
 local function log(s) core.log("action", "[REDALERT_TEST] " .. s) end
 local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. name .. (extra and (" (" .. extra .. ")") or "")) end
-local ENT = "mcl_minecarts:redalert_miner_minecart"
+local ENT = "mcl_minecarts:redalert_bot_minecart"
 redalert.MINE_SLOW = 0.01
 core.register_on_joinplayer(function(player)
 	if player:get_player_name() ~= "tester" then return end
@@ -22,7 +22,7 @@ core.register_on_joinplayer(function(player)
 					local o = core.add_entity(P(3, 1, z), ENT); local e = o:get_luaentity()
 					e._railtype = core.get_item_group("mcl_minecarts:rail", "connect_to_raillike")
 					e._redalert_found = true; e._redalert_opts = { pickup = pickup }
-					redalert.cart_give_battery(e, "copper", 200); redalert.cart_give_tool(e, "pick", "mcl_tools:pick_netherite")
+					redalert.cart_give_battery(e, "copper", 200); redalert.cart_give_tool(e, "tool", "mcl_tools:pick_netherite")
 					redalert.cart_give_tool(e, "track", "mcl_minecarts:rail 4")
 					mcl_minecarts:set_velocity(e, vector.new(1, 0, 0), 3)
 					return o, e

@@ -14,7 +14,7 @@ core.register_on_joinplayer(function(player)
 				local near1, near2 = drop(P(8, 1, 1), "mcl_core:stick 3"), drop(P(14, 1, -1), "mcl_core:cobble 5")
 				local far, idle = drop(P(10, 1, 4), "mcl_core:stick 1"), drop(P(10, 1, 10), "mcl_core:stick 1")
 				local function cart(z, charge)
-					local obj = core.add_entity(P(1, 1, z), "mcl_minecarts:redalert_forester_minecart"); local e = obj:get_luaentity()
+					local obj = core.add_entity(P(1, 1, z), "mcl_minecarts:redalert_chest_minecart"); local e = obj:get_luaentity()
 					e._railtype = core.get_item_group("mcl_minecarts:rail", "connect_to_raillike")
 					redalert.cart_give_battery(e, "copper", charge); mcl_minecarts:set_velocity(e, vector.new(1, 0, 0), 3)
 					return obj, e

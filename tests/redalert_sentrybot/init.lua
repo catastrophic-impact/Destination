@@ -12,13 +12,14 @@ core.register_on_joinplayer(function(player)
 			for x = 0, 36 do core.set_node(P(x, 1, 0), { name = "mcl_minecarts:rail" }) end
 			core.after(2, function()
 				player:set_pos(P(10, 1, -5))
-				local e = core.add_entity(P(1, 1, 0), "mcl_minecarts:redalert_sentry_bot_minecart"):get_luaentity()
+				local e = core.add_entity(P(1, 1, 0), "mcl_minecarts:redalert_bot_minecart"):get_luaentity()
 				e._railtype = core.get_item_group("mcl_minecarts:rail", "connect_to_raillike")
 				e._redalert_opts = { owner = "tester" }
-				B.cart_targets(e)
+				B.targets(e)
 				redalert.cart_give_battery(e, "copper", 100)
+				redalert.cart_give_tool(e, "tool", "mcl_bows:bow")
 				core.after(1, function()
-					check("the cart exists with a full battery", e.object:is_valid() and e._redalert_charge == 100, tostring(e._redalert_charge))
+					check("the bot exists with a full battery", e.object:is_valid() and e._redalert_charge == 100, tostring(e._redalert_charge))
 					local spider = core.add_entity(P(12, 1, 6), "mobs_mc:spider")
 					local sl = spider:get_luaentity()
 					mcl_minecarts:set_velocity(e, vector.new(1, 0, 0), 3)
@@ -28,26 +29,26 @@ core.register_on_joinplayer(function(player)
 						check("it rode along the track", x > 15, ("x %.1f"):format(x))
 						local dead = not spider:is_valid() or (sl and (sl.dead or sl.health <= 0))
 						check("it killed the spider beside the track while riding", dead, ("charge %d, spider %s"):format(e._redalert_charge, tostring(sl and sl.health)))
-						check("rocks cost charge", e._redalert_charge < 95, tostring(e._redalert_charge))
+						check("bolts cost charge", e._redalert_charge < 95, tostring(e._redalert_charge))
 						-- window
 						player:set_pos(vector.offset(e.object:get_pos(), 0, 0, -2))
 						local before = e._redalert_opts.targets
-						B.show_cart_window(e, player)
-						check("the window opens for its owner", B.cart_open["tester"] and B.cart_open["tester"].e == e)
+						redalert.carts[e.name].window(e, player)
+						check("the window opens for its owner", B.sentry_open["tester"] and B.sentry_open["tester"].e == e)
 						-- picking it up keeps list and battery, placing again keeps the owner
 						local n = 0; for _ in pairs(before) do n = n + 1 end
 						redalert.cart_pick_up(e, player)
 						local stack
 						for _, o in ipairs(core.get_objects_inside_radius(player:get_pos(), 30)) do
 							local le = o:get_luaentity()
-							if le and le.name == "__builtin:item" and ItemStack(le.itemstring):get_name() == "redalert:sentry_bot" then stack = ItemStack(le.itemstring); o:remove() end
+							if le and le.name == "__builtin:item" and ItemStack(le.itemstring):get_name() == "redalert:bot" then stack = ItemStack(le.itemstring); o:remove() end
 						end
 						if core.is_creative_enabled("tester") then stack = stack or player:get_inventory():get_stack("main", 1) end
-						check("pick up gives the cart item", stack ~= nil and not stack:is_empty())
-						local item = core.registered_items["redalert:sentry_bot"]
+						check("pick up gives the bot item", stack ~= nil and not stack:is_empty())
+						local item = core.registered_items["redalert:bot"]
 						item.on_place(stack, player, { type = "node", under = P(20, 1, 0), above = P(20, 2, 0) })
 						local e2
-						for _, o in ipairs(core.get_objects_inside_radius(P(20, 1, 0), 3)) do local le = o:get_luaentity(); if le and le.name == "mcl_minecarts:redalert_sentry_bot_minecart" then e2 = le end end
+						for _, o in ipairs(core.get_objects_inside_radius(P(20, 1, 0), 3)) do local le = o:get_luaentity(); if le and le.name == "mcl_minecarts:redalert_bot_minecart" then e2 = le end end
 						check("placed again it keeps its owner, list and charge", e2 and e2._redalert_opts.owner == "tester" and next(e2._redalert_opts.targets) ~= nil and e2._redalert_charge > 0, e2 and tostring(e2._redalert_charge))
 						log("SCENARIO_DONE"); core.request_shutdown()
 					end)

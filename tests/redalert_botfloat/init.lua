@@ -14,7 +14,7 @@ core.register_on_joinplayer(function(player)
 			core.after(1, function() mcl_minecarts:set_velocity(e, vector.new(1, 0, 0), 3) end)
 			return obj
 		end
-		local bot, cart = ride("mcl_minecarts:redalert_sentry_bot_minecart", 4), ride("mcl_minecarts:redalert_sentry_minecart", 7)
+		local bot, cart = ride("mcl_minecarts:redalert_bot_minecart", 4), ride("mcl_minecarts:redalert_chest_minecart", 7)
 		local t, wrong, cart_set, far = 0, nil, false, 0
 		core.register_globalstep(function(dtime)
 			t = t + dtime

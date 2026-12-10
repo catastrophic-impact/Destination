@@ -1,66 +1,105 @@
 local function log(s) core.log("action", "[REDALERT_TEST] " .. s) end
 local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. name .. (extra and (" (" .. extra .. ")") or "")) end
-local PAIRS = { { "sentry", "sentry_bot" }, { "forester", "forester_bot" }, { "harvest", "farmer_bot" }, { "miner", "mining_bot" } }
+local ENT = "mcl_minecarts:redalert_bot_minecart"
+redalert.CHOP_SLOW, redalert.MINE_SLOW = 1, 0.5
+local B = redalert.bots
 core.register_on_joinplayer(function(player)
 	if player:get_player_name() ~= "tester" then return end
 	core.after(15, function()
-		for _, p in ipairs(PAIRS) do
-			local cart, bot = "redalert:" .. p[1] .. "_cart", "redalert:" .. p[2]
-			check(cart .. " has a crafting recipe, " .. bot .. " has none", core.get_all_craft_recipes(cart) ~= nil and core.get_all_craft_recipes(bot) == nil)
-		end
-		check("old items are gone", not core.registered_items["redalert:charge_pad"] and not core.registered_items["redalert:sentry_bot_broken"] and not core.registered_entities["redalert:sentry"])
-		local pos = vector.offset(vector.round(player:get_pos()), 3, 0, 0)
-		core.set_node(pos, { name = "redalert:bot_station" })
-		local def, meta = core.registered_nodes["redalert:bot_station"], core.get_meta(pos)
-		local inv = meta:get_inventory()
-		check("the station lists four bots", #redalert.bots.bots == 4, tostring(#redalert.bots.bots))
-		local function lay(list)
-			inv:set_stack("out", 1, ItemStack()); inv:set_list("grid", list)
-			for _ = 1, 10 do def._redalert_step(pos, true, true, function() end) end
-			local left = 0
-			for _, st in ipairs(inv:get_list("grid")) do left = left + st:get_count() end
-			return inv:get_stack("out", 1):get_name(), left
-		end
-		local function shape(n)
-			local l = {}
-			for i, name in ipairs({ "", "redalert:wire", "", "mcl_redstone:redstone", "mcl_core:diamond", "mcl_redstone:redstone", "mcl_core:iron_ingot", "mcl_core:iron_ingot", "mcl_core:iron_ingot" }) do
-				l[i] = ItemStack(name == "" and "" or name .. " " .. n)
-			end
-			return l
-		end
-		for i, bot in ipairs(redalert.bots.bots) do
-			meta:set_int("choice", i)
-			local out, left = lay(shape(2))
-			check("the station builds " .. bot.item .. " from the laid-out recipe, one of each slot", out == bot.item and left == 7, out .. " left " .. left)
-		end
-		local wrong = shape(1)
-		wrong[1], wrong[2] = wrong[2], wrong[1]
-		local out, left = lay(wrong)
-		check("a part in the wrong slot builds nothing", out == "" and left == 7, out .. " left " .. left)
-		local other
-		for name, d in pairs(core.registered_tools) do if (d.groups.axe or 0) > 0 and not name:find("^mcl_") then other = name; break end end
-		local base = vector.offset(vector.round(player:get_pos()), 0, 0, 4)
-		local function spawn(id, x)
-			local p = vector.offset(base, x, 0, 0)
-			core.set_node(p, { name = "mcl_minecarts:rail" })
-			local e = core.add_entity(p, "mcl_minecarts:redalert_" .. id .. "_minecart"):get_luaentity()
-			redalert.cart_slots_inv(e)
-			return e
-		end
+		local base = vector.offset(vector.round(player:get_pos()), 0, 30, 0)
+		local function P(x, y, z) return vector.offset(base, x, y, z) end
+		local function N(p, n) core.set_node(p, { name = n }) end
+		player:set_pos(P(10, 12, -6))
 		core.after(1, function()
-			local cart, bot = spawn("forester", 0), spawn("forester_bot", 3)
+			for x = -3, 30 do for z = -4, 28 do N(P(x, -1, z), "mcl_core:stone"); N(P(x, 0, z), "mcl_core:dirt"); for y = 1, 14 do N(P(x, y, z), "air") end end end
+			local spec = redalert.carts[ENT]
+			-- registration and the Bot Station
+			check("the job carts are gone", not core.registered_items["redalert:forester_cart"] and not core.registered_items["redalert:sentry_cart"] and not core.registered_items["redalert:forester_bot"] and core.registered_items["redalert:chest_cart"] ~= nil)
+			check("the bot has no crafting recipe", core.get_all_craft_recipes("redalert:bot") == nil)
+			N(P(-2, 1, -2), "redalert:bot_station")
+			local def, inv = core.registered_nodes["redalert:bot_station"], core.get_meta(P(-2, 1, -2)):get_inventory()
+			local list = {}
+			for i, name in ipairs({ "", "redalert:wire", "", "mcl_redstone:redstone", "mcl_core:diamond", "mcl_redstone:redstone", "mcl_core:iron_ingot", "mcl_core:iron_ingot", "mcl_core:iron_ingot" }) do list[i] = ItemStack(name) end
+			inv:set_list("grid", list)
+			for _ = 1, 10 do def._redalert_step(P(-2, 1, -2), true, true, function() end) end
+			check("the Bot Station builds the bot", inv:get_stack("out", 1):get_name() == "redalert:bot", inv:get_stack("out", 1):get_name())
+
+			local function track(z, x2) for x = 0, x2 do N(P(x, 1, z), "mcl_minecarts:rail") end end
+			local function bot(x, z, charge, item)
+				local o = core.add_entity(P(x, 1, z), ENT); local e = o:get_luaentity()
+				e._railtype = core.get_item_group("mcl_minecarts:rail", "connect_to_raillike")
+				redalert.cart_give_battery(e, "copper", charge)
+				if item then redalert.cart_give_tool(e, "tool", item) end
+				return o, e
+			end
+			local function go(e) mcl_minecarts:set_velocity(e, vector.new(1, 0, 0), 3) end
+			local function cargo(e, name) local n = 0; for _, s in ipairs(mcl_entity_invs.load_inv(e, 27):get_list("main")) do if not name or s:get_name() == name then n = n + s:get_count() end end return n end
+			-- z 0: loot bot over dropped items
+			track(0, 24)
+			-- z 6: station with a chest beside it
+			track(6, 14); N(P(4, 1, 6), "redalert:station_rail"); N(P(4, 1, 5), "redalert:battery_0"); N(P(4, 1, 7), "mcl_chests:chest_small")
+			core.registered_nodes["mcl_chests:chest_small"].on_construct(P(4, 1, 7))
+			-- z 12: pickaxe at the end of a track facing dirt
+			track(12, 6); for y = 1, 2 do for z = 11, 13 do N(P(7, y, z), "mcl_core:dirt") end end
+			-- z 20: a tree, the axe is taken out while it chops
+			track(20, 24)
+			for y = 1, 6 do N(P(12, y, 21), "mcl_trees:tree_oak") end
+			for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 1, 1 }, { -1, 1 } }) do N(P(12 + d[1], 6, 21 + d[2]), "mcl_trees:leaves_oak") end
+			N(P(12, 7, 21), "mcl_trees:leaves_oak")
 			core.after(1, function()
-				check("a cart comes with its wooden axe, a bot without", redalert.cart_tool(cart, "axe") ~= nil and redalert.cart_tool(bot, "axe") == nil)
-				check("a cart looks like a cart, a bot like a robot", cart.object:get_properties().mesh ~= "redalert_bot.b3d" and bot.object:get_properties().mesh == "redalert_bot.b3d")
-				local name = redalert.cart_slots_name(bot)
-				local slots = core.get_inventory({ type = "detached", name = name })
-				player:set_pos(bot.object:get_pos())
-				-- ask the slot's own permission rule, as a player's drag would
-				local cb = core.detached_inventories[name]
-				check("a bot takes a game axe", cb.allow_put(slots, "axe", 1, ItemStack("mcl_tools:axe_iron"), player) == 1)
-				if other then check("a bot refuses an axe from a mod", cb.allow_put(slots, "axe", 1, ItemStack(other), player) == 0, other)
-				else log("NOTE no non-game axe registered, refusal not tested") end
-				log("SCENARIO_DONE"); core.request_shutdown()
+				redalert.set_battery(P(4, 1, 5), 500, false)
+				local lo, le = bot(1, 0, 100)
+				core.add_item(P(10, 1, 1), "mcl_core:cobble 5")
+				local so, se = bot(1, 6, 100)
+				local cargo_inv = mcl_entity_invs.load_inv(se, 27)
+				cargo_inv:add_item("main", "mcl_core:cobble 70"); cargo_inv:add_item("main", "mcl_trees:sapling_oak 20"); mcl_entity_invs.save_inv(se)
+				local mo, me = bot(3, 12, 200, "mcl_tools:pick_wood")
+				redalert.cart_give_tool(me, "track", "mcl_minecarts:rail 4"); me._redalert_found = true
+				local fo, fe = bot(8, 20, 200, "mcl_tools:axe_wood")
+				fe._redalert_found = true
+				local function logs() return #core.find_nodes_in_area(P(12, 1, 21), P(12, 6, 21), { "mcl_trees:tree_oak" }) end
+				core.after(0.5, function() go(le); go(se); go(me); go(fe) end)
+				local swapped, left_at_swap
+				local function wait_chop()
+					if fe._redalert_job and logs() < 6 and logs() > 0 then
+						swapped, left_at_swap = true, logs()
+						redalert.cart_slots_inv(fe):set_stack("tool", 1, ItemStack())
+					elseif logs() > 0 then core.after(0.2, wait_chop) end
+				end
+				wait_chop()
+				core.after(30, function()
+					check("an empty bot is the loot bot and picks up items", cargo(le, "mcl_core:cobble") == 5, tostring(cargo(le, "mcl_core:cobble")))
+					local chest = core.get_meta(P(4, 1, 7)):get_inventory()
+					check("at a station it empties into the chest beside the rail", cargo(se, "mcl_core:cobble") == 0 and chest:contains_item("main", "mcl_core:cobble 70"), tostring(cargo(se, "mcl_core:cobble")))
+					check("it keeps 16 saplings", cargo(se, "mcl_trees:sapling_oak") == 16 and chest:contains_item("main", "mcl_trees:sapling_oak 4"), tostring(cargo(se, "mcl_trees:sapling_oak")))
+					check("and drives on", so:get_pos().x - base.x > 6, ("x %.1f"):format(so:get_pos().x - base.x))
+					check("a pickaxe digs dirt", core.get_node(P(7, 1, 12)).name == "mcl_minecarts:rail" and cargo(me, "mcl_core:dirt") >= 2, core.get_node(P(7, 1, 12)).name .. " dirt " .. cargo(me, "mcl_core:dirt"))
+					check("taking the axe out mid-tree leaves no half tree", swapped and logs() == 0, "swapped at " .. tostring(left_at_swap) .. ", logs left " .. logs())
+					check("and the bot rides on as a loot bot", fo:get_pos().x - base.x > 13 and B.job(fe).id == "loot", ("x %.1f job %s"):format(fo:get_pos().x - base.x, B.job(fe).id))
+					-- tool slot rules, asked as a player's drag would
+					player:set_pos(lo:get_pos())
+					local name = redalert.cart_slots_name(le)
+					local slots, cb = core.get_inventory({ type = "detached", name = name }), core.detached_inventories[name]
+					local function takes(item) return cb.allow_put(slots, "tool", 1, ItemStack(item), player) == 1 end
+					for item, job in pairs({ ["mcl_tools:axe_iron"] = "forestry", ["mcl_farming:hoe_iron"] = "farming", ["mcl_tools:pick_iron"] = "mining", ["mcl_bows:bow"] = "sentry", ["mcl_bows:crossbow"] = "sentry" }) do
+						local ok = takes(item)
+						redalert.cart_give_tool(le, "tool", item)
+						check(item .. " gives the " .. job .. " job", ok and B.job(le).id == job, B.job(le).id)
+					end
+					redalert.cart_give_tool(le, "tool", "")
+					check("it refuses a sword, a shovel and a power bow", not takes("mcl_tools:sword_iron") and not takes("mcl_tools:shovel_iron") and not takes("redalert:power_bow_iron"))
+					le._redalert_opts = { owner = "somebody" }
+					check("an unarmed bot is open to others", spec.may(le, player))
+					redalert.cart_give_tool(le, "tool", "mcl_bows:bow")
+					check("an armed bot only to its owner", not spec.may(le, player))
+					le._redalert_opts.owner = "tester"
+					spec.window(le, player)
+					check("an armed bot shows the attack list window", B.sentry_open.tester ~= nil)
+					redalert.cart_give_tool(le, "tool", "mcl_tools:axe_iron")
+					spec.window(le, player)
+					check("with a tool it shows the storage window", B.sentry_open.tester == nil and le._inv_open == true)
+					log("SCENARIO_DONE"); core.request_shutdown()
+				end)
 			end)
 		end)
 	end)

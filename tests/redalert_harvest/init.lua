@@ -1,6 +1,6 @@
 local function log(s) core.log("action", "[REDALERT_TEST] " .. s) end
 local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. name .. (extra and (" (" .. extra .. ")") or "")) end
-local ENT = "mcl_minecarts:redalert_harvest_minecart"
+local ENT = "mcl_minecarts:redalert_bot_minecart"
 local function count(list, match) local n = 0; for _, s in ipairs(list or {}) do if s:get_name():find(match) then n = n + s:get_count() end end return n end
 core.register_on_joinplayer(function(player)
 	if player:get_player_name() ~= "tester" then return end
@@ -59,18 +59,17 @@ core.register_on_joinplayer(function(player)
 				end)
 				local od = core.add_entity(P(1, 1, 26), ENT); local ed = od:get_luaentity()
 				ed._railtype = core.get_item_group("mcl_minecarts:rail", "connect_to_raillike")
-				ed._redalert_found = true; redalert.cart_give_battery(ed, "copper", 200); redalert.cart_give_tool(ed, "hoe", "mcl_farming:hoe_netherite")
+				ed._redalert_found = true; redalert.cart_give_battery(ed, "copper", 200); redalert.cart_give_tool(ed, "tool", "mcl_farming:hoe_netherite")
 				mcl_minecarts:set_velocity(ed, vector.new(1, 0, 0), 3)
 				local oa = core.add_entity(P(1, 1, 0), ENT); local ea = oa:get_luaentity()
 				ea._railtype = core.get_item_group("mcl_minecarts:rail", "connect_to_raillike")
-				ea._redalert_found = true; redalert.cart_give_battery(ea, "copper", 200); redalert.cart_give_tool(ea, "hoe", "mcl_farming:hoe_iron")
+				ea._redalert_found = true; redalert.cart_give_battery(ea, "copper", 200); redalert.cart_give_tool(ea, "tool", "mcl_farming:hoe_iron")
 				local ob = core.add_entity(P(1, 1, 20), ENT); local eb = ob:get_luaentity()
 				eb._railtype = ea._railtype
-				eb._redalert_found = true; redalert.cart_give_battery(eb, "diamond", 750); redalert.cart_give_tool(eb, "hoe", "mcl_farming:hoe_netherite"); eb._redalert_opts = { till = true }
+				eb._redalert_found = true; redalert.cart_give_battery(eb, "diamond", 750); redalert.cart_give_tool(eb, "tool", "mcl_farming:hoe_netherite"); eb._redalert_opts = { till = true }
 				local oc = core.add_entity(P(36, 1, 10), ENT); local ec = oc:get_luaentity()
 				core.after(0.5, function()
-					local t = ec and redalert.cart_tool(ec, "hoe")
-					check("a new cart starts with a wooden hoe and no battery", t and t:get_name() == "mcl_farming:hoe_wood" and ec._redalert_cap == 0)
+					check("a new bot starts with no tool and no battery", ec and redalert.cart_tool(ec, "tool") == nil and ec._redalert_cap == 0)
 					oc:remove()
 				end)
 				mcl_minecarts:set_velocity(ea, vector.new(1, 0, 0), 3)

@@ -2,15 +2,15 @@
 local storage = core.get_mod_storage()
 local function log(s) core.log("action", "[TESTWORLD] " .. s) end
 local G = 8 -- flat ground level; rails sit on G + 1
-local CART = "mcl_minecarts:redalert_forester_minecart"
+local CART = "mcl_minecarts:redalert_bot_minecart"
 local function P(x, y, z) return vector.new(x, G + y, z) end
 local function N(p, name, p2) core.set_node(p, { name = name, param2 = p2 or 0 }) end
 local guide = {
 	"SHOWCASE: a Creative world (you can fly), always daytime. /guide = this text, /tests = what to test, /hub = start. Gear and bots only use power for real in Survival (HQ > Game mode).",
 	"TEST YARD (west): /gear /grind /sort /farm /bots /mine /wires, plus /cameras and /show.",
 	"Supply chest: right here, next to where you start.",
-	"NORTH: the forest loop. A Forester Cart charges on the Station Rail, then runs the loop, chops and replants. Its barrel is the open one in the ground just south of the station.",
-	"NORTH-WEST of the loop: a log wall with no leaves. The cart must leave it alone.",
+	"NORTH: the forest loop. A bot with an axe charges on the Station Rail, then runs the loop, chops and replants. Its barrel is the open one in the ground just south of the station.",
+	"NORTH-WEST of the loop: a log wall with no leaves. The bot must leave it alone.",
 	"SOUTH: a back-and-forth line with a Station Rail at both ends; the east end unloads into a barrel. Put a cart on it facing the way it should go.",
 	"WEST: a short practice line with one Station Rail: try placing carts facing different ways, and the screwdriver on a waiting cart.",
 	"/show: one of every Red Alert block and cart, placed and named, with chests holding one of each.",
@@ -49,7 +49,6 @@ local function cart(pos, dir, saplings)
 end
 
 ---------------------------------------------------------------- one of everything, and the camera setups (east of the start)
-local CARTS = { ["redalert:forester_cart"] = true }
 local function items()
 	local list = {}
 	for name, def in pairs(core.registered_items) do
@@ -229,7 +228,7 @@ end
 
 local function farm_station()
 	local z = 18
-	sign(-45, 4, z, "HARVEST CART: waits for your punch (west)")
+	sign(-45, 4, z, "FARM BOT: waits for your punch (west)")
 	line(-62, -45, z)
 	station(-44, z); power(-43, z)
 	station(-63, z); power(-64, z)
@@ -238,8 +237,8 @@ local function farm_station()
 		for _, dz in ipairs({ -2, -1, 1 }) do N(P(x, 0, z + dz), "mcl_farming:soil_wet"); N(P(x, 1, z + dz), "mcl_farming:wheat") end
 	end
 	sign(-55, 2.4, z - 2, "this row is 2 from the track: must stay")
-	N(P(-47, 0, z + 1), "mcl_core:sand"); N(P(-47, 1, z + 1), "mcl_core:cactus"); sign(-47, 2.6, z + 1, "cart must drive past")
-	carts.farm = yard_cart("harvest", P(-44, 1, z), vector.new(-1, 0, 0), { hoe = "mcl_farming:hoe_iron" })
+	N(P(-47, 0, z + 1), "mcl_core:sand"); N(P(-47, 1, z + 1), "mcl_core:cactus"); sign(-47, 2.6, z + 1, "bot must drive past")
+	carts.farm = yard_cart("bot", P(-44, 1, z), vector.new(-1, 0, 0), { tool = "mcl_farming:hoe_iron" })
 end
 
 local function bots_station()
@@ -247,20 +246,20 @@ local function bots_station()
 	sign(x, 4, z, "BOTS: Bot Station and supply chest; bots ride rails; /husk gives a target")
 	for dx = -4, 4 do for dz = -2, 3 do N(P(x + dx, 0, z + dz), "mcl_core:stonebrick") end end
 	N(P(x, 1, z), "redalert:bot_station", 0); battery(P(x, 1, z + 1)); generator(P(x + 1, 1, z + 1))
-	chest(x + 3, 1, z, { "redalert:sentry_bot", "redalert:forester_bot", "redalert:farmer_bot", "redalert:mining_bot", "redalert:sentry_cart", "redalert:cell_iron 4", "redalert:cell_diamond",
-		"mcl_core:iron_ingot 32", "mcl_redstone:redstone 32", "redalert:wire 8", "mcl_core:diamond 8", "mcl_minecarts:rail 64", "mcl_tools:axe_iron", "mcl_farming:hoe_iron", "mcl_tools:pick_iron", "mcl_tools:shovel_iron", "redalert:bot_station" })
+	chest(x + 3, 1, z, { "redalert:bot", "redalert:bot", "redalert:bot", "redalert:bot", "redalert:bot", "redalert:cell_iron 4", "redalert:cell_diamond",
+		"mcl_core:iron_ingot 32", "mcl_redstone:redstone 32", "redalert:wire 8", "mcl_core:diamond 8", "mcl_minecarts:rail 64", "mcl_tools:axe_iron", "mcl_farming:hoe_iron", "mcl_tools:pick_iron", "mcl_bows:bow", "redalert:bot_station" })
 	sign(x + 3, 2.2, z, "bots, parts, tools, rails")
 end
 
 local function mine_station()
 	local z = 28
-	sign(-60, 4, z, "MINING CART: waits for your punch (west)")
+	sign(-60, 4, z, "MINING BOT: waits for your punch (west)")
 	for x = -90, -71 do for dz = -3, 3 do for y = 1, 5 do N(P(x, y, z + dz), "mcl_core:stone") end end end
 	for _, o in ipairs({ { -72, 1, 0, "mcl_core:stone_with_coal" }, { -72, 2, 1, "mcl_core:stone_with_coal" }, { -73, 1, -1, "mcl_core:stone_with_iron" }, { -74, 2, 0, "mcl_core:stone_with_diamond" },
 		{ -75, 1, 1, "mcl_core:stone_with_redstone" }, { -76, 2, -1, "mcl_core:stone_with_coal" }, { -77, 1, 0, "mcl_core:stone_with_lapis" } }) do N(P(o[1], o[2], z + o[3]), o[4]) end
 	line(-70, -61, z)
 	station(-60, z); power(-59, z)
-	carts.mine = yard_cart("miner", P(-60, 1, z), vector.new(-1, 0, 0), { pick = "mcl_tools:pick_iron", shovel = "mcl_tools:shovel_iron", track = "mcl_minecarts:rail 64" })
+	carts.mine = yard_cart("bot", P(-60, 1, z), vector.new(-1, 0, 0), { tool = "mcl_tools:pick_iron", track = "mcl_minecarts:rail 64" })
 end
 
 local function wire_station()
@@ -315,9 +314,7 @@ local function build()
 	N(chest, "mcl_chests:chest_small", 0)
 	local inv = core.get_meta(chest):get_inventory()
 	inv:set_size("main", 27)
-	local charged = ItemStack("redalert:forester_cart"); charged:get_meta():set_int("charge", 200)
-	inv:add_item("main", charged)
-	for _, item in ipairs({ "redalert:forester_cart", "redalert:forester_cart", "mcl_minecarts:minecart", "mcl_minecarts:chest_minecart", "mcl_minecarts:hopper_minecart",
+	for _, item in ipairs({ "redalert:bot", "redalert:bot", "redalert:cell_iron 4", "redalert:chest_cart", "mcl_minecarts:minecart", "mcl_minecarts:chest_minecart", "mcl_minecarts:hopper_minecart",
 		"screwdriver:screwdriver", "mcl_tools:axe_iron", "mcl_core:coal_lump 64", "mcl_trees:sapling_oak 32", "mcl_trees:sapling_birch 32", "mcl_bone_meal:bone_meal 64",
 		"mcl_minecarts:rail 64", "mcl_minecarts:golden_rail 16", "redalert:station_rail 16", "redalert:battery_0 8", "redalert:wire 64", "redalert:generator 4",
 		"redalert:solar 8", "redalert:power_hopper 8", "mcl_hoppers:hopper 4", "mcl_chests:chest 16", "mcl_redstone_torch:redstone_torch_on 16" }) do
@@ -327,7 +324,7 @@ local function build()
 	screens()
 	yard()
 	local o, e = cart(P(0, 1, 8), vector.new(1, 0, 0), 4)
-	redalert.cart_give_battery(e, "iron"); redalert.cart_give_tool(e, "axe", "mcl_tools:axe_iron")
+	redalert.cart_give_battery(e, "iron"); redalert.cart_give_tool(e, "tool", "mcl_tools:axe_iron")
 	return o, e
 end
 
@@ -405,12 +402,12 @@ local TESTS = {
 	"3. /cameras: right-click a screen > Motion; tick Monsters, Animals, Carts. Red outline and the lamp on top should react. Check picture, aim, swivel, view, zoom key (Z), lag.",
 	"4. /grind: try the inputs; 2 flour side by side make bread. Check the recipe book entries and its search.",
 	"5. /sort: put samples in the hopper's five slots, then move mixed items into the top chest. Only matches should reach the barrel below.",
-	"6. /farm: punch the cart west. It should work only the rows touching the track and drive past the cactus.",
-	"7. /mine: punch the cart west. Ore collected, XP orbs left. Then open it, tick Pick up track, and watch the next trip.",
+	"6. /farm: punch the bot west. It should work only the rows touching the track and drive past the cactus.",
+	"7. /mine: punch the bot west. Ore collected, XP orbs left. Then open it, tick Pick up track, and watch the next trip.",
 	"8. /wires: does the wire look joined at floor-wall and wall-ceiling corners, and is the lamp lit? Check the wire's inventory icon colour.",
-	"9. North of start: the Forester loop (chopping sound and particles). Swap in the 30-power Iron Cart Battery (/gear, nearly empty chest): it should still get home.",
-	"10. West of start: place a new Forester on the line; give it a cart battery; it should only work after a Station Rail stop and your punch.",
-	"11. /bots: lay rails, put a Sentry Bot from the chest on them, give it an Iron Cell, punch it, type /husk: it should turn to the husk and throw rocks while riding. Try the other bots with a tool from the chest; build one at the Bot Station.",
+	"9. North of start: the forest loop (chopping sound and particles). Swap in the 30-power Iron Cart Battery (/gear, nearly empty chest): it should still get home.",
+	"10. West of start: place a new bot on the line; give it a cart battery and an axe; it should only work after a Station Rail stop and your punch.",
+	"11. /bots: lay rails, put a bot from the chest on them, give it a cell and a bow, punch it, type /husk: it should turn to the husk and shoot bolts while riding. Swap the bow for an axe, hoe or pickaxe, or nothing (loot); put a chest beside a powered Station Rail and watch it unload; build one at the Bot Station.",
 }
 core.register_chatcommand("tests", { description = "Showcase: what to test", func = function(name) for _, l in ipairs(TESTS) do core.chat_send_player(name, l) end return true end })
 for cmd, t in pairs({ gear = { -42, -14 }, grind = { -45, 0 }, sort = { -57, 0 }, farm = { -43, 15 }, bots = { -30, 22, 0 }, mine = { -62, 24 }, wires = { -73, -17, 45 } }) do

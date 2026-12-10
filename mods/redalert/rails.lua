@@ -139,7 +139,10 @@ local function station_tick(pos)
 		if not still then state[h] = nil; return end
 		local e = s.cart:get_luaentity()
 		local full = not (e and redalert.carts[e.name]) or redalert.cart_missing(e) == 0
-		if redalert.request(pos) and now - s.since >= DWELL and full and hoppers_idle(pos) then
+		local powered = redalert.request(pos)
+		local spec = e and redalert.carts[e.name]
+		if powered and spec and spec.at_station then spec.at_station(pos, e) end
+		if powered and now - s.since >= DWELL and full and hoppers_idle(pos) then
 			local dir = e and heading(pos, e._redalert_dir)
 			if dir then
 				e._redalert_dir = nil
@@ -263,5 +266,5 @@ if base then
 			end
 		end
 	end)
-	core.register_craft({ type = "shapeless", output = "redalert:station_rail", recipe = { "mcl_minecarts:rail", "redalert:wire", "mcl_redstone:redstone" } })
+	core.register_craft({ output = "redalert:station_rail", recipe = { { "redalert:wire" }, { "mcl_minecarts:rail" }, { "mcl_redstone:redstone" } } })
 end
