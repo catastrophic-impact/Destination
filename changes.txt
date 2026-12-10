@@ -160,3 +160,7 @@ CHANGES
 - 2026-12-09: Wave Matrix screen: cards (Now playing, Playback), Favorite button names its song.
 - 2026-12-09: Settings screens (Red Alert, Dungeoneer, ...): more room at the bottom of the panel.
 - 2026-12-09: Cape no longer snaps back while running (the model's own cape animation was fighting the swing).
+- 2026-12-09: Red Alert: the Sentry Cart robot faces the way it rides and turns to the enemy it throws at.
+- 2026-12-09: Red Alert: four bots (Sentry, Forester, Farmer, Mining) that ride rails, built at the Bot Station; the Sentry Cart looks like a cart again; the free-moving Sentry Bot, Charging Pad, bot repair and the cart look setting are removed.
+- 2026-12-09: Wiki pictures of the bots; farming tests no longer fail when plants grow back.
+- 2026-12-09: Red Alert: the Bot Station uses a laid-out recipe shown in its window; the bots float smoothly.

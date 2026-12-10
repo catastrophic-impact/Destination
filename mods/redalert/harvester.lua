@@ -140,7 +140,7 @@ local function work(e, dtime)
 		job.tasks = job.tasks or build(e, rail, job.dir, hoe)
 		while job.tasks[1] do
 			local t = table.remove(job.tasks, 1)
-			if perform(e, t, hoe) then job.wait = delay_of(hoe); return true end
+			if perform(e, t, hoe) then job.at = t.pos; job.wait = delay_of(hoe); return true end
 		end
 		drive_on(e, job)
 		return true
@@ -166,7 +166,7 @@ local function work(e, dtime)
 end
 
 local load_side, load_top = "redalert_cart_harvest_side.png", "redalert_cart_harvest_top.png"
-redalert.register_cart({
+local cart = {
 	id = "harvest",
 	description = S("Harvest Cart"),
 	tt_help = S("Red cart that harvests and replants crops beside the track, and can till"),
@@ -178,4 +178,15 @@ redalert.register_cart({
 	tools = { { list = "hoe", group = "hoe", label = S("Hoe"), start = "mcl_farming:hoe_wood" } },
 	checks = { { key = "till", label = S("Tilling") } },
 	work = work,
+}
+redalert.register_cart(cart)
+
+redalert.register_bot(cart, {
+	id = "farmer_bot", item = "redalert:farmer_bot",
+	description = S("Farmer Bot"),
+	tt_help = S("Rides the rails and harvests and replants crops beside the track"),
+	longdesc = S("It does the same job as the Harvest Cart, by the same rules, but as a hovering robot that turns to what it works on. Built at the Bot Station. Place it on a rail; it needs a cart battery and a hoe in its window (it comes without). Sneak and punch to pick it up."),
+	image = "redalert_farmer_bot_item.png",
+	look_at = function(e) local job = e._redalert_job; return job and job.at end,
+	swings = true,
 })

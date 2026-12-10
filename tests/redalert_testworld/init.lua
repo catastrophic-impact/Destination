@@ -244,14 +244,12 @@ end
 
 local function bots_station()
 	local x, z = -30, 26
-	sign(x, 4, z, "SENTRY BOTS: Bot Station, Charging Pad, supply chest; /husk gives a target")
+	sign(x, 4, z, "BOTS: Bot Station and supply chest; bots ride rails; /husk gives a target")
 	for dx = -4, 4 do for dz = -2, 3 do N(P(x + dx, 0, z + dz), "mcl_core:stonebrick") end end
 	N(P(x, 1, z), "redalert:bot_station", 0); battery(P(x, 1, z + 1)); generator(P(x + 1, 1, z + 1))
-	for dx = -3, -1 do N(P(x + dx, 1, z + 1), WIRE) end
-	N(P(x - 3, 1, z), redalert.bots.PAD)
-	chest(x + 3, 1, z, { "redalert:sentry_bot 2", "redalert:sentry_bot_broken", "redalert:cell_iron 2", "redalert:cell_diamond", "mcl_core:snowblock 8", "mcl_farming:pumpkin_face 4",
-		"mcl_core:iron_ingot 32", "mcl_redstone:redstone 32", "mcl_core:cobble 32", "redalert:charge_pad 2", "redalert:bot_station" })
-	sign(x + 3, 2.2, z, "bots, parts, spare pad")
+	chest(x + 3, 1, z, { "redalert:sentry_bot", "redalert:forester_bot", "redalert:farmer_bot", "redalert:mining_bot", "redalert:sentry_cart", "redalert:cell_iron 4", "redalert:cell_diamond",
+		"mcl_core:iron_ingot 32", "mcl_redstone:redstone 32", "redalert:wire 8", "mcl_core:diamond 8", "mcl_minecarts:rail 64", "mcl_tools:axe_iron", "mcl_farming:hoe_iron", "mcl_tools:pick_iron", "mcl_tools:shovel_iron", "redalert:bot_station" })
+	sign(x + 3, 2.2, z, "bots, parts, tools, rails")
 end
 
 local function mine_station()
@@ -358,10 +356,10 @@ if storage:get_int("built") == 0 then
 						end)
 						return
 					end
-					core.after(8, function() -- the bots corner: station and pad on one powered network
-						local bs, pad = P(-30, 1, 26), P(-33, 1, 26)
+					core.after(8, function() -- the bots corner: the station on a powered network
+						local bs = P(-30, 1, 26)
 						local charge, alive = redalert.charge_at(bs)
-						log("bots: station " .. core.get_node(bs).name .. " in network " .. tostring(redalert.in_network(bs)) .. ", pad " .. core.get_node(pad).name .. " in network " .. tostring(redalert.in_network(pad)) .. ", charge " .. tostring(charge) .. " alive " .. tostring(alive))
+						log("bots: station " .. core.get_node(bs).name .. " in network " .. tostring(redalert.in_network(bs)) .. ", charge " .. tostring(charge) .. " alive " .. tostring(alive))
 					end)
 					-- trial run: a second cart on the back-and-forth line, then watch
 					local o2, e2
@@ -412,7 +410,7 @@ local TESTS = {
 	"8. /wires: does the wire look joined at floor-wall and wall-ceiling corners, and is the lamp lit? Check the wire's inventory icon colour.",
 	"9. North of start: the Forester loop (chopping sound and particles). Swap in the 30-power Iron Cart Battery (/gear, nearly empty chest): it should still get home.",
 	"10. West of start: place a new Forester on the line; give it a cart battery; it should only work after a Station Rail stop and your punch.",
-	"11. /bots: put a Sentry Bot from the chest down, give it an Iron Cell, type /husk: it should throw rocks. When its cell runs low it walks to the Charging Pad. Break one (or take the broken one) and repair it in the Bot Station with 2 iron ingots; build a new one from the listed parts.",
+	"11. /bots: lay rails, put a Sentry Bot from the chest on them, give it an Iron Cell, punch it, type /husk: it should turn to the husk and throw rocks while riding. Try the other bots with a tool from the chest; build one at the Bot Station.",
 }
 core.register_chatcommand("tests", { description = "Showcase: what to test", func = function(name) for _, l in ipairs(TESTS) do core.chat_send_player(name, l) end return true end })
 for cmd, t in pairs({ gear = { -42, -14 }, grind = { -45, 0 }, sort = { -57, 0 }, farm = { -43, 15 }, bots = { -30, 22, 0 }, mine = { -62, 24 }, wires = { -73, -17, 45 } }) do

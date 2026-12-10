@@ -29,18 +29,30 @@ def bot(broken):
         for x, y in ((9, 1), (10, 1), (10, 2), (8, 6), (7, 7), (8, 8), (6, 10), (7, 11), (7, 12), (11, 11), (11, 12), (12, 12)): im[y][x] = CLEAR
         for x, y in ((12, 13), (13, 14), (2, 14)): im[y][x] = METAL_D
     return im
-save('redalert_sentry_item', bot(False)); save('redalert_sentry_broken', bot(True))
+save('redalert_sentry_item', bot(False))
 # the rock
 rock = img(CLEAR)
 for y, (a, b) in {3: (6, 9), 4: (4, 11), 5: (3, 12), 6: (3, 12), 7: (2, 13), 8: (2, 13), 9: (3, 13), 10: (3, 12), 11: (4, 11), 12: (6, 9)}.items(): rect(rock, a, y, b, y, ROCK)
 for x, y in ((6, 4), (7, 4), (5, 5), (4, 6), (5, 6)): rock[y][x] = ROCK_L
 for x, y in ((11, 9), (12, 8), (10, 10), (9, 11), (8, 11), (8, 7), (11, 10)): rock[y][x] = ROCK_D
 save('redalert_rock', rock)
-# charging pad: two red rings around a contact
-pad = img(METAL); border(pad, METAL_D); rect(pad, 2, 2, 13, 13, RED); rect(pad, 4, 4, 11, 11, METAL_D); rect(pad, 6, 6, 9, 9, BRIGHT); rect(pad, 7, 7, 8, 8, GLOW)
-save('redalert_pad_top', pad)
-s = img(METAL_D); rect(s, 0, 8, 15, 15, METAL_D); rect(s, 0, 14, 15, 14, RED); save('redalert_pad_side', s)
 # bot station: iron with a bot head
 t = img(METAL); border(t, METAL_D); rect(t, 3, 3, 12, 12, METAL_D); rect(t, 5, 5, 10, 10, METAL_L); rect(t, 5, 7, 10, 8, RED); save('redalert_botstation_top', t)
 f = img(METAL_D); border(f, BLACK); rect(f, 3, 2, 12, 11, BLACK); rect(f, 4, 3, 11, 10, METAL); rect(f, 4, 5, 11, 7, BLACK); rect(f, 5, 6, 6, 6, BRIGHT); rect(f, 9, 6, 10, 6, BRIGHT)
 rect(f, 0, 13, 15, 14, RED); save('redalert_botstation_front', f)
+
+# Sentry Cart: the red cart (lower part of the Chest Cart icon) loaded with rocks
+_, _, cart = pnglib.read(os.path.join(OUT, 'redalert_cart_chest_item.png'))
+i = [list(map(tuple, row)) for row in cart]
+for y in range(0, 7): i[y] = [CLEAR] * 16
+for x0, y0 in ((3, 4), (8, 4), (6, 1)):
+    rect(i, x0, y0, x0 + 4, y0 + 2, ROCK); rect(i, x0 + 1, y0, x0 + 2, y0, ROCK_L); rect(i, x0 + 1, y0 + 2, x0 + 4, y0 + 2, ROCK_D)
+save('redalert_cart_sentry_item', i)
+# job bots: the robot with its tool in the corner
+HANDLE = (122, 84, 46, A)
+for name, head in (('forester', ((9, 8), (10, 8), (9, 9), (10, 9), (11, 9), (10, 10))), ('farmer', ((9, 8), (10, 8), (11, 8), (12, 8))),
+                   ('mining', ((9, 9), (10, 8), (11, 8), (12, 8), (13, 9), (14, 10)))):
+    im = bot(False)
+    for k in range(7): im[15 - k][8 + k if k < 4 else 12] = HANDLE
+    for x, y in head: im[y][x] = (200, 200, 208, A)
+    save('redalert_%s_bot_item' % name, im)

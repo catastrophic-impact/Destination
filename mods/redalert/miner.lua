@@ -195,14 +195,14 @@ local function work(e, dtime)
 		end
 		local step = plan(e, rail, job.dir)
 		if step.home then go_home(e, job.dir, step.home); return false end
-		if step.dig then job.dig, job.wait = step.dig, step.dig.time; return true end
+		if step.dig then job.dig, job.wait, job.at = step.dig, step.dig.time, step.dig.pos; return true end
 		-- lay the rail ahead and roll into it
 		local slots = core.get_inventory({ type = "detached", name = "redalert_slots_" .. e._inv_id })
 		slots:remove_item("track", ItemStack("mcl_minecarts:rail"))
 		core.set_node(step.lay, { name = "mcl_minecarts:rail" })
 		e._redalert_laid = e._redalert_laid or {}
 		table.insert(e._redalert_laid, step.lay)
-		job.moving, job.wait = hash(step.lay), 0
+		job.moving, job.wait, job.at = hash(step.lay), 0, nil
 		mcl_minecarts:set_velocity(e, job.dir, 3)
 		return true
 	end
@@ -233,7 +233,7 @@ local function work(e, dtime)
 end
 
 local load_side, load_top = "redalert_cart_miner_side.png", "redalert_cart_miner_top.png"
-redalert.register_cart({
+local cart = {
 	id = "miner",
 	description = S("Mining Cart"),
 	tt_help = S("Red cart that digs a tunnel at the end of its track and lays rails"),
@@ -249,4 +249,15 @@ redalert.register_cart({
 	},
 	checks = { { key = "pickup", label = S("Pick up track on way back") } },
 	work = work,
+}
+redalert.register_cart(cart)
+
+redalert.register_bot(cart, {
+	id = "mining_bot", item = "redalert:mining_bot",
+	description = S("Mining Bot"),
+	tt_help = S("Rides the rails and digs a tunnel at the end of its track"),
+	longdesc = S("It does the same job as the Mining Cart, by the same rules, but as a hovering robot that turns to what it works on. Built at the Bot Station. Place it on a rail; it needs a cart battery and a pickaxe or shovel and rails in its window (it comes without). Sneak and punch to pick it up."),
+	image = "redalert_mining_bot_item.png",
+	look_at = function(e) local job = e._redalert_job; return job and job.at end,
+	swings = true,
 })

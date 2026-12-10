@@ -262,7 +262,7 @@ local function work(e, dtime)
 end
 
 local load_side, load_top = "redalert_cart_forester_side.png", "redalert_cart_forester_top.png"
-redalert.register_cart({
+local cart = {
 	id = "forester",
 	description = S("Forester Cart"),
 	tt_help = S("Red cart that chops trees beside the track and replants them"),
@@ -275,4 +275,15 @@ redalert.register_cart({
 	work = work,
 	interrupt = interrupt,
 	keep = { group = "sapling", count = 16 }, -- hoppers leave these in the cart
+}
+redalert.register_cart(cart)
+
+redalert.register_bot(cart, {
+	id = "forester_bot", item = "redalert:forester_bot",
+	description = S("Forester Bot"),
+	tt_help = S("Rides the rails, chops trees beside the track and replants them"),
+	longdesc = S("It does the same job as the Forester Cart, by the same rules, but as a hovering robot that turns to what it works on. Built at the Bot Station. Place it on a rail; it needs a cart battery and an axe in its window (it comes without). Sneak and punch to pick it up."),
+	image = "redalert_forester_bot_item.png",
+	look_at = function(e) local job = e._redalert_job; return job and job.tree and job.tree.at end,
+	swings = true,
 })

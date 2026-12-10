@@ -358,18 +358,6 @@ WIKI.gen={
 				"short" : "ID"
 			},
 			{
-				"command" : "idhide",
-				"id" : "identifiable_hide",
-				"name" : "Identifiable: hide/show panel",
-				"short" : "ID-"
-			},
-			{
-				"command" : "idblacklist",
-				"id" : "identifiable_blacklist",
-				"name" : "Identifiable: hide what I look at",
-				"short" : "ID!"
-			},
-			{
 				"command" : "tameful",
 				"id" : "tameful",
 				"name" : "Tameful",
@@ -1757,6 +1745,678 @@ WIKI.gen={
 			},
 			"mod" : "dungeoneer",
 			"texture" : "mcl_core_vine.png",
+			"type" : "node"
+		},
+		"immersive_survival:light_1" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "immersive_survival",
+			"texture" : "",
+			"type" : "node"
+		},
+		"immersive_survival:light_10" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "immersive_survival",
+			"texture" : "",
+			"type" : "node"
+		},
+		"immersive_survival:light_11" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "immersive_survival",
+			"texture" : "",
+			"type" : "node"
+		},
+		"immersive_survival:light_12" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "immersive_survival",
+			"texture" : "",
+			"type" : "node"
+		},
+		"immersive_survival:light_13" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "immersive_survival",
+			"texture" : "",
+			"type" : "node"
+		},
+		"immersive_survival:light_14" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "immersive_survival",
+			"texture" : "",
+			"type" : "node"
+		},
+		"immersive_survival:light_2" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "immersive_survival",
+			"texture" : "",
+			"type" : "node"
+		},
+		"immersive_survival:light_3" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "immersive_survival",
+			"texture" : "",
+			"type" : "node"
+		},
+		"immersive_survival:light_4" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "immersive_survival",
+			"texture" : "",
+			"type" : "node"
+		},
+		"immersive_survival:light_5" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "immersive_survival",
+			"texture" : "",
+			"type" : "node"
+		},
+		"immersive_survival:light_6" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "immersive_survival",
+			"texture" : "",
+			"type" : "node"
+		},
+		"immersive_survival:light_7" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "immersive_survival",
+			"texture" : "",
+			"type" : "node"
+		},
+		"immersive_survival:light_8" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "immersive_survival",
+			"texture" : "",
+			"type" : "node"
+		},
+		"immersive_survival:light_9" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "immersive_survival",
+			"texture" : "",
+			"type" : "node"
+		},
+		"immersive_survival:river_light_1" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 1",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:river_light_10" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 10",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:river_light_11" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 11",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:river_light_12" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 12",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:river_light_13" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 13",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:river_light_14" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 14",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:river_light_2" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 2",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:river_light_3" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 3",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:river_light_4" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 4",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:river_light_5" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 5",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:river_light_6" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 6",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:river_light_7" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 7",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:river_light_8" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 8",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:river_light_9" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 9",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:water_light_1" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 1",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:water_light_10" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 10",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:water_light_11" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 11",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:water_light_12" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 12",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:water_light_13" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 13",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:water_light_14" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 14",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:water_light_2" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 2",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:water_light_3" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 3",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:water_light_4" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 4",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:water_light_5" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 5",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:water_light_6" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 6",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:water_light_7" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 7",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:water_light_8" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 8",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_water_source_animated.png",
+			"type" : "node"
+		},
+		"immersive_survival:water_light_9" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 9",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "immersive_survival",
+			"texture" : "default_water_source_animated.png",
 			"type" : "node"
 		},
 		"medieval_weapons:mw_battle_axe_copper" : 
@@ -3174,6 +3834,51 @@ WIKI.gen={
 			},
 			"type" : "craft"
 		},
+		"redalert:autocrafter" : 
+		{
+			"desc" : "Auto Crafter\nCrafts the recipe you lay out, over and over (2 power per craft)",
+			"groups" : 
+			{
+				"container" : 4,
+				"creative_breakable" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_autocrafter_top.png",
+			"type" : "node"
+		},
+		"redalert:autocrafter_on" : 
+		{
+			"desc" : "Auto Crafter\nCrafts the recipe you lay out, over and over (2 power per craft)\nLuminance: 6",
+			"groups" : 
+			{
+				"container" : 4,
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 16,
+				"pickaxey_dig_diamond" : 16,
+				"pickaxey_dig_gold" : 16,
+				"pickaxey_dig_iron" : 16,
+				"pickaxey_dig_stone" : 16,
+				"pickaxey_dig_wood" : 16,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_autocrafter_top.png",
+			"type" : "node"
+		},
 		"redalert:battery_0" : 
 		{
 			"desc" : "Redstone Battery\nStores 500 power. Optional: keeps spare power for the night and for bursts.",
@@ -3680,9 +4385,105 @@ WIKI.gen={
 			"texture" : "redalert_battery_top_c.png",
 			"type" : "node"
 		},
+		"redalert:beam_13" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "",
+			"type" : "node"
+		},
+		"redalert:beam_9" : 
+		{
+			"desc" : "",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "",
+			"type" : "node"
+		},
+		"redalert:beam_river_13" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 13",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "redalert",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"redalert:beam_river_9" : 
+		{
+			"desc" : "River Water Source\nDrowning damage: 4\nLuminance: 9",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"river_water" : 3,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "redalert",
+			"texture" : "default_river_water_source_animated.png",
+			"type" : "node"
+		},
+		"redalert:beam_water_13" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 13",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "redalert",
+			"texture" : "default_water_source_animated.png",
+			"type" : "node"
+		},
+		"redalert:beam_water_9" : 
+		{
+			"desc" : "Water Source\nDrowning damage: 4\nLuminance: 9",
+			"groups" : 
+			{
+				"dig_by_piston" : 1,
+				"freezes" : 1,
+				"liquid" : 3,
+				"liquid_source" : 1,
+				"not_in_creative_inventory" : 1,
+				"puts_out_fire" : 1,
+				"unsticky" : 1,
+				"water" : 3
+			},
+			"mod" : "redalert",
+			"texture" : "default_water_source_animated.png",
+			"type" : "node"
+		},
 		"redalert:bot_station" : 
 		{
-			"desc" : "Bot Station\nBuilds and repairs bots",
+			"desc" : "Bot Station\nBuilds bots",
 			"groups" : 
 			{
 				"creative_breakable" : 1,
@@ -3779,25 +4580,6 @@ WIKI.gen={
 			"texture" : "redalert_cell_netherite.png",
 			"type" : "craft"
 		},
-		"redalert:charge_pad" : 
-		{
-			"desc" : "Charging Pad\nSentry bots recharge and heal on it",
-			"groups" : 
-			{
-				"creative_breakable" : 1,
-				"pickaxey" : 1,
-				"pickaxey_dig_default" : 13,
-				"pickaxey_dig_diamond" : 13,
-				"pickaxey_dig_gold" : 13,
-				"pickaxey_dig_iron" : 13,
-				"pickaxey_dig_stone" : 13,
-				"pickaxey_dig_wood" : 13,
-				"unmovable_by_piston" : 1
-			},
-			"mod" : "redalert",
-			"texture" : "redalert_pad_top.png",
-			"type" : "node"
-		},
 		"redalert:chest_cart" : 
 		{
 			"desc" : "Chest Cart\nRed cart with storage that picks up items beside the track",
@@ -3846,6 +4628,198 @@ WIKI.gen={
 			"texture" : "redalert_dust_iron.png",
 			"type" : "craft"
 		},
+		"redalert:farmer_bot" : 
+		{
+			"desc" : "Farmer Bot\nRides the rails and harvests and replants crops beside the track",
+			"groups" : 
+			{
+				"minecart" : 1,
+				"transport" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_farmer_bot_item.png",
+			"type" : "craft"
+		},
+		"redalert:flashlight_copper" : 
+		{
+			"desc" : "Copper Flashlight\nLights where you look (200 power)",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flashlight_copper.png",
+			"type" : "tool"
+		},
+		"redalert:flashlight_copper_body" : 
+		{
+			"desc" : "Copper Flashlight",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flashlight_copper.png",
+			"type" : "craft"
+		},
+		"redalert:flashlight_copper_empty" : 
+		{
+			"desc" : "Copper Flashlight\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flashlight_copper.png",
+			"type" : "tool"
+		},
+		"redalert:flashlight_diamond" : 
+		{
+			"desc" : "Diamond Flashlight\nLights where you look (750 power)",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flashlight_diamond.png",
+			"type" : "tool"
+		},
+		"redalert:flashlight_diamond_body" : 
+		{
+			"desc" : "Diamond Flashlight",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flashlight_diamond.png",
+			"type" : "craft"
+		},
+		"redalert:flashlight_diamond_empty" : 
+		{
+			"desc" : "Diamond Flashlight\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flashlight_diamond.png",
+			"type" : "tool"
+		},
+		"redalert:flashlight_gold" : 
+		{
+			"desc" : "Golden Flashlight\nLights where you look (500 power)",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flashlight_gold.png",
+			"type" : "tool"
+		},
+		"redalert:flashlight_gold_body" : 
+		{
+			"desc" : "Golden Flashlight",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flashlight_gold.png",
+			"type" : "craft"
+		},
+		"redalert:flashlight_gold_empty" : 
+		{
+			"desc" : "Golden Flashlight\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flashlight_gold.png",
+			"type" : "tool"
+		},
+		"redalert:flashlight_iron" : 
+		{
+			"desc" : "Iron Flashlight\nLights where you look (300 power)",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flashlight_iron.png",
+			"type" : "tool"
+		},
+		"redalert:flashlight_iron_body" : 
+		{
+			"desc" : "Iron Flashlight",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flashlight_iron.png",
+			"type" : "craft"
+		},
+		"redalert:flashlight_iron_empty" : 
+		{
+			"desc" : "Iron Flashlight\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flashlight_iron.png",
+			"type" : "tool"
+		},
+		"redalert:flashlight_netherite" : 
+		{
+			"desc" : "Netherite Flashlight\nLights where you look (1000 power)",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flashlight_netherite.png",
+			"type" : "tool"
+		},
+		"redalert:flashlight_netherite_body" : 
+		{
+			"desc" : "Netherite Flashlight",
+			"groups" : 
+			{
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flashlight_netherite.png",
+			"type" : "craft"
+		},
+		"redalert:flashlight_netherite_empty" : 
+		{
+			"desc" : "Netherite Flashlight\nEmpty: recharge it in a Power Station",
+			"groups" : 
+			{
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1,
+				"offhand_item" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_flashlight_netherite.png",
+			"type" : "tool"
+		},
 		"redalert:flour" : 
 		{
 			"desc" : "Flour",
@@ -3855,6 +4829,18 @@ WIKI.gen={
 			},
 			"mod" : "redalert",
 			"texture" : "redalert_flour.png",
+			"type" : "craft"
+		},
+		"redalert:forester_bot" : 
+		{
+			"desc" : "Forester Bot\nRides the rails, chops trees beside the track and replants them",
+			"groups" : 
+			{
+				"minecart" : 1,
+				"transport" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_forester_bot_item.png",
 			"type" : "craft"
 		},
 		"redalert:forester_cart" : 
@@ -4059,6 +5045,18 @@ WIKI.gen={
 			},
 			"mod" : "redalert",
 			"texture" : "redalert_cart_miner_item.png",
+			"type" : "craft"
+		},
+		"redalert:mining_bot" : 
+		{
+			"desc" : "Mining Bot\nRides the rails and digs a tunnel at the end of its track",
+			"groups" : 
+			{
+				"minecart" : 1,
+				"transport" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_mining_bot_item.png",
 			"type" : "craft"
 		},
 		"redalert:monitor" : 
@@ -6642,20 +7640,189 @@ WIKI.gen={
 			"texture" : "redalert_rsfurnace_top.png",
 			"type" : "node"
 		},
+		"redalert:scuba_copper" : 
+		{
+			"desc" : "Copper Scuba Helmet\nRuns on its battery (200 power), never breaks\nHead armor\nArmor points: 2\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_copper" : 1,
+				"armor_head" : 1,
+				"combat_armor" : 1,
+				"combat_armor_head" : 1,
+				"disable_repair" : 1,
+				"mcl_armor_points" : 2
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_copper.png^redalert_scuba_icon.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:scuba_copper_empty" : 
+		{
+			"desc" : "Copper Scuba Helmet\nEmpty: recharge it in a Power Station\nHead armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_head" : 1,
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_copper.png^redalert_scuba_icon.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:scuba_diamond" : 
+		{
+			"desc" : "Diamond Scuba Helmet\nRuns on its battery (750 power), never breaks\nHead armor\nArmor points: 3\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_diamond" : 1,
+				"armor_head" : 1,
+				"combat_armor" : 1,
+				"combat_armor_head" : 1,
+				"disable_repair" : 1,
+				"mcl_armor_points" : 3,
+				"mcl_armor_toughness" : 2
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_diamond.png^redalert_scuba_icon.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:scuba_diamond_empty" : 
+		{
+			"desc" : "Diamond Scuba Helmet\nEmpty: recharge it in a Power Station\nHead armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_head" : 1,
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_diamond.png^redalert_scuba_icon.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:scuba_gold" : 
+		{
+			"desc" : "Golden Scuba Helmet\nRuns on its battery (500 power), never breaks\nHead armor\nArmor points: 2\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_gold" : 1,
+				"armor_head" : 1,
+				"combat_armor" : 1,
+				"combat_armor_head" : 1,
+				"disable_repair" : 1,
+				"golden" : 1,
+				"mcl_armor_points" : 2
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_gold.png^redalert_scuba_icon.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:scuba_gold_empty" : 
+		{
+			"desc" : "Golden Scuba Helmet\nEmpty: recharge it in a Power Station\nHead armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_head" : 1,
+				"disable_repair" : 1,
+				"golden" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_gold.png^redalert_scuba_icon.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:scuba_iron" : 
+		{
+			"desc" : "Iron Scuba Helmet\nRuns on its battery (300 power), never breaks\nHead armor\nArmor points: 2\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_head" : 1,
+				"armor_iron" : 1,
+				"combat_armor" : 1,
+				"combat_armor_head" : 1,
+				"disable_repair" : 1,
+				"mcl_armor_points" : 2
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_iron.png^redalert_scuba_icon.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:scuba_iron_empty" : 
+		{
+			"desc" : "Iron Scuba Helmet\nEmpty: recharge it in a Power Station\nHead armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_head" : 1,
+				"disable_repair" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_iron.png^redalert_scuba_icon.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:scuba_netherite" : 
+		{
+			"desc" : "Netherite Scuba Helmet\nRuns on its battery (1000 power), never breaks\nHead armor\nArmor points: 3\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_head" : 1,
+				"armor_netherite" : 1,
+				"combat_armor" : 1,
+				"combat_armor_head" : 1,
+				"disable_repair" : 1,
+				"fire_immune" : 1,
+				"mcl_armor_points" : 3,
+				"mcl_armor_toughness" : 3
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_netherite.png^redalert_scuba_icon.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
+		"redalert:scuba_netherite_empty" : 
+		{
+			"desc" : "Netherite Scuba Helmet\nEmpty: recharge it in a Power Station\nHead armor\n",
+			"groups" : 
+			{
+				"armor" : 1,
+				"armor_head" : 1,
+				"disable_repair" : 1,
+				"fire_immune" : 1,
+				"not_in_creative_inventory" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "mcl_armor_inv_helmet_netherite.png^redalert_scuba_icon.png^redalert_powered_mark.png",
+			"type" : "tool"
+		},
 		"redalert:sentry_bot" : 
 		{
-			"desc" : "Sentry Bot\nGuards a spot and throws rocks at hostile mobs",
-			"groups" : null,
+			"desc" : "Sentry Bot\nRides the rails and throws rocks at hostile mobs",
+			"groups" : 
+			{
+				"minecart" : 1,
+				"transport" : 1
+			},
 			"mod" : "redalert",
 			"texture" : "redalert_sentry_item.png",
 			"type" : "craft"
 		},
-		"redalert:sentry_bot_broken" : 
+		"redalert:sentry_cart" : 
 		{
-			"desc" : "Broken Sentry Bot\nRepair it at the Bot Station",
-			"groups" : null,
+			"desc" : "Sentry Cart\nRides the rails and throws rocks at hostile mobs",
+			"groups" : 
+			{
+				"minecart" : 1,
+				"transport" : 1
+			},
 			"mod" : "redalert",
-			"texture" : "redalert_sentry_broken.png",
+			"texture" : "redalert_cart_sentry_item.png",
 			"type" : "craft"
 		},
 		"redalert:solar" : 
@@ -6676,6 +7843,49 @@ WIKI.gen={
 			},
 			"mod" : "redalert",
 			"texture" : "redalert_solar_top.png",
+			"type" : "node"
+		},
+		"redalert:spotlight" : 
+		{
+			"desc" : "Spotlight\nA beam on a powered network (1 power per second)",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 13,
+				"pickaxey_dig_diamond" : 13,
+				"pickaxey_dig_gold" : 13,
+				"pickaxey_dig_iron" : 13,
+				"pickaxey_dig_stone" : 13,
+				"pickaxey_dig_wood" : 13,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_spotlight_side.png",
+			"type" : "node"
+		},
+		"redalert:spotlight_on" : 
+		{
+			"desc" : "Spotlight\nA beam on a powered network (1 power per second)\nLuminance: 4",
+			"groups" : 
+			{
+				"creative_breakable" : 1,
+				"not_in_creative_inventory" : 1,
+				"opaque" : 1,
+				"pickaxey" : 1,
+				"pickaxey_dig_default" : 13,
+				"pickaxey_dig_diamond" : 13,
+				"pickaxey_dig_gold" : 13,
+				"pickaxey_dig_iron" : 13,
+				"pickaxey_dig_stone" : 13,
+				"pickaxey_dig_wood" : 13,
+				"solid" : 1,
+				"unmovable_by_piston" : 1
+			},
+			"mod" : "redalert",
+			"texture" : "redalert_spotlight_side.png",
 			"type" : "node"
 		},
 		"redalert:station_rail" : 

@@ -76,8 +76,15 @@ core.register_on_joinplayer(function(player)
 				mcl_minecarts:set_velocity(ea, vector.new(1, 0, 0), 3)
 				mcl_minecarts:set_velocity(eb, vector.new(1, 0, 0), 3)
 				local t0, t_wheat, t_carrot = core.get_us_time() / 1e6
+				-- cane, cactus and melon grow back at random (ABMs), so remember each cut when it happens instead of looking at the end
+				local cut = {}
+				local function is(x, y, z, name) return core.get_node(P(x, y, z)).name:find(name) ~= nil end
 				local function watch()
 					local now = core.get_us_time() / 1e6 - t0
+					if is(10, 1, -1, "reeds") and is(10, 2, -1, "^air") and is(10, 3, -1, "^air") then cut.reeds = true end
+					if is(12, 2, -1, "cactus") and is(12, 3, -1, "^air") and is(12, 4, -1, "^air") then cut.cactus = true end
+					if is(15, 1, 1, "^air") and is(15, 1, 2, "melontige") then cut.melon = true end
+					if is(8, 1, 27, "cactus") and is(8, 2, 27, "^air") then cut.level = true end
 					if not t_wheat and core.get_node(P(5, 1, 1)).name == "mcl_farming:wheat_1" then t_wheat = now end
 					if not t_carrot and core.get_node(P(7, 1, 1)).name == "mcl_farming:carrot_1" then t_carrot = now end
 					core.after(0.1, watch)
@@ -87,13 +94,13 @@ core.register_on_joinplayer(function(player)
 					local inv = mcl_entity_invs.load_inv(ea, 27):get_list("main")
 					log(string.format("DIAG wheat at %s carrot at %s x=%.1f charge %d | inv wheat %d carrot %d reeds %d cactus %d melon %d seeds %d", tostring(t_wheat), tostring(t_carrot), oa:get_pos().x - base.x, ea._redalert_charge,
 						count(inv, "wheat_item"), count(inv, "carrot_item"), count(inv, "reeds"), count(inv, "cactus"), count(inv, "melon_item"), count(inv, "seeds")))
-					check("ripe wheat was harvested and replanted", core.get_node(P(5, 1, 1)).name == "mcl_farming:wheat_1", core.get_node(P(5, 1, 1)).name)
+					check("ripe wheat was harvested and replanted", t_wheat ~= nil, core.get_node(P(5, 1, 1)).name)
 					check("unripe wheat is left alone", core.get_node(P(6, 1, 1)).name == "mcl_farming:wheat_3")
-					check("a carrot was harvested and replanted", core.get_node(P(7, 1, 1)).name == "mcl_farming:carrot_1", core.get_node(P(7, 1, 1)).name)
+					check("a carrot was harvested and replanted", t_carrot ~= nil, core.get_node(P(7, 1, 1)).name)
 					check("the iron hoe pauses about 4 s between tasks", t_wheat and t_carrot and t_carrot - t_wheat >= 3.5 and t_carrot - t_wheat <= 8, tostring(t_carrot and t_wheat and t_carrot - t_wheat))
-					check("sugar cane keeps its first block only", core.get_node(P(10, 1, -1)).name == "mcl_core:reeds" and core.get_node(P(10, 2, -1)).name == "air" and core.get_node(P(10, 3, -1)).name == "air")
-					check("cactus keeps its first block only", core.get_node(P(12, 2, -1)).name == "mcl_core:cactus" and core.get_node(P(12, 3, -1)).name == "air" and core.get_node(P(12, 4, -1)).name == "air")
-					check("a melon beside its stem is broken, the stem stays", core.get_node(P(15, 1, 1)).name == "air" and core.get_node(P(15, 1, 2)).name:find("melontige") ~= nil, core.get_node(P(15, 1, 1)).name)
+					check("sugar cane keeps its first block only", cut.reeds)
+					check("cactus keeps its first block only", cut.cactus)
+					check("a melon beside its stem is broken, the stem stays", cut.melon)
 					check("a melon without a stem is left alone", core.get_node(P(18, 1, 1)).name == "mcl_farming:melon")
 					check("ripe wheat two blocks from the track is left alone", core.get_node(P(25, 1, 2)).name == "mcl_farming:wheat")
 					check("dirt beside water stays dirt when tilling is off", core.get_node(P(20, 0, 1)).name == "mcl_core:dirt")
@@ -103,7 +110,7 @@ core.register_on_joinplayer(function(player)
 					check("tilling plants nothing", core.get_node(P(7, 1, 21)).name == "air")
 					local p = od:get_pos()
 					check("a cart drives past a cactus level with the rail", p and p.x - base.x > 12, p and string.format("x=%.1f", p.x - base.x) or "cart is gone")
-					check("it cuts that cactus above the first block", core.get_node(P(8, 1, 27)).name == "mcl_core:cactus" and core.get_node(P(8, 2, 27)).name == "air", core.get_node(P(8, 1, 27)).name .. " / " .. core.get_node(P(8, 2, 27)).name)
+					check("it cuts that cactus above the first block", cut.level)
 					log("SCENARIO_DONE"); core.request_shutdown()
 				end)
 			end)

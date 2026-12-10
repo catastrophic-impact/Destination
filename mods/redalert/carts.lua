@@ -10,37 +10,74 @@ redalert.CART_CHARGE_RATE = RATE
 local function body(light) return "(mcl_minecarts_minecart.png^[colorizehsl:0:75:8)^redalert_cart_light_" .. light .. ".png" end
 local function light_of(e) return (e._redalert_charge <= 0 and "off") or (e._redalert_charge <= (e._redalert_cap or 0) / 4 and "yellow") or "green" end
 
--- A cart type with its own robot model (spec.plain) can be shown as a normal red cart instead. One choice per world (mod storage),
--- changed in the Red Alert settings screen (settings.lua); it applies at once to every cart already placed.
-local store = core.get_mod_storage()
-function redalert.cart_look() return store:get_string("cart_look") == "cart" and "cart" or "bot" end
-function redalert.bot_look(spec) return spec.plain == true and redalert.cart_look() == "bot" end
-
+-- Carts look like carts. Bots (spec.robot) are the same carts shown as the hovering robot (own model and texture, no cart body or light).
 local function textures(spec, light)
-	local t = table.copy((spec.plain and not redalert.bot_look(spec)) and (spec.cart_textures or {}) or spec.textures)
-	if redalert.bot_look(spec) then return t end -- its own model with its own texture (no cart body)
-	t[#t + 1] = body(light)
+	local t = table.copy(spec.textures or {})
+	if not spec.robot then t[#t + 1] = body(light) end
 	return t
 end
 
 local function show_light(e)
 	local light = light_of(e)
+	if redalert.carts[e.name].robot then return end -- no charge light on a bot (and new properties would restart its float)
 	if e._redalert_light ~= light then
 		e._redalert_light = light
 		e.object:set_properties({ textures = textures(redalert.carts[e.name], light) })
 	end
 end
 
-function redalert.apply_look(e)
-	local spec = redalert.carts[e.name]
-	if not (spec and spec.plain and e.object:get_pos()) then return end
-	local bot = redalert.bot_look(spec)
-	e.object:set_properties({ mesh = bot and spec.mesh or spec._cart_mesh, textures = textures(spec, light_of(e)), selectionbox = bot and spec.selectionbox or spec._cart_box })
-	if bot then e._ra_posed = nil else e.object:set_bone_override("body", nil) end
+local HOVER = -2.4 -- model units (10 = 1 node): the robot's feet hover just above the rail
+local SWING = math.rad(-110) -- the arm, forward and up
+function redalert.swing_arm(obj, down, up)
+	local function turn(x, t) obj:set_bone_override("arm_right", { rotation = { vec = vector.new(x, 0, 0), interpolation = t, absolute = false } }) end
+	turn(SWING, down or 0.12)
+	core.after((down or 0.12) + 0.06, function() if obj:is_valid() then turn(0, up or 0.25) end end)
 end
-function redalert.set_cart_look(look)
-	store:set_string("cart_look", look == "cart" and "cart" or "bot")
-	for _, e in pairs(core.luaentities) do if e.name and redalert.carts[e.name] then redalert.apply_look(e) end end
+
+-- The robot (bone "body") faces the way it rides, or what it works on (spec.look_at(e) -> position) while riding
+-- on. The cart object keeps its own rail yaw, so the bone holds the difference. Carts never turn.
+local TAU = 2 * math.pi
+local function face(e, spec)
+	local v, pos = e.object:get_velocity(), e.object:get_pos()
+	if math.abs(v.x) + math.abs(v.z) > 0.1 then e._ra_face = vector.new(v.x, 0, v.z) end
+	local at = spec.look_at and spec.look_at(e)
+	local dir = at and vector.subtract(at, pos) or e._ra_face
+	local yaw = e.object:get_yaw()
+	local turn = dir and (yaw - core.dir_to_yaw(dir)) % TAU or 0
+	local old = e._ra_turn
+	if old and math.abs((turn - old + math.pi) % TAU - math.pi) < 0.05 then return end
+	-- smooth, except when the cart itself just turned (a corner): then the bone must follow at once
+	local smooth = old and yaw == e._ra_yaw and 0.2 or 0
+	e._ra_turn, e._ra_yaw = turn, yaw
+	e.object:set_bone_override("body", { position = { vec = vector.new(0, HOVER, 0), interpolation = 0, absolute = false },
+		rotation = { vec = vector.new(0, turn, 0), interpolation = smooth, absolute = false } })
+end
+
+-- The float is the model's own animation, started once and played smoothly by each player's game; at work the arm swings slowly.
+local function animate(e, spec, dtime)
+	if not e._ra_floating then
+		e._ra_floating = true
+		e.object:set_animation({ x = 0, y = 60 }, 20, 0, true)
+	end
+	if not (spec.swings and spec.look_at(e)) then return end
+	e._ra_swing = (e._ra_swing or 0) - dtime
+	if e._ra_swing <= 0 then
+		e._ra_swing = 1
+		redalert.swing_arm(e.object, 0.35, 0.45)
+	end
+end
+
+-- The stock cart step sets the animation as it rides (the tilt frames of the cart model), which would stop the float. While that step
+-- runs for a bot, its object ignores set_animation; every other call goes to the real object.
+local function without_animation(step, self, dtime)
+	local real = self.object
+	self.object = setmetatable({}, { __index = function(_, k)
+		if k == "set_animation" then return function() end end
+		return function(_, ...) return real[k](real, ...) end
+	end })
+	local ok, err = pcall(step, self, dtime)
+	self.object = real
+	if not ok then error(err, 0) end
 end
 
 ---------------------------------------------------------------- slots (battery + tools): own detached inventory per cart
@@ -53,6 +90,8 @@ local function slot_ok(spec, list, stack)
 	if list == "battery" then return redalert.cell_capacity(stack:get_name()) ~= nil end
 	for _, t in ipairs(spec.tools or {}) do
 		if t.list == list then
+			-- bots take only the game's own tools
+			if spec.robot and not t.item and not stack:get_name():find("^mcl_") then return false end
 			if t.item then return stack:get_name() == t.item end
 			return core.get_item_group(stack:get_name(), t.group) > 0
 		end
@@ -332,16 +371,14 @@ end
 -- spec: id, description, tt_help, longdesc, mesh_of (stock cart whose model is used), textures (before the cart body), slots, recipe,
 -- work(entity, dtime) -> true while busy (motor off), keep = { group, count } items hoppers leave in the cart
 function redalert.register_cart(spec)
-	spec.item = "redalert:" .. spec.id .. "_cart"
+	spec.item = spec.item or "redalert:" .. spec.id .. "_cart"
 	spec.entity = "mcl_minecarts:redalert_" .. spec.id .. "_minecart"
 	local base = core.registered_entities["mcl_minecarts:minecart"]
 	local def = table.copy(base)
 	def.name = nil
 	def.description = spec.description
-	local cart_mesh = core.registered_entities[spec.mesh_of or "mcl_minecarts:minecart"].initial_properties.mesh
-	spec._cart_mesh, spec._cart_box = cart_mesh, base.initial_properties.selectionbox or base.initial_properties.collisionbox
-	def.initial_properties.mesh = redalert.bot_look(spec) and spec.mesh or cart_mesh
-	if spec.selectionbox and redalert.bot_look(spec) then def.initial_properties.selectionbox = spec.selectionbox end
+	def.initial_properties.mesh = spec.robot and "redalert_bot.b3d" or core.registered_entities[spec.mesh_of or "mcl_minecarts:minecart"].initial_properties.mesh
+	if spec.robot then def.initial_properties.selectionbox = { -0.4, -0.45, -0.4, 0.4, 1.45, 0.4 } end
 	if spec.visual_size then def.initial_properties.visual_size = spec.visual_size end
 	def.initial_properties.textures = textures(spec, "off")
 	def.on_rightclick = nil -- nobody sits in it; right-click opens the storage
@@ -361,13 +398,18 @@ function redalert.register_cart(spec)
 			core.add_item(pos, item_with_slots(spec, self)); self.object:remove(); return
 		end
 		if not self._redalert_ready then self._redalert_ready = true; slots_inv(self) end
-		if touches_cactus(pos) then step_past_cactus(base.on_step, self, dtime) else base.on_step(self, dtime) end
+		local step = base.on_step
+		if spec.robot then step = function(e, dt) return without_animation(base.on_step, e, dt) end end
+		if touches_cactus(pos) then step_past_cactus(step, self, dtime) else step(self, dtime) end
 		if not self.object:get_pos() then return end
 		if not (spec.work and spec.work(self, dtime)) then
 			if not redalert.traffic(self, dtime) then motor(self, dtime) end
 		end
 		show_light(self)
-		if spec.animate and redalert.bot_look(spec) then spec.animate(self, dtime) end
+		if spec.robot then
+			face(self, spec)
+			animate(self, spec, dtime)
+		end
 	end
 	local old_deactivate = def.on_deactivate
 	def.on_deactivate = function(self, removal)
@@ -406,7 +448,6 @@ function redalert.register_cart(spec)
 		local d = type(data) == "table" and data._redalert_working
 		if d then self._redalert_job = { dir = vector.new(d.x, d.y, d.z), tree = data._redalert_tree, time = 0 } end -- was working: go on
 		if spec.on_load then spec.on_load(self) end
-		if spec.plain then redalert.apply_look(self) end
 	end
 	def.get_staticdata = function(self)
 		local data = core.deserialize(save(self)) or {}
@@ -445,8 +486,21 @@ function redalert.register_cart(spec)
 			if not placed then core.add_item(droppos, stack) end
 		end,
 	})
-	core.register_craft({ type = "shapeless", output = spec.item, recipe = spec.recipe })
+	if spec.recipe then core.register_craft({ type = "shapeless", output = spec.item, recipe = spec.recipe }) end
 end
+
+-- The bot of a cart: the same job and rules as the robot. Built at the Bot Station (no crafting recipe) and comes without tools.
+-- own: the fields that differ (id, item, description, tt_help, longdesc, image, look_at, swings)
+function redalert.register_bot(cart, own)
+	local spec = table.copy(cart)
+	spec.item, spec.entity, spec.recipe, spec.mesh_of, spec.textures = nil, nil, nil, nil, { "redalert_bot.png" }
+	spec.robot = true
+	for k, v in pairs(own) do spec[k] = v end
+	for _, t in ipairs(spec.tools or {}) do t.start = nil end
+	redalert.register_cart(spec)
+	redalert.bot_list[#redalert.bot_list + 1] = spec -- the Bot Station builds these (bots/station.lua)
+end
+redalert.bot_list = {}
 
 dofile(core.get_modpath("redalert") .. "/traffic.lua")
 dofile(core.get_modpath("redalert") .. "/forester.lua")

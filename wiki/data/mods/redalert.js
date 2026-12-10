@@ -108,40 +108,26 @@ WIKI.mod({
         { shots: [ { img: "img/shots/redalert/cameras.jpg", cap: "A Security Monitor and a Large Security Monitor, each showing the live picture of its camera" }, { img: "img/shots/redalert/monitor.jpg", cap: "The monitor window: switch the screen, pick a camera, turn, tilt, swivel and change the view" } ] }
       ] },
       { id: "bots", title: "Bots", blocks: [
-        { p: "**Sentry Bot:** a hovering robot that follows you or guards a spot and throws grey rocks at what is on its attack list: 2 damage and a short knockback, two rocks a second, range 20. A rock only ever hurts its target, so villagers and animals are safe. Right-click the ground with the bot item to set it up, then right-click the bot and put a cart battery into it. A new bot attacks every monster, endermen and zombified piglins too; remove entries from the list, add them back or add a player name under **Add target...** (players are left alone while PvP is off). Only the owner can open the window or pick the bot up; it keeps its battery, list and health." },
-        { h: "Orders" },
+        { p: "**Bots** are hovering robots that ride the rails and do the same jobs as the red carts, by the same rules. A bot looks where it is riding and turns to what it works on. They need a cart battery, are placed on a rail and are taken back by sneaking and punching." },
+        { table: { head: ["Job", "Cart (crafting table)", "Bot (Bot Station)"], rows: [
+          ["Guarding", "Sentry Cart", "Sentry Bot"],
+          ["Trees", "Forester Cart", "Forester Bot"],
+          ["Crops", "Harvest Cart", "Farmer Bot"],
+          ["Tunnels", "Mining Cart", "Mining Bot"]
+        ] } },
+        { shots: [ { img: "img/shots/redalert/bots.jpg", cap: "The four bots in front of their carts: Sentry, Forester, Farmer, Mining" }, { img: "img/shots/redalert/forester_bot.jpg", cap: "A Forester Bot turned to the tree it is chopping" } ] },
         { ul: [
-          "**Follow**: it comes with you and fights on the way. It follows only while you are within 48 blocks of a powered Charging Pad. Farther out, or if that pad is removed or loses power and no other is in reach, Follow switches off and you get a chat message.",
-          "**Guard here**: it holds the spot where you switched it on and walks back after being pushed away.",
-          "Switching one on switches the other off. With **both off** (also a newly placed bot) it goes to a Charging Pad and stays there."
+          "**Tools:** a cart comes with its wooden tool. A bot comes with empty tool slots and takes only the game's own tools.",
+          "**Sentry Cart and Sentry Bot:** right-click, put a cart battery in and choose what it attacks. It throws grey rocks at everything on its list while it has charge: 2 damage and a short knockback, two rocks a second, range 20, 1 power per rock. A rock only ever hurts its target, so villagers and animals are safe. A new one attacks every monster; remove entries, add them back or add a player name under **Add target...** (players are left alone while PvP is off). Only the owner can open it or take it back, and nothing can hurt it."
         ] },
-        { h: "Teleport" },
-        { ul: [
-          "Left more than 12 blocks behind while following, or stuck for a few seconds on any trip, it fades out and reappears where it was heading. Nothing can hurt it while it fades.",
-          "Stuck 3 times within a minute, it drops its order, returns to a pad and tells you."
-        ] },
-        { h: "Power and health" },
-        { ul: [
-          "Each rock costs 1 power, walking costs 1 power per 5 blocks, standing is free. Empty, it cannot throw but crawls slowly to a pad if one is in reach; without a pad or a battery it stands still.",
-          "Below a quarter of its battery it goes to the nearest free, powered **Charging Pad** within 48 blocks by itself, charges at up to 20 power per second and returns to its order. It lands while charging and hovers again when full. The window says \"(No charging pad found)\" when there is none.",
-          "A hurt bot goes there too whenever it sees nothing to fight, and heals 1 health per second. The pad costs 1 more power per second while a bot uses it.",
-          "One pad serves one bot at a time. The others wait beside it, and a finished bot makes way for one that needs it.",
-          "40 health. At 0 it drops as a **Broken Sentry Bot** with its battery and list; the Bot Station repairs it."
-        ] },
-        { shots: [ { img: "img/shots/redalert/sentry.jpg", cap: "A Sentry Bot with a Charging Pad (left) and a Bot Station (right)" } ] },
-        { p: "**Bot Station:** builds and repairs bots on a powered network, 10 seconds and 1 power per second. The parts may lie anywhere in its grid." },
+        { p: "**Traffic:** red carts and bots keep a gap to the one ahead and slow down smoothly, and wait behind one that has stopped. When two meet head-on, the one with more charge turns the other around." },
+        { p: "**Bot Station:** builds bots on a powered network, 10 seconds and 1 power per second. Pick the bot, then lay the parts into the grid as the recipe in its window shows." },
         { shots: [ { img: "img/shots/redalert/botstation.jpg", cap: "The Bot Station window: pick a bot, put the parts anywhere in the grid" } ] },
         { table: { head: ["What", "Recipe"], rows: [
           ["Bot Station (crafting table)", "Iron ingot, redstone dust, iron ingot / power wire, crafting table, power wire / iron ingot, redstone dust, iron ingot"],
-          ["Charging Pad (crafting table)", "Three iron ingots / three power wire / three stone"],
-          ["Sentry Bot (Bot Station)", "2 snow blocks, 1 carved pumpkin, 2 iron ingots, 2 redstone dust, 4 cobblestone"],
-          ["Repair (Bot Station)", "Broken Sentry Bot and 2 iron ingots"],
+          ["Any bot (Bot Station)", "Power wire in the top middle / redstone dust, diamond, redstone dust / three iron ingots"],
           ["Sentry Cart (crafting table, shapeless)", "Minecart, carved pumpkin, iron ingot, redstone dust"]
-        ] } },
-        { h: "Sentry Cart" },
-        { p: "The sentry robot riding the rails like a red cart. Place it on a rail, right-click it, put a cart battery into it and choose what it attacks (the same list as the Sentry Bot). It rides like any red cart and throws rocks at everything on its list while it has charge, 1 power per rock; a powered Station Rail charges it. Only its owner can open it or take it back (sneak and punch), and nothing can hurt it." },
-        { p: "**Traffic:** red carts and the Sentry Cart keep a gap to the cart ahead and slow down smoothly, and wait behind one that has stopped. When two meet head-on, the one with more charge turns the other around." },
-        { p: "**Look:** the **Red Alert** screen (HQ button or /redalert, operators only) switches the Sentry Cart between the hovering robot and a plain red cart. It works the same either way, and the choice is per world." }
+        ] } }
       ] },
       { id: "trouble", title: "If something stays off", blocks: [
         { ul: [

@@ -1,48 +1,29 @@
--- Bot Station: builds bots from parts and repairs broken ones. A machine on a power network: 1 power per second of work. The parts may
--- lie anywhere in the grid. Bots are listed in B.bots, so later bots only add an entry there.
+-- Bot Station: builds bots from parts. A machine on a power network: 1 power per second of work. The parts are laid
+-- out in the grid like a crafting recipe. It builds every bot of redalert.bot_list (carts.lua: register_bot).
 local B = ...
 local S = B.S
 local F = core.formspec_escape
 local C = core.colorize
 local NAME = "redalert:bot_station"
 local SECS = 10
+local IRON, DUST, WIRE, GEM = "mcl_core:iron_ingot", "mcl_redstone:redstone", "redalert:wire", "mcl_core:diamond"
+-- the 3x3 grid, row by row ("" = empty)
+local SHAPE = { "", WIRE, "", DUST, GEM, DUST, IRON, IRON, IRON }
+for i, spec in ipairs(redalert.bot_list) do B.bots[i] = { name = spec.description, item = spec.item, shape = SHAPE } end
 
 local function chosen(meta) return B.bots[meta:get_int("choice")] or B.bots[1] end
 
-local function count(list, item)
-	local n = 0
-	for _, s in ipairs(list) do if s:get_name() == item then n = n + s:get_count() end end
-	return n
-end
-local function has(list, parts)
-	for _, p in ipairs(parts) do if count(list, p[1]) < p[2] then return false end end
+local function fits(list, shape)
+	for i, name in ipairs(shape) do if list[i]:get_name() ~= name then return false end end
 	return true
 end
 
--- the job in the grid: a repair when a broken bot with its parts lies there, else the chosen bot. Returns bot, parts, broken slot.
+-- the bot to build with what lies in the grid
 local function job(meta)
 	local inv = meta:get_inventory()
 	if not inv:get_stack("out", 1):is_empty() then return nil end
-	local list = inv:get_list("grid")
-	for _, bot in ipairs(B.bots) do
-		for i, s in ipairs(list) do
-			if s:get_name() == bot.broken then
-				if has(list, bot.repair) then return bot, bot.repair, i end
-				return nil
-			end
-		end
-	end
 	local bot = chosen(meta)
-	if has(list, bot.parts) then return bot, bot.parts end
-end
-
-local function parts_text(parts)
-	local t = {}
-	for _, p in ipairs(parts) do
-		local d = core.registered_items[p[1]]
-		t[#t + 1] = p[2] .. " " .. (d and (d.short_description or d.description:match("^[^\n]*")) or p[1])
-	end
-	return t
+	if fits(inv:get_list("grid"), bot.shape) then return bot end
 end
 
 local function refresh(pos, state)
@@ -59,44 +40,36 @@ local function refresh(pos, state)
 		slot("grid", 0.375, 1.85, 3, 3),
 		"image[4.4,3.1;1.5,1;gui_furnace_arrow_bg.png^[lowpart:" .. math.floor(meta:get_int("progress") / SECS * 100) .. ":gui_furnace_arrow_fg.png^[transformR270]",
 		slot("out", 6.4, 3.1, 1, 1),
-		label(7.9, 1.2, S("Parts")),
+		label(7.9, 1.55, S("Recipe")),
 		label(0.375, 5.6, state or ""),
 		label(0.375, 6.1, S("Inventory")),
 		mcl_formspec.get_itemslot_bg_v4(0.375, 6.35, 9, 3), "list[current_player;main;0.375,6.35;9,3;9]",
 		mcl_formspec.get_itemslot_bg_v4(0.375, 10.2, 9, 1), "list[current_player;main;0.375,10.2;9,1;]",
 		"listring[context;out]", "listring[current_player;main]", "listring[context;grid]", "listring[current_player;main]",
 	}
-	local y = 1.7
-	for _, line in ipairs(parts_text(bot.parts)) do fs[#fs + 1] = label(7.9, y, line); y = y + 0.45 end
-	fs[#fs + 1] = label(7.9, y + 0.25, S("Repair: broken bot and"))
-	for _, line in ipairs(parts_text(bot.repair)) do y = y + 0.45; fs[#fs + 1] = label(7.9, y + 0.25, line) end
+	for i, name in ipairs(bot.shape) do -- a picture of the recipe
+		local x, y = 7.9 + (i - 1) % 3 * 1.1, 1.85 + math.floor((i - 1) / 3) * 1.1
+		fs[#fs + 1] = mcl_formspec.get_itemslot_bg_v4(x, y, 1, 1)
+		if name ~= "" then fs[#fs + 1] = "item_image[" .. x .. "," .. y .. ";1,1;" .. name .. "]" end
+	end
 	meta:set_string("formspec", table.concat(fs))
 end
 
 local function step(pos, powered, wants, show)
 	local meta = core.get_meta(pos)
 	local inv = meta:get_inventory()
-	local bot, parts, broken = job(meta)
+	local bot = job(meta)
 	local progress = meta:get_int("progress")
 	if not bot then progress = 0
 	elseif powered then
 		progress = progress + 1
 		if progress >= SECS then
 			local out = ItemStack(bot.item)
-			if broken then -- the repaired bot keeps its battery and list
-				local m = inv:get_stack("grid", broken):get_meta()
-				out:get_meta():set_string("bot", m:get_string("bot"))
-				local charge = m:get_string("description"):match("\n.*$")
-				if charge then out:get_meta():set_string("description", core.registered_items[bot.item].description .. charge) end
-				inv:set_stack("grid", broken, ItemStack())
-			end
-			for _, p in ipairs(parts) do
-				local need = p[2]
-				for i, s in ipairs(inv:get_list("grid")) do
-					if need > 0 and s:get_name() == p[1] then
-						need = need - s:take_item(need):get_count()
-						inv:set_stack("grid", i, s)
-					end
+			for i, name in ipairs(bot.shape) do
+				if name ~= "" then
+					local stack = inv:get_stack("grid", i)
+					stack:take_item()
+					inv:set_stack("grid", i, stack)
 				end
 			end
 			inv:set_stack("out", 1, out)
@@ -104,7 +77,7 @@ local function step(pos, powered, wants, show)
 		end
 	end
 	meta:set_int("progress", progress)
-	local state = (not wants and S("Idle")) or (powered and (broken and S("Repairing") or S("Building"))) or S("Waiting for power")
+	local state = (not wants and S("Idle")) or (powered and S("Building")) or S("Waiting for power")
 	refresh(pos, state)
 	show(S("Bot Station"), state)
 end
@@ -118,8 +91,8 @@ local function touched(pos) core.get_meta(pos):set_int("progress", 0); refresh(p
 
 core.register_node(NAME, {
 	description = S("Bot Station"),
-	_tt_help = S("Builds and repairs bots"),
-	_doc_items_longdesc = S("Builds bots and repairs broken ones. Put the parts shown in its window anywhere into the grid and wait 10 seconds. Needs a powered network; 1 power per second of work."),
+	_tt_help = S("Builds bots"),
+	_doc_items_longdesc = S("Builds bots. Lay the parts into the grid as the recipe in its window shows and wait 10 seconds. Needs a powered network; 1 power per second of work."),
 	paramtype2 = "facedir",
 	tiles = { "redalert_botstation_top.png", "redalert_rsfurnace_side.png", "redalert_rsfurnace_side.png", "redalert_rsfurnace_side.png", "redalert_rsfurnace_side.png", "redalert_botstation_front.png" },
 	groups = { pickaxey = 1, unmovable_by_piston = 1 },
@@ -171,10 +144,9 @@ core.register_craft({
 
 if core.global_exists("mcl_craftguide") then
 	mcl_craftguide.register_craft_type("redalert_botstation", { description = S("Bot Station"), icon = "redalert_botstation_front.png" })
-	local function book(output, parts, first)
-		local items = { first }
-		for _, p in ipairs(parts) do items[#items + 1] = p[1] .. " " .. p[2] end
-		mcl_craftguide.register_craft({ type = "redalert_botstation", width = 3, items = items, output = output })
+	for _, bot in ipairs(B.bots) do
+		local items = {}
+		for i, name in ipairs(bot.shape) do if name ~= "" then items[i] = name end end
+		mcl_craftguide.register_craft({ type = "redalert_botstation", width = 3, items = items, output = bot.item })
 	end
-	for _, bot in ipairs(B.bots) do book(bot.item, bot.parts); book(bot.item, bot.repair, bot.broken) end
 end

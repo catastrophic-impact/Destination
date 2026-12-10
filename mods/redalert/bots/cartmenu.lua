@@ -1,4 +1,4 @@
--- The Sentry Cart's window: battery, attack list, picking it up. Only the owner (or an admin with protection_bypass) can open it.
+-- The window of the Sentry Cart and Sentry Bot: battery, attack list, picking it up. Only the owner (or an admin with protection_bypass) can open it.
 local B = ...
 local S = B.S
 local F = core.formspec_escape
@@ -71,7 +71,7 @@ local function formspec(pname, note)
 	local id = redalert.cart_slots_name(e)
 	return table.concat({
 		"formspec_version[4]", "size[11.75,12.4]",
-		label(0.375, 0.375, S("Sentry Cart")),
+		label(0.375, 0.375, redalert.carts[e.name].description),
 		label(0.375, 0.9, S("Battery")),
 		mcl_formspec.get_itemslot_bg_v4(0.375, 1.15, 1, 1), "list[detached:" .. id .. ";battery;0.375,1.15;1,1;]",
 		label(1.7, 1.65, cap > 0 and S("Charge: @1 / @2", have, cap) or S("No battery")),
@@ -93,7 +93,7 @@ function show(pname, note) core.show_formspec(pname, FORM, formspec(pname, note)
 function B.show_cart_window(e, player)
 	if not player or not player:is_player() or not near(e, player) then return end
 	local pname = player:get_player_name()
-	if not may(e, player) then core.chat_send_player(pname, S("This sentry cart belongs to @1.", owner(e) or "?")); return end
+	if not may(e, player) then core.chat_send_player(pname, S("This one belongs to @1.", owner(e) or "?")); return end
 	if not redalert.cart_slots_inv(e) then return end
 	open[pname] = { e = e }
 	show(pname)

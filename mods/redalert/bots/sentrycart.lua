@@ -1,11 +1,22 @@
--- The Sentry Cart: the hovering sentry robot riding the rails like a red cart (carts.lua: rails, Station Rail charging, motor, spacing in
--- traffic.lua). It throws rocks at everything on its attack list while it rides, as long as it has charge. No health: nothing hurts it.
--- Its attack list and owner live in e._redalert_opts (saved with the cart and carried in the item).
+-- The Sentry Cart and the Sentry Bot: red carts (carts.lua: rails, Station Rail charging, motor, spacing in traffic.lua) that throw rocks
+-- at everything on their attack list while they ride, as long as they have charge. No health: nothing hurts them. Attack list and owner
+-- live in e._redalert_opts (saved with the cart and carried in the item). The bot is the same thing as the robot (redalert.register_bot).
 local B = ...
 local S = B.S
-local DOWN = -2.4 -- model units (10 = 1 node): the robot's feet hover just above the rail
 local EYE = 0.9
-local TURN = math.rad(-90) -- the model looks across the cart's direction; this turns it to look along the rail
+
+-- every monster the game has, the sometimes hostile ones (endermen, zombified piglins) too
+function B.monsters()
+	local list = {}
+	for name, def in pairs(mcl_mobs.registered_mobs) do if def.type == "monster" then list[#list + 1] = name end end
+	table.sort(list)
+	return list
+end
+function B.default_targets()
+	local t = {}
+	for _, name in ipairs(B.monsters()) do t[name] = true end
+	return t
+end
 
 local function opts(e) e._redalert_opts = e._redalert_opts or {}; return e._redalert_opts end
 function B.cart_targets(e)
@@ -14,7 +25,7 @@ function B.cart_targets(e)
 	return o.targets
 end
 
--- same rules as the walking bot: never the owner, never hurt bystanders, Conflict Resolution respected
+-- never the owner, never hurt bystanders, Conflict Resolution respected
 local function wanted(e, obj)
 	if not obj:is_valid() then return false end
 	local owner = opts(e).owner
@@ -58,40 +69,26 @@ local function work(e, dtime)
 		e._ra_reload = B.ROCK_GAP
 		if B.throw(e.object, eye, t) then
 			redalert.cart_set_charge(e, e._redalert_charge - B.ROCK_COST)
-			B.swing_arm(e.object)
+			if redalert.carts[e.name].robot then redalert.swing_arm(e.object) end
 		end
 	end
 	return false -- it keeps riding while it shoots
 end
 
--- the robot hovers (a bone offset, lost when the cart unloads) and keeps its slow bob going; the cart step would freeze the frame
-local function animate(e, dtime)
-	if not e._ra_posed then
-		e._ra_posed = true
-		e.object:set_bone_override("body", { position = { vec = vector.new(0, DOWN, 0), interpolation = 0, absolute = false },
-			rotation = { vec = vector.new(0, TURN, 0), interpolation = 0, absolute = false } })
-	end
-	e._ra_anim = (e._ra_anim or 0) - dtime
-	if e._ra_anim <= 0 then
-		e._ra_anim = 1
-		e.object:set_animation({ x = 0, y = 60 }, 20, 0, true)
-	end
+-- the bot faces the enemy it is throwing at, else the way it rides (carts.lua: face)
+local function look_at(e)
+	local t = e._ra_target
+	return t and t:is_valid() and t:get_pos() or nil
 end
 
-redalert.register_cart({
+local cart = {
 	id = "sentry",
 	description = S("Sentry Cart"),
 	tt_help = S("Rides the rails and throws rocks at hostile mobs"),
-	longdesc = S("The sentry robot on rails. Place it on a rail, right-click it, put a cart battery into it and choose what it attacks. It rides like a red cart and throws rocks at everything on its list while it has charge; a powered Station Rail charges it. Only you can open or take back your sentry cart. Nothing can hurt it."),
-	mesh = "redalert_bot.b3d",
-	textures = { "redalert_bot.png" },
-	plain = true,
-	image = "redalert_sentry_item.png",
-	selectionbox = { -0.4, -0.45, -0.4, 0.4, 1.45, 0.4 },
+	longdesc = S("A red cart that stands guard. Place it on a rail, right-click it, put a cart battery into it and choose what it attacks. It throws rocks at everything on its list while it has charge; a powered Station Rail charges it. Only you can open or take back your sentry cart. Nothing can hurt it."),
 	slots = 1,
 	recipe = { "mcl_minecarts:minecart", "mcl_farming:pumpkin_face", "mcl_core:iron_ingot", "mcl_redstone:redstone" },
 	work = work,
-	animate = animate,
 	may = function(e, player)
 		local owner = opts(e).owner
 		return not owner or owner == player:get_player_name() or core.check_player_privs(player, "protection_bypass")
@@ -102,4 +99,14 @@ redalert.register_cart({
 		B.cart_targets(e)
 	end,
 	window = function(e, player) if B.show_cart_window then B.show_cart_window(e, player) end end,
+}
+redalert.register_cart(cart)
+
+redalert.register_bot(cart, {
+	id = "sentry_bot", item = "redalert:sentry_bot",
+	description = S("Sentry Bot"),
+	tt_help = S("Rides the rails and throws rocks at hostile mobs"),
+	longdesc = S("It does the same job as the Sentry Cart, by the same rules, but as a hovering robot that turns to the enemy it throws at. Built at the Bot Station. Place it on a rail; it needs a cart battery. Only you can open or take it back."),
+	image = "redalert_sentry_item.png",
+	look_at = look_at,
 })
