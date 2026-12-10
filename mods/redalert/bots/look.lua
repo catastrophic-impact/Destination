@@ -72,7 +72,7 @@ core.register_entity(HELD, {
 	on_step = function(self) if not self.object:get_attach() then self.object:remove() end end,
 })
 -- arm bone space: the shoulder is 0, the hand about 6 below it, +z is ahead
-local GRIP = { pos = vector.new(0, -4.2, 1.8), rot = vector.new(0, -90, 0) } -- tools: head ahead and up
+local GRIP = { pos = vector.new(0, -4.2, 1.8), rot = vector.new(90, 0, 90) } -- tools: head ahead and up, blade down
 -- bow and crossbow pictures point to their top left: turned to point along the arm (down at rest, ahead when it shoots)
 local SHOOTER = { pos = vector.new(0, -6.5, 0), rot = vector.new(90, 135, -90) }
 

@@ -1,5 +1,5 @@
 local function log(s) core.log("action", "[REDALERT_SHOTS] " .. s) end
-local TOOLS = { "mcl_tools:axe_iron", "mcl_bows:crossbow", "mcl_bows:bow" } -- screen right to left
+local TOOLS = { "mcl_tools:axe_iron", "mcl_farming:hoe_iron", "mcl_tools:pick_iron" } -- screen right to left
 core.register_on_joinplayer(function(player)
 	if player:get_player_name() ~= "tester" then return end
 	core.after(15, function()
