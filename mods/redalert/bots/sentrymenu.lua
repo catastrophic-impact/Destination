@@ -1,4 +1,5 @@
--- The window of an armed bot: battery, bow, attack list, picking it up. Only the owner (or an admin with protection_bypass) can open it.
+-- The window of an armed bot: battery, bow, attack list, picking it up. Others can open it only while it is friendly, and only the owner
+-- (or an admin with protection_bypass) changes the attack list and the friendly tick.
 local B = ...
 local S = B.S
 local F = core.formspec_escape
@@ -8,7 +9,6 @@ local REACH = 6
 local open = {} -- player name -> { e = cart, rows, add, sel, adding, seen }
 
 local function owner(e) return (e._redalert_opts or {}).owner end
-local function may(e, player) return owner(e) == nil or owner(e) == player:get_player_name() or core.check_player_privs(player, "protection_bypass") end
 local function near(e, player) return e.object:is_valid() and vector.distance(e.object:get_pos(), player:get_pos()) <= REACH end
 
 local function label_of(name)
@@ -67,6 +67,7 @@ local function formspec(pname, note)
 	local listed = {}
 	for i, r in ipairs(o.rows) do listed[i] = F(r.text) end
 	local have, cap = numbers(e)
+	local boss = B.boss(e, core.get_player_by_name(pname))
 	o.seen = have .. "/" .. cap
 	local id = redalert.cart_slots_name(e)
 	return table.concat({
@@ -79,8 +80,9 @@ local function formspec(pname, note)
 		"button[8.4,1.15;3,0.8;pickup;" .. F(S("Pick up")) .. "]",
 		label(0.375, 2.4, S("Attacks")),
 		"textlist[0.375,2.65;7,3.6;list;" .. table.concat(listed, ",") .. ";" .. o.sel .. "]",
-		"button[7.65,2.65;3.7,0.8;remove;" .. F(S("Remove selected")) .. "]",
-		"button[7.65,3.75;3.7,0.8;adding;" .. F(S("Add target...")) .. "]",
+		boss and ("button[7.65,2.65;3.7,0.8;remove;" .. F(S("Remove selected")) .. "]"
+			.. "button[7.65,3.75;3.7,0.8;adding;" .. F(S("Add target...")) .. "]"
+			.. "checkbox[7.65,5;friendly;" .. F(S("Friendly to all players")) .. ";" .. tostring(B.friendly(e)) .. "]") or "",
 		label(0.375, 6.5, note or ""),
 		label(0.375, 6.9, S("Inventory")),
 		mcl_formspec.get_itemslot_bg_v4(0.375, 7.15, 9, 3), "list[current_player;main;0.375,7.15;9,3;9]",
@@ -94,7 +96,7 @@ function show(pname, note) core.show_formspec(pname, FORM, formspec(pname, note)
 function B.show_sentry_window(e, player)
 	if not player or not player:is_player() or not near(e, player) then return end
 	local pname = player:get_player_name()
-	if not may(e, player) then core.chat_send_player(pname, S("This one belongs to @1.", owner(e) or "?")); return end
+	if not B.may(e, player) then core.chat_send_player(pname, S("This one belongs to @1.", owner(e) or "?")); return end
 	if not redalert.cart_slots_inv(e) then return end
 	if not (open[pname] and open[pname].e == e) then open[pname] = { e = e } end
 	show(pname)
@@ -106,7 +108,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	local o = open[pname]
 	if not o then return true end
 	local e = o.e
-	if not may(e, player) or not near(e, player) then open[pname] = nil; core.close_formspec(pname, FORM); return true end
+	if not B.may(e, player) or not near(e, player) then open[pname] = nil; core.close_formspec(pname, FORM); return true end
 	local targets = B.targets(e)
 	if fields.pickup then
 		open[pname] = nil
@@ -115,7 +117,11 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		return true
 	end
 	if fields.quit and fields.key_enter_field ~= "player" then open[pname] = nil; return true end
-	if fields.list then
+	if not B.boss(e, player) and (fields.remove or fields.adding or fields.addmob or fields.addplayer or fields.friendly or fields.key_enter_field) then return true end
+	if fields.friendly ~= nil then
+		e._redalert_opts.friendly = fields.friendly == "true"
+		show(pname)
+	elseif fields.list then
 		local ev = core.explode_textlist_event(fields.list)
 		if ev.type == "CHG" or ev.type == "DCL" then o.sel = ev.index end
 	elseif fields.remove then
@@ -142,7 +148,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 			o.adding = false
 			local cr = rawget(_G, "conflictresolution")
 			local off = not core.settings:get_bool("enable_pvp", true) or cr and not cr.get("pvp")
-			show(pname, off and S("Players are left alone while PvP is off.") or nil)
+			show(pname, B.friendly(e) and S("Players are left alone while it is friendly.") or off and S("Players are left alone while PvP is off.") or nil)
 		end
 	end
 	return true

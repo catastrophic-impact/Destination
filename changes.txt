@@ -166,3 +166,7 @@ CHANGES
 - 2026-12-09: Red Alert: the Bot Station uses a laid-out recipe shown in its window; the bots float smoothly.
 - 2026-12-09: Red Alert: Power Wire, Station Rail, Frame, Junction, Power Hopper and Chest Cart now craft in a set shape; the Chest Cart takes 2 redstone.
 - 2026-12-09: Red Alert: one Bot replaces the job carts and job bots; its item sets the job (nothing = collects items, axe, hoe, pickaxe, bow or crossbow without arrows); it unloads into chests beside a Station Rail.
+- 2026-12-09: Red Alert: the bot shows its tool, bow or crossbow in its right hand and swings that arm.
+- 2026-12-09: Red Alert: bots have a "Friendly to all players" tick (others may use it, it never shoots players); a sentry holds its arm up while shooting.
+- 2026-12-09: Red Alert: sentry bolts do 4 damage with a bow and 6 with a crossbow, which fires slower and knocks back twice as far.
+- 2026-12-09: Red Alert: the loot bot also has to stop at a powered Station Rail once before it collects.

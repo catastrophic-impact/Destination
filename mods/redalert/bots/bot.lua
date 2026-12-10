@@ -3,7 +3,11 @@
 local B = ...
 local S = B.S
 local jobs = {}
-local loot = { id = "loot", name = S("Loot"), work = redalert.cart_loot }
+-- like the working bots it does nothing until it has stopped at a powered Station Rail once
+local loot = { id = "loot", name = S("Loot"), work = function(e, dtime)
+	if e._redalert_found then return redalert.cart_loot(e, dtime) end
+	return false
+end }
 function B.add_job(job) jobs[#jobs + 1] = job; jobs[job.id] = job end
 
 local function job_for(item) -- the job a game item gives, or nil
@@ -33,10 +37,18 @@ local function work(e, dtime)
 end
 
 local function owner(e) return (e._redalert_opts or {}).owner end
--- an armed bot belongs to whoever set it down; the others are open like any cart
-local function may(e, player)
-	return B.job(e).id ~= "sentry" or not owner(e) or owner(e) == player:get_player_name() or core.check_player_privs(player, "protection_bypass")
+-- A bot belongs to whoever set it down (boss; admins count). "Friendly to all players": anyone may use it and it never shoots a player.
+-- Until the owner ticks or unticks it, an armed bot is not friendly and the others are.
+local function boss(e, player)
+	return not owner(e) or owner(e) == player:get_player_name() or core.check_player_privs(player, "protection_bypass")
 end
+local function friendly(e)
+	local f = (e._redalert_opts or {}).friendly
+	if f == nil then return B.job(e).id ~= "sentry" end
+	return f
+end
+local function may(e, player) return friendly(e) or boss(e, player) end
+B.boss, B.friendly, B.may = boss, friendly, may
 
 local function window(e, player)
 	if not player or not player:is_player() or not redalert.cart_slots_inv(e) then return end
@@ -54,6 +66,7 @@ local function window(e, player)
 		fs = fs .. "checkbox[" .. (job.track and "2.5,2.05" or "3,0.9") .. ";" .. job.check.key .. ";" .. F(job.check.label) .. ";"
 			.. tostring((e._redalert_opts or {})[job.check.key] == true) .. "]"
 	end
+	if boss(e, player) then fs = fs .. "checkbox[5,-0.15;friendly;" .. F(S("Friendly to all players")) .. ";" .. tostring(friendly(e)) .. "]" end
 	redalert.cart_form(e, player, S("@1: @2", S("Bot"), job.name), fs)
 end
 
@@ -62,7 +75,12 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	local e = mcl_entity_invs.get_entity_by_invname(formname)
 	local spec = e and redalert.carts[e.name]
 	if not (spec and spec.entity == B.ENTITY and redalert.cart_near(e, player)) then return end
+	if fields.friendly ~= nil and boss(e, player) then
+		e._redalert_opts = e._redalert_opts or {}
+		e._redalert_opts.friendly = fields.friendly == "true"
+	end
 	local check = B.job(e).check
+	if not may(e, player) then return end
 	if check and fields[check.key] ~= nil then
 		e._redalert_opts = e._redalert_opts or {}
 		e._redalert_opts[check.key] = fields[check.key] == "true"
@@ -107,7 +125,7 @@ local spec = {
 	id = "bot", item = "redalert:bot",
 	description = S("Bot"),
 	tt_help = S("Rides the rails. What it does depends on the tool you give it"),
-	longdesc = S("A hovering robot that rides the rails and works. Built at the Bot Station. Set it on a rail, right-click it and give it a cart battery. What it does depends on the one item in its tool slot: nothing = it picks up items within 2 blocks of the track; an axe = it chops natural trees beside the track and replants them; a hoe = it harvests and replants crops beside the track (and tills, if ticked); a pickaxe and rails = it digs a tunnel at the end of its track; a bow or crossbow = it shoots energy bolts at what is on its attack list, without arrows. The item is never changed or worn. Working bots do nothing until they have stopped at a powered Station Rail once; it also charges them. There they empty their storage into hoppers and into chests beside the rail, keeping up to 16 saplings. Only the one who set it down can open or take back an armed bot. Sneak and punch to pick it up."),
+	longdesc = S("A hovering robot that rides the rails and works. Built at the Bot Station. Set it on a rail, right-click it and give it a cart battery. What it does depends on the one item in its tool slot: nothing = it picks up items within 2 blocks of the track; an axe = it chops natural trees beside the track and replants them; a hoe = it harvests and replants crops beside the track (and tills, if ticked); a pickaxe and rails = it digs a tunnel at the end of its track; a bow or crossbow = it shoots energy bolts at what is on its attack list, without arrows. The item is never changed or worn. Bots other than the sentry do nothing until they have stopped at a powered Station Rail once; it also charges them. There they empty their storage into hoppers and into chests beside the rail, keeping up to 16 saplings. Whoever set it down owns it and can tick Friendly to all players: then anyone may use it and it never shoots a player. An armed bot starts not friendly (only its owner opens or takes it back), the others start friendly. Sneak and punch to pick it up."),
 	image = "redalert_bot_item.png",
 	textures = { "redalert_bot.png" },
 	look = B.look,
@@ -121,6 +139,7 @@ local spec = {
 	interrupt = function(e) local job = B.job(e); if job.interrupt then job.interrupt(e) end end,
 	look_at = function(e) local job = B.job(e); return job.look_at and job.look_at(e) end,
 	swings = function(e) return B.job(e).swings end,
+	aims = function(e) local job = B.job(e); return job.aims and job.aims(e) end,
 	lines = function(e) return { S("Job: @1", B.job(e).name) } end,
 	may = may,
 	on_placed = function(e, placer)

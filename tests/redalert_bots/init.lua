@@ -49,6 +49,10 @@ core.register_on_joinplayer(function(player)
 			core.after(1, function()
 				redalert.set_battery(P(4, 1, 5), 500, false)
 				local lo, le = bot(1, 0, 100)
+				le._redalert_found = true
+				track(-6, 24)
+				local no, ne = bot(1, -6, 100)
+				core.add_item(P(10, 1, -5), "mcl_core:cobble 5")
 				core.add_item(P(10, 1, 1), "mcl_core:cobble 5")
 				local so, se = bot(1, 6, 100)
 				local cargo_inv = mcl_entity_invs.load_inv(se, 27)
@@ -58,7 +62,7 @@ core.register_on_joinplayer(function(player)
 				local fo, fe = bot(8, 20, 200, "mcl_tools:axe_wood")
 				fe._redalert_found = true
 				local function logs() return #core.find_nodes_in_area(P(12, 1, 21), P(12, 6, 21), { "mcl_trees:tree_oak" }) end
-				core.after(0.5, function() go(le); go(se); go(me); go(fe) end)
+				core.after(0.5, function() go(le); go(se); go(me); go(fe); go(ne) end)
 				local swapped, left_at_swap
 				local function wait_chop()
 					if fe._redalert_job and logs() < 6 and logs() > 0 then
@@ -68,6 +72,7 @@ core.register_on_joinplayer(function(player)
 				end
 				wait_chop()
 				core.after(30, function()
+					check("a loot bot that never saw a station collects nothing", no:get_pos().x - base.x > 11 and cargo(ne) == 0, ("x %.1f cargo %d"):format(no:get_pos().x - base.x, cargo(ne)))
 					check("an empty bot is the loot bot and picks up items", cargo(le, "mcl_core:cobble") == 5, tostring(cargo(le, "mcl_core:cobble")))
 					local chest = core.get_meta(P(4, 1, 7)):get_inventory()
 					check("at a station it empties into the chest beside the rail", cargo(se, "mcl_core:cobble") == 0 and chest:contains_item("main", "mcl_core:cobble 70"), tostring(cargo(se, "mcl_core:cobble")))

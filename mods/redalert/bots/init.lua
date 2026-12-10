@@ -6,11 +6,10 @@
 --   station.lua     the Bot Station: builds the bots
 local B = {
 	S = core.get_translator("redalert"),
-	DAMAGE = 2,           -- per bolt
-	GAP = 0.5,            -- seconds between bolts
+	-- per weapon: damage per bolt, seconds between bolts, knockback of a bolt (1 = like an arrow)
+	WEAPONS = { bow = { damage = 4, gap = 0.5, knock = 0.5 }, crossbow = { damage = 6, gap = 0.9, knock = 1 } },
 	COST = 1,             -- power per bolt
 	RANGE = 20,           -- how far it sees and shoots (nodes)
-	KNOCK = 0.5,          -- knockback of a bolt (1 = like an arrow)
 	bots = {},            -- what the Bot Station builds: { name, item }
 }
 redalert.bots = B

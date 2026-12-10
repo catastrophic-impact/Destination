@@ -1,9 +1,10 @@
--- The robot: model, hovering float, facing and arm swing.
+-- The robot: model, hovering float, facing, arm swing and the tool in its hand.
 local B = ...
 local HOVER = -2.4 -- model units (10 = 1 node): the robot's feet hover just above the rail
 local SWING = math.rad(-110) -- the arm, forward and up
+local ARM = "arm_left" -- the model's name; seen in game it is the robot's right arm (+x when it faces +z)
 function redalert.swing_arm(obj, down, up)
-	local function turn(x, t) obj:set_bone_override("arm_right", { rotation = { vec = vector.new(x, 0, 0), interpolation = t, absolute = false } }) end
+	local function turn(x, t) obj:set_bone_override(ARM, { rotation = { vec = vector.new(x, 0, 0), interpolation = t, absolute = false } }) end
 	turn(SWING, down or 0.12)
 	core.after((down or 0.12) + 0.06, function() if obj:is_valid() then turn(0, up or 0.25) end end)
 end
@@ -28,6 +29,14 @@ local function face(e, spec)
 end
 
 -- The float is the model's own animation, started once and played smoothly by each player's game; at work the arm swings slowly.
+local AIM = math.rad(-90) -- level, at the target
+local function aim(e, spec)
+	local up = spec.aims(e) == true
+	if up == (e._ra_aiming == true) then return end
+	e._ra_aiming = up
+	e.object:set_bone_override(ARM, { rotation = { vec = vector.new(up and AIM or 0, 0, 0), interpolation = 0.2, absolute = false } })
+end
+
 local function animate(e, spec, dtime)
 	if not e._ra_floating then
 		e._ra_floating = true
@@ -54,9 +63,41 @@ local function without_animation(step, self, dtime)
 	if not ok then error(err, 0) end
 end
 
+-- The tool slot's item, shown in the right hand (only a picture: the real stack stays in the slot). It hangs on the arm bone, so it
+-- floats, turns and swings with the arm.
+local HELD = "redalert:bot_held"
+core.register_entity(HELD, {
+	initial_properties = { visual = "wielditem", wield_item = "mcl_core:barrier", visual_size = { x = 0.3, y = 0.3 },
+		physical = false, pointable = false, static_save = false },
+	on_step = function(self) if not self.object:get_attach() then self.object:remove() end end,
+})
+-- arm bone space: the shoulder is 0, the hand about 6 below it, +z is ahead
+local GRIP = { pos = vector.new(0, -4.2, 1.8), rot = vector.new(0, -90, 0) } -- tools: head ahead and up
+-- bow and crossbow pictures point to their top left: turned to point along the arm (down at rest, ahead when it shoots)
+local SHOOTER = { pos = vector.new(0, -6.5, 0), rot = vector.new(90, 135, -90) }
+
+local function hold(e)
+	local st = redalert.cart_tool(e, "tool")
+	local name = st and st:get_name()
+	local obj = e._ra_held
+	if obj and not obj:is_valid() then obj = nil end
+	if obj and name == e._ra_held_name then return end
+	if not name then
+		if obj then obj:remove() end
+		e._ra_held = nil
+		return
+	end
+	obj = obj or core.add_entity(e.object:get_pos(), HELD)
+	if not obj then return end
+	obj:set_properties({ wield_item = name })
+	local grip = name:find("^mcl_bows:") and SHOOTER or GRIP
+	obj:set_attach(e.object, ARM, grip.pos, grip.rot)
+	e._ra_held, e._ra_held_name = obj, name
+end
+
 B.look = {
 	mesh = "redalert_bot.b3d",
 	selectionbox = { -0.4, -0.45, -0.4, 0.4, 1.45, 0.4 },
 	step = without_animation,
-	after = function(spec, e, dtime) face(e, spec); animate(e, spec, dtime) end,
+	after = function(spec, e, dtime) face(e, spec); animate(e, spec, dtime); aim(e, spec); hold(e) end,
 }

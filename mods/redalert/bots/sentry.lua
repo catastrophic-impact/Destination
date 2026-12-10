@@ -13,14 +13,16 @@ local function aim_at(obj)
 end
 
 -- pushes the target away from the shooter, the way Mineclonia's arrows do
-local function knock(target, bolt, dir, damage)
+local function knock(target, bolt, dir, weapon)
 	if not target:is_valid() then return end
 	local flat = vector.new(dir.x, 0, dir.z)
 	if vector.length(flat) < 0.001 then return end
 	flat = vector.normalize(flat)
 	local le = target:get_luaentity()
-	if le and le.is_mob then le:projectile_knockback(B.KNOCK, flat)
-	elseif target:is_player() then mcl_player.player_knockback(target, bolt, flat, nil, damage) end
+	if le and le.is_mob then le:projectile_knockback(weapon.knock, flat)
+	elseif target:is_player() then -- a player's push has one strength: the crossbow gives it twice
+		for _ = 1, weapon == B.WEAPONS.crossbow and 2 or 1 do mcl_player.player_knockback(target, bolt, flat, nil, weapon.damage) end
+	end
 end
 
 local function fly(obj, dir)
@@ -42,8 +44,9 @@ core.register_entity(NAME, {
 		local pos, to = self.object:get_pos(), aim_at(target)
 		if vector.distance(pos, to) <= math.max(HIT, SPEED * dtime) then
 			local shooter = self.shooter and self.shooter:is_valid() and self.shooter or nil
-			mcl_util.deal_damage(target, B.DAMAGE, { type = "mob", source = shooter, direct = self.object })
-			knock(target, self.object, vector.direction(pos, to), B.DAMAGE)
+			local weapon = self.weapon or B.WEAPONS.bow
+			mcl_util.deal_damage(target, weapon.damage, { type = "mob", source = shooter, direct = self.object })
+			knock(target, self.object, vector.direction(pos, to), weapon)
 			return self.object:remove()
 		end
 		local node = core.registered_nodes[core.get_node(pos).name]
@@ -52,11 +55,11 @@ core.register_entity(NAME, {
 	end,
 })
 
-function B.shoot(shooter, from, target)
+function B.shoot(shooter, from, target, weapon)
 	local obj = core.add_entity(from, NAME)
 	if not obj then return end
 	local e = obj:get_luaentity()
-	e.shooter, e.target = shooter, target
+	e.shooter, e.target, e.weapon = shooter, target, weapon
 	e._ra_owner = shooter:get_luaentity() and shooter:get_luaentity()._ra_owner -- kept if the bot is gone when the bolt lands
 	fly(obj, vector.direction(from, aim_at(target)))
 	core.sound_play("mcl_bows_bow_shoot", { pos = from, gain = 0.3, max_hear_distance = 16 }, true)
@@ -83,7 +86,7 @@ function B.targets(e)
 	return o.targets
 end
 
--- never the owner, never hurt bystanders, Conflict Resolution respected
+-- never the owner, no player while friendly, never hurt bystanders, Conflict Resolution respected
 local function wanted(e, obj)
 	if not obj:is_valid() then return false end
 	local owner = opts(e).owner
@@ -93,7 +96,7 @@ local function wanted(e, obj)
 	if le then return le.is_mob == true and not le.dead and (le.health or 0) > 0 and B.targets(e)[le.name] == true end
 	if not obj:is_player() then return false end
 	local name = obj:get_player_name()
-	return name ~= owner and obj:get_hp() > 0 and B.targets(e)["player:" .. name] == true and core.settings:get_bool("enable_pvp", true)
+	return name ~= owner and not B.friendly(e) and obj:get_hp() > 0 and B.targets(e)["player:" .. name] == true and core.settings:get_bool("enable_pvp", true)
 end
 
 local function sees(from, obj)
@@ -124,10 +127,11 @@ local function work(e, dtime)
 		end
 	end
 	if t and e._ra_reload <= 0 then
-		e._ra_reload = B.GAP
-		if B.shoot(e.object, eye, t) then
+		local tool = redalert.cart_tool(e, "tool")
+		local weapon = B.WEAPONS[tool and tool:get_name():find("^mcl_bows:crossbow") and "crossbow" or "bow"]
+		e._ra_reload = weapon.gap
+		if B.shoot(e.object, eye, t, weapon) then
 			redalert.cart_set_charge(e, e._redalert_charge - B.COST)
-			redalert.swing_arm(e.object)
 		end
 	end
 	return false -- it keeps riding while it shoots
@@ -135,6 +139,7 @@ end
 
 B.add_job({
 	id = "sentry",
+	aims = function(e) local t = e._ra_target; return t ~= nil and t:is_valid() end, -- the arm stays up (look.lua)
 	name = S("Sentry"),
 	accepts = function(item) return item:find("^mcl_bows:bow") ~= nil or item:find("^mcl_bows:crossbow") ~= nil end,
 	work = work,
