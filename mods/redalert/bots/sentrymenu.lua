@@ -76,6 +76,7 @@ local function formspec(pname, note)
 		label(0.375, 0.9, S("Battery")),
 		mcl_formspec.get_itemslot_bg_v4(0.375, 1.15, 1, 1), "list[detached:" .. id .. ";battery;0.375,1.15;1,1;]",
 		mcl_formspec.get_itemslot_bg_v4(1.7, 1.15, 1, 1), "list[detached:" .. id .. ";tool;1.7,1.15;1,1;]",
+		"hypertext[3,0.8;5.2,0.8;status;" .. F("<global color=" .. (mcl_formspec.label_color or "#FFFFFF") .. ">" .. S("Status") .. ": " .. B.status(e)) .. "]",
 		label(3, 1.65, cap > 0 and S("Charge: @1 / @2", have, cap) or S("No battery")),
 		"button[8.4,1.15;3,0.8;pickup;" .. F(S("Pick up")) .. "]",
 		label(0.375, 2.4, S("Attacks")),

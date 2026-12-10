@@ -33,7 +33,11 @@ local function work(e, dtime)
 		if e._ra_kind then leave(e, jobs[e._ra_kind] or loot) end
 		e._ra_kind = job.id
 	end
-	return job.work(e, dtime)
+	if (e._redalert_cap or 0) > 0 and (e._redalert_charge or 0) <= 0 then B.drive(e, dtime); return false end -- out of power: no work, it crawls
+	local busy = job.work(e, dtime)
+	if busy then return true end
+	B.drive(e, dtime)
+	return false
 end
 
 local function owner(e) return (e._redalert_opts or {}).owner end
@@ -67,6 +71,7 @@ local function window(e, player)
 			.. tostring((e._redalert_opts or {})[job.check.key] == true) .. "]"
 	end
 	if boss(e, player) then fs = fs .. "checkbox[5,-0.15;friendly;" .. F(S("Friendly to all players")) .. ";" .. tostring(friendly(e)) .. "]" end
+	fs = fs .. "hypertext[6.2,0.45;2.7,1.5;status;" .. F("<global color=" .. (mcl_formspec.label_color or "#FFFFFF") .. ">" .. S("Status") .. ": " .. B.status(e)) .. "]"
 	redalert.cart_form(e, player, S("@1: @2", S("Bot"), job.name), fs)
 end
 
@@ -140,7 +145,7 @@ local spec = {
 	look_at = function(e) local job = B.job(e); return job.look_at and job.look_at(e) end,
 	swings = function(e) return B.job(e).swings end,
 	aims = function(e) local job = B.job(e); return job.aims and job.aims(e) end,
-	lines = function(e) return { S("Job: @1", B.job(e).name) } end,
+	lines = function(e) return { S("Job: @1", B.job(e).name), S("Status: @1", B.status(e)) } end,
 	may = may,
 	on_placed = function(e, placer)
 		e._redalert_opts = e._redalert_opts or {}

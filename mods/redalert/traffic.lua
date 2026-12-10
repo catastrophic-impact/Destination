@@ -7,11 +7,13 @@ local LATERAL = 0.8 -- a cart further than this beside the line is on another tr
 local function flat(v) return math.sqrt(v.x * v.x + v.z * v.z) end
 
 -- the nearest cart ahead of e (moving along dir): entity, distance along dir
+local function is_bot(le) local spec = le.name and redalert.carts[le.name]; return spec and spec.look ~= nil end
+
 local function ahead(e, pos, dir)
 	local best, bgap
 	for _, o in ipairs(core.get_objects_inside_radius(pos, SEE)) do
 		local le = o:get_luaentity()
-		if le and le ~= e and le.name and le.name:find("minecart$") then
+		if le and le ~= e and le.name and le.name:find("minecart$") and not is_bot(le) then
 			local p = o:get_pos()
 			local dx, dz = p.x - pos.x, p.z - pos.z
 			local along = dx * dir.x + dz * dir.z
@@ -41,6 +43,7 @@ end
 
 -- returns true while it holds the speed down (the motor must not speed up again)
 function redalert.traffic(e, dtime)
+	if is_bot(e) then return false end -- bots roll through everything (bots/drive.lua)
 	local pos = e.object:get_pos()
 	if not pos then return false end
 	local v = e.object:get_velocity()

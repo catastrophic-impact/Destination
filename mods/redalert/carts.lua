@@ -319,6 +319,7 @@ local function place(spec, itemstack, placer, pointed_thing)
 	if not pos then return end
 	local name = placer and placer:is_player() and placer:get_player_name() or ""
 	if core.is_protected(pos, name) then core.record_protection_violation(pos, name); return end
+	if not redalert.can_place_vehicle(pos, placer, spec.look ~= nil) then return end
 	local node = core.get_node(pos).name
 	local obj = core.add_entity(pos, spec.entity)
 	local e = obj and obj:get_luaentity()

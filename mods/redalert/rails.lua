@@ -123,6 +123,18 @@ local function turn(pos, cart, user)
 	return false
 end
 
+-- is this cart the one a Station Rail holds right now
+function redalert.station_holds(e)
+	local p = e.object:get_pos()
+	if not p then return false end
+	p = vector.round(p)
+	for _, dy in ipairs({ 0, -1, 1 }) do
+		local s = state[hash(vector.offset(p, 0, dy, 0))]
+		if s and s.cart == e.object then return true end
+	end
+	return false
+end
+
 local function station_tick(pos)
 	local h, now = hash(pos), core.get_us_time() / 1e6
 	local s = state[h]

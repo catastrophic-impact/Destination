@@ -171,3 +171,7 @@ CHANGES
 - 2026-12-09: Red Alert: sentry bolts do 4 damage with a bow and 6 with a crossbow, which fires slower and knocks back twice as far.
 - 2026-12-09: Red Alert: the loot bot also has to stop at a powered Station Rail once before it collects.
 - 2026-12-09: Red Alert: the bot holds its axe and hoe the right way round.
+- 2026-12-10: tests/playtest_world: builds a Creative play-test world with stations for the 1.0.3 changes (sentry bots, held items, power bows, flashlights, capes, menus, villagers).
+- 2026-12-10: sentry bots shoot half as fast (bow one bolt a second, crossbow one per 1.8 s); test redalert_sentryrate.
+- 2026-12-10: bot windows and the Identifiable overlay show a status line (nearest powered Station Rail within 64 rail blocks, out of power, charging).
+- 2026-12-10: bots drive to a charger by themselves (crawl when empty, Route broken), one vehicle per rail path, bots pass through each other, Charging Pad beside a rail (in progress).
