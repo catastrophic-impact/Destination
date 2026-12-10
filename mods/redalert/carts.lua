@@ -418,6 +418,7 @@ function redalert.register_cart(spec)
 		self._redalert_home = type(data) == "table" and data._redalert_home or nil
 		self._redalert_found = type(data) == "table" and data._redalert_found or nil
 		self._redalert_laid = type(data) == "table" and data._redalert_laid or nil
+		self._ra_mine = type(data) == "table" and data._ra_mine or nil
 		local d = type(data) == "table" and data._redalert_working
 		if d then self._redalert_job = { dir = vector.new(d.x, d.y, d.z), tree = data._redalert_tree, time = 0 } end -- was working: go on
 	end
@@ -427,6 +428,7 @@ function redalert.register_cart(spec)
 		data._redalert_opts = self._redalert_opts
 		data._redalert_trip, data._redalert_home, data._redalert_found = self._redalert_trip, self._redalert_home, self._redalert_found
 		data._redalert_laid = self._redalert_laid
+		data._ra_mine = self._ra_mine
 		data._redalert_slots = inv and slots_table(inv, spec) or self._redalert_slots
 		local d = self._redalert_job and self._redalert_job.dir
 		data._redalert_working = d and { x = d.x, y = d.y, z = d.z } or nil

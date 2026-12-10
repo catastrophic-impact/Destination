@@ -174,4 +174,8 @@ CHANGES
 - 2026-12-10: tests/playtest_world: builds a Creative play-test world with stations for the 1.0.3 changes (sentry bots, held items, power bows, flashlights, capes, menus, villagers).
 - 2026-12-10: sentry bots shoot half as fast (bow one bolt a second, crossbow one per 1.8 s); test redalert_sentryrate.
 - 2026-12-10: bot windows and the Identifiable overlay show a status line (nearest powered Station Rail within 64 rail blocks, out of power, charging).
-- 2026-12-10: bots drive to a charger by themselves (crawl when empty, Route broken), one vehicle per rail path, bots pass through each other, Charging Pad beside a rail (in progress).
+- 2026-12-10: bots drive to a charger by themselves (crawl when empty, Route broken), one vehicle per rail path, bots pass through each other, Charging Pad beside a rail.
+- 2026-12-10: Red Alert mining bot: one rail slot, finishes when out of rails/storage full/blocked, rides back to its start (optionally picks up its rails), waits for a new job; out of power it charges and digs on.
+- 2026-12-10: Red Alert farming bot harvests nether wart and picks ripe sweet berries; wiki text for charging, mining and the Charging Pad.
+- 2026-12-10: self-fuel chain tested: logs > hopper > redstone furnace > hopper > Redstone Generator keeps a network charged by itself; play-test forest station uses it.
+- 2026-12-10: forester bot picks cocoa pods off jungle trunks while felling; test redalert_cocoa.

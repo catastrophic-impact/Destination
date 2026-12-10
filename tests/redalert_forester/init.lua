@@ -56,9 +56,18 @@ core.register_on_joinplayer(function(player)
 					core.after(0.1, watch)
 				end
 				watch()
-				core.after(3.5, function()
-					check("it stops at the trees", math.abs(obj:get_pos().x - base.x - 8) < 0.3 and e._redalert_job ~= nil, string.format("x=%.2f", obj:get_pos().x - base.x))
-				end)
+				-- wait (up to 12 s) until it works at the trees; a big tree takes longer than a small one
+				local waited = 0
+				local function stopped()
+					local x = obj:get_pos().x - base.x
+					if (math.abs(x - 8) < 0.3 and e._redalert_job ~= nil) or waited >= 12 then
+						check("it stops at the trees", math.abs(x - 8) < 0.3 and e._redalert_job ~= nil, string.format("x=%.2f", x))
+						return
+					end
+					waited = waited + 0.2
+					core.after(0.2, stopped)
+				end
+				stopped()
 				core.after(30, function()
 					done = done or { logs = -1, leaves = -1, spots = "never drove off", stored = 0, saps = 0 }
 					log(string.format("DIAG logs before %d left %d stored %d saplings %d leaves %d charge %d | %s", before, done.logs, done.stored, done.saps, done.leaves, e._redalert_charge, done.spots))

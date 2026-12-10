@@ -1,6 +1,7 @@
 -- Farming job (a hoe): a charged, rolling bot stops at a rail cell when there is work directly left or right of the track and does it
 -- one task at a time, with a pause after every task that depends on the hoe (wood 10 s ... netherite 1 s):
---   harvest a full-grown crop (wheat, carrots, potatoes, beetroot) and replant that spot from its own seeds if it has them,
+--   harvest a full-grown crop (wheat, carrots, potatoes, beetroot, nether wart) and replant that spot from its own seeds if it has them,
+--   pick the berries of a ripe sweet berry bush (the bush stays and goes back to its second stage, as when a player picks them),
 --   cut sugar cane and cactus from the second block up (nothing is replanted), break a melon or pumpkin that grows beside its stem,
 --   till dirt, grass and path into farmland (only when the Tilling switch is on, and only where water is close enough to keep it wet).
 -- It never plants on land it did not just harvest. Power is the time it works: every task costs as many power as the seconds of its pause.
@@ -22,9 +23,13 @@ local function ripe_crops()
 		local plant = seed and core.registered_items[seed] and core.registered_items[seed]._mcl_places_plant
 		if plant then ripe[list.full_grown] = { seed = seed, plant = plant } end
 	end
+	if core.registered_nodes["mcl_nether:nether_wart"] and core.registered_nodes["mcl_nether:nether_wart_0"] then -- replanted on its soul sand
+		ripe["mcl_nether:nether_wart"] = { seed = "mcl_nether:nether_wart_item", plant = "mcl_nether:nether_wart_0" }
+	end
 	return ripe
 end
 
+local BUSH, BUSH_PICKED = "mcl_farming:sweet_berry_bush_3", "mcl_farming:sweet_berry_bush_1"
 local FRUIT = { ["mcl_farming:melon"] = "mcl_farming:melontige_linked", ["mcl_farming:pumpkin"] = "mcl_farming:pumpkintige_linked" }
 local STACKED = { ["mcl_core:reeds"] = true, ["mcl_core:cactus"] = true } -- cut from the second block up
 local TILLABLE = { ["mcl_core:dirt"] = true, ["mcl_core:dirt_with_grass"] = true, ["mcl_core:grass_path"] = true, ["mcl_lush_caves:rooted_dirt"] = true }
@@ -52,6 +57,12 @@ local function check(e, t, hoe)
 		if TILLABLE[node.name] and core.get_node(vector.offset(t.pos, 0, 1, 0)).name == "air" and wet_enough(t.pos) then return {} end
 		return nil
 	end
+	if t.kind == "berry" then
+		if node.name ~= BUSH or not core.registered_nodes[BUSH_PICKED] then return nil end
+		local inv = mcl_entity_invs.load_inv(e, e._inv_size)
+		if not inv:room_for_item("main", ItemStack("mcl_farming:sweet_berry 3")) then return nil end
+		return { "mcl_farming:sweet_berry 3" }
+	end
 	local ok = (t.kind == "crop" and ripe_crops()[node.name])
 		or (t.kind == "fruit" and FRUIT[node.name] and has_stem(t.pos, FRUIT[node.name]))
 		or (t.kind == "stack" and STACKED[node.name] and core.get_node(vector.offset(t.pos, 0, -1, 0)).name == node.name)
@@ -74,7 +85,7 @@ local function build(e, rail, dir, hoe)
 			for dy = 3, 0, -1 do
 				local pos = vector.offset(base, 0, dy, 0)
 				local name = core.get_node(pos).name
-				local kind = (ripe_crops()[name] and "crop") or (FRUIT[name] and "fruit") or (STACKED[name] and "stack")
+				local kind = (name == BUSH and "berry") or (ripe_crops()[name] and "crop") or (FRUIT[name] and "fruit") or (STACKED[name] and "stack")
 				if kind then list[#list + 1] = { kind = kind, pos = pos } end
 			end
 			if till then list[#list + 1] = { kind = "till", pos = vector.offset(base, 0, -1, 0) } end
@@ -101,6 +112,11 @@ local function perform(e, t, hoe)
 	sound(t.pos, node)
 	if t.kind == "till" then
 		core.set_node(t.pos, { name = "mcl_farming:soil" })
+	elseif t.kind == "berry" then
+		local inv = mcl_entity_invs.load_inv(e, e._inv_size)
+		inv:add_item("main", ItemStack("mcl_farming:sweet_berry " .. math.random(2, 3)))
+		core.swap_node(t.pos, { name = BUSH_PICKED, param2 = node.param2 })
+		mcl_entity_invs.save_inv(e)
 	else
 		local inv = mcl_entity_invs.load_inv(e, e._inv_size)
 		core.remove_node(t.pos)

@@ -15,9 +15,15 @@ local guide = {
 local function line(x1, x2, z) for x = x1, x2 do N(P(x, 1, z), "mcl_minecarts:rail") end end
 local function generator(p) N(p, "redalert:generator"); core.get_meta(p):get_inventory():set_stack("src", 1, ItemStack("mcl_core:coal_lump 64")) end
 local function battery(p) N(p, "redalert:battery_0"); redalert.set_battery(p, 500, false) end
-local function station(x, z, tube) -- station rail; with tube: a Power Hopper under it feeding a barrel flush with the ground
+local function station(x, z, tube, selffuel) -- station rail; with tube: a Power Hopper under it feeding a barrel flush with the ground; selffuel: a redstone furnace + hopper + generator instead (logs > charcoal > power)
 	N(P(x, 1, z), "redalert:station_rail")
-	if tube then
+	if tube and selffuel then
+		N(P(x, 0, z), "redalert:power_hopper_side", core.dir_to_facedir(tube))
+		local f = vector.add(P(x, 0, z), tube)
+		N(f, "redalert:rsfurnace"); N(vector.offset(f, 0, -1, 0), "mcl_hoppers:hopper"); N(vector.offset(f, 0, -2, 0), "redalert:generator")
+		for dy = 0, -2, -1 do N(vector.offset(f, 1, dy, 0), "redalert:battery_0") end
+		redalert.set_battery(vector.offset(f, 1, -1, 0), 100, false)
+	elseif tube then
 		N(P(x, 0, z), "redalert:power_hopper_side", core.dir_to_facedir(tube))
 		N(vector.add(P(x, 0, z), tube), "mcl_barrels:barrel_closed", 1)
 		local p = vector.add(P(x, 0, z), tube)
@@ -401,7 +407,7 @@ local function build()
 	-- forest loop
 	line(-14, 14, 8); line(-14, 14, 20)
 	for z = 9, 19 do N(P(-14, 1, z), "mcl_minecarts:rail"); N(P(14, 1, z), "mcl_minecarts:rail") end
-	station(0, 8, vector.new(0, 0, -1))
+	station(0, 8, vector.new(0, 0, -1), true)
 	battery(P(0, 1, 9)); generator(P(1, 1, 9)); N(P(-1, 1, 9), "redalert:solar")
 	tree(-8, 21, "oak"); tree(-8, 19, "oak"); tree(0, 21, "birch"); tree(8, 19, "birch"); tree(15, 14, "oak")
 	for z = 12, 16 do for y = 1, 3 do N(P(-15, y, z), "mcl_trees:tree_oak") end end
@@ -480,7 +486,8 @@ if storage:get_int("built") == 0 then
 							log(string.format("t=%d cart%d %s charge %d speed %.1f job %s", i * 15, n, p and core.pos_to_string(vector.round(p)) or "gone", c[2]._redalert_charge,
 								p and vector.length(c[1]:get_velocity()) or 0, tostring(c[2]._redalert_job ~= nil)))
 						end
-						log("loop barrel: " .. barrel_items(P(0, 0, 7)) .. " | line barrel: " .. barrel_items(P(14, 0, -11)))
+						local fi, gi = core.get_meta(P(0, 0, 7)):get_inventory(), core.get_meta(P(0, -2, 7)):get_inventory()
+						log("loop chain: furnace src " .. fi:get_stack("src", 1):to_string() .. " dst " .. fi:get_stack("dst", 1):to_string() .. " generator " .. gi:get_stack("src", 1):to_string() .. " | line barrel: " .. barrel_items(P(14, 0, -11)))
 						for id, c in pairs(carts) do local p = c.obj:get_pos(); log(id .. " at " .. (p and core.pos_to_string(vector.round(p)) or "gone") .. " charge " .. tostring(c.e._redalert_charge)) end
 						local function name(x, y, z) return core.get_node(P(x, y, z)).name:gsub("^[^:]+:", "") end
 						log("lamps: wires " .. name(-76, 4, -12) .. " screen " .. name(40, 3, 2) .. " large " .. name(56, 4, 2) .. " wire " .. name(-78, 4, -12) .. " p2 " .. core.get_node(P(-78, 4, -12)).param2)

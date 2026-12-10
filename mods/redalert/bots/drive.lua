@@ -46,11 +46,31 @@ function B.drive(e, dtime)
 			if math.abs(p.x - cell.x) * math.abs(dir.x) + math.abs(p.z - cell.z) * math.abs(dir.z) <= 0.4 then dock(e, cell, pad, dir); return end
 		end
 		if empty and speed > CRAWL + 0.3 then mcl_minecarts:set_velocity(e, dir, CRAWL) end
+		local target = not empty and B.mission_target(e)
+		if target then -- a mission (miner): ride the way that leads to its target
+			e._ra_steer = (e._ra_steer or 0) - dtime
+			if e._ra_steer <= 0 then
+				e._ra_steer = LOOK
+				if not B.route(e, target, dir) then
+					local back = vector.multiply(dir, -1)
+					if B.route(e, target, back) then mcl_minecarts:set_velocity(e, back, CRUISE)
+					elseif not B.route(e, target) then B.mission_lost(e) end
+				end
+			end
+		end
 		return
 	end
 	e._ra_look = (e._ra_look or 0) - dtime
 	if e._ra_look > 0 then return end
 	e._ra_look = LOOK
+	if not empty and B.mission_waits(e) then return end
+	local target = not empty and B.mission_target(e)
+	if target then
+		local dist, dir = B.route(e, target)
+		if not dist then B.mission_lost(e); return end
+		if dist > 0 then mcl_minecarts:set_velocity(e, dir, CRUISE) end
+		return
+	end
 	local found = B.scan(e, true)
 	if not found then
 		if e._ra_goal then e._ra_broken, e._ra_goal = true, nil end -- it had a goal and lost it; stays until a scan finds one

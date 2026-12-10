@@ -33,7 +33,11 @@ local function work(e, dtime)
 		if e._ra_kind then leave(e, jobs[e._ra_kind] or loot) end
 		e._ra_kind = job.id
 	end
-	if (e._redalert_cap or 0) > 0 and (e._redalert_charge or 0) <= 0 then B.drive(e, dtime); return false end -- out of power: no work, it crawls
+	if (e._redalert_cap or 0) > 0 and (e._redalert_charge or 0) <= 0 then -- out of power: no work, it crawls
+		if job.suspend then job.suspend(e) end
+		B.drive(e, dtime)
+		return false
+	end
 	local busy = job.work(e, dtime)
 	if busy then return true end
 	B.drive(e, dtime)
@@ -65,7 +69,7 @@ local function window(e, player)
 	local function label(x, y, text) return "label[" .. x .. "," .. y .. ";" .. F(core.colorize("#313131", text)) .. "]" end
 	local list = "list[detached:" .. redalert.cart_slots_name(e) .. ";"
 	local fs = label(1.5, 0.5, S("Tool")) .. list .. "tool;1.5,0.9;1,1;]" .. bg(1.5, 0.9, 1, 1)
-	if job.track then fs = fs .. label(3, 0.5, S("Track")) .. list .. "track;3,0.9;3,1;]" .. bg(3, 0.9, 3, 1) end
+	if job.track then fs = fs .. label(3, 0.5, S("Track")) .. list .. "track;3,0.9;1,1;]" .. bg(3, 0.9, 1, 1) end
 	if job.check then
 		fs = fs .. "checkbox[" .. (job.track and "2.5,2.05" or "3,0.9") .. ";" .. job.check.key .. ";" .. F(job.check.label) .. ";"
 			.. tostring((e._redalert_opts or {})[job.check.key] == true) .. "]"
@@ -89,6 +93,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	if check and fields[check.key] ~= nil then
 		e._redalert_opts = e._redalert_opts or {}
 		e._redalert_opts[check.key] = fields[check.key] == "true"
+		if B.job(e).restart then B.job(e).restart(e) end
 	end
 end)
 
@@ -137,7 +142,7 @@ local spec = {
 	slots = 27,
 	tools = {
 		{ list = "tool", accepts = function(item) return job_for(item) ~= nil end },
-		{ list = "track", size = 3, accepts = function(item) return item == "mcl_minecarts:rail" end },
+		{ list = "track", size = 1, accepts = function(item) return item == "mcl_minecarts:rail" end },
 	},
 	keep = keep,
 	work = work,
@@ -153,7 +158,11 @@ local spec = {
 		B.targets(e)
 	end,
 	window = window,
-	on_slots = function(e, player) if player then window(e, player) end end,
+	on_slots = function(e, player)
+		local job = B.job(e)
+		if job.restart then job.restart(e) end
+		if player then window(e, player) end
+	end,
 	at_station = function(pos, e) unload(pos, e, keep) end,
 }
 redalert.register_cart(spec)

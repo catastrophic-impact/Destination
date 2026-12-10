@@ -1,10 +1,12 @@
 -- Mining job (a pickaxe): a charged, rolling bot that reaches the END of its track stops there and digs on. It breaks a tunnel 3 wide
 -- and 2 high: the block ahead and the one above it, then the blocks to its left and right and the ones above them, lays a rail from its
--- track slots in the cell ahead and rolls into it. It does this one block at a time at 1/4 of a player's speed with the pickaxe; dirt,
--- gravel and the like go at pickaxe speed too. Power is the time it works: a block costs as many power as the seconds it needs (at
--- least 1). It digs only while its charge also covers the trip back to the last Station Rail (1 power per 5 blocks); then it turns
--- round and rolls back along its track. It also turns back when a block is too hard for the pickaxe, when the cell ahead has no floor
--- or has liquid, when its storage is full or when it has no more rails.
+-- one rail slot in the cell ahead and rolls into it, one block at a time at 1/4 of a player's speed. Power is the time it works: a block
+-- costs as many power as the seconds it needs (at least 1).
+-- A run is a MISSION (e._ra_mine = { start, front, state, laid }): start = the rail cell where the run began, front = the end of the
+-- track it laid. The job is FINISHED when it is out of rail, its storage is full or something stops it (liquid, no floor, a block too hard
+-- for the pickaxe, protected): it rides back to its start (state "returning"; with "Pick up track" on it takes up its own rails on the way,
+-- as many as the rail slot holds) and waits there ("idle") until it is punched or any slot or the tick box changes. Running out of power is
+-- not finished: the bot crawls to a charger (drive.lua) and, charged, rides to the front and digs on.
 local B = ...
 redalert.MINE_SLOW = 4 -- the bot works at 1/4 of a player's speed (tests lower it)
 local hash = core.hash_node_position
@@ -101,7 +103,6 @@ local function plan(e, c, dir)
 			local tool, time = best_tool(e, node.name, def)
 			if not tool then return { home = "tool too weak: " .. node.name } end
 			local cost = math.max(1, math.ceil(time))
-			if e._redalert_charge - cost < redalert.cart_reserve(e) then return { home = "charge" } end
 			local drops = mine_drops(node.name, tool)
 			for _, item in ipairs(drops) do
 				if not inv:room_for_item("main", ItemStack(item)) then return { home = "storage full" } end
@@ -114,16 +115,26 @@ local function plan(e, c, dir)
 	if not (below and below.walkable and below.drawtype ~= "liquid") then return { home = "no floor" } end
 	local slots = core.get_inventory({ type = "detached", name = "redalert_slots_" .. e._inv_id })
 	if not slots or not slots:contains_item("track", ItemStack("mcl_minecarts:rail")) then return { home = "no rails" } end
-	if e._redalert_charge < 1 + redalert.cart_reserve(e) then return { home = "charge" } end
 	return { lay = ahead }
 end
 
-local function go_home(e, dir, why)
+local function mission(e) return e._ra_mine end
+local function finish(e, dir, why)
 	e._redalert_job = nil
-	e._redalert_home = true
-	e._redalert_why = why
+	local m = mission(e)
+	m.state, m.why = "returning", why
 	mcl_minecarts:set_velocity(e, vector.multiply(dir, -1), 3)
 end
+
+-- the cell the bot should ride to (drive.lua): the front while digging, the start while returning, none when it waits
+function B.mission_target(e)
+	local m = mission(e)
+	if not m then return end
+	if m.state == "digging" then return m.front end
+	if m.state == "returning" then return m.start end
+end
+function B.mission_waits(e) local m = mission(e); return m ~= nil and m.state == "idle" end -- parked until a new job
+function B.mission_lost(e) e._ra_mine = nil end -- no way to its target any more: it is an ordinary bot again
 
 local function stop_at(e, rail)
 	local pos = e.object:get_pos()
@@ -152,25 +163,25 @@ local function dig(e, d)
 	redalert.cart_set_charge(e, e._redalert_charge - d.cost)
 end
 
--- "Pick up track": on the way home the rails it laid since the last station go back into the cart, each one once the cart has left it
-local function pick_up_track(e)
-	local laid, pos, v = e._redalert_laid, e.object:get_pos(), e.object:get_velocity()
+-- "Pick up track": on the way back the rails it laid go back into the rail slot, each one once the bot has left it, until the slot is full
+-- (the rest stays where it is)
+local function pick_up_track(e, m, parked)
+	local laid, pos, v = m.laid, e.object:get_pos(), e.object:get_velocity()
+	local rail = ItemStack("mcl_minecarts:rail")
 	while laid and laid[#laid] do
 		local p = laid[#laid]
 		local dx, dz = pos.x - p.x, pos.z - p.z
-		if dx * dx + dz * dz <= 1 or dx * v.x + dz * v.z <= 0 then return end -- still on it, or not moving away from it
-		laid[#laid] = nil
+		if parked then
+			if dx * dx + dz * dz <= 0.3 then return end -- parked: everything but the cell it stands on
+		elseif dx * dx + dz * dz <= 1 or dx * v.x + dz * v.z <= 0 then return end -- still on it, or not moving away from it
 		if core.get_node(p).name == "mcl_minecarts:rail" then
-			core.remove_node(p)
 			local slots = core.get_inventory({ type = "detached", name = "redalert_slots_" .. e._inv_id })
-			local left = slots and slots:add_item("track", ItemStack("mcl_minecarts:rail")) or ItemStack("mcl_minecarts:rail")
-			if not left:is_empty() then
-				left = mcl_entity_invs.load_inv(e, e._inv_size):add_item("main", left)
-				mcl_entity_invs.save_inv(e)
-				if not left:is_empty() then core.add_item(p, left) end
-			end
+			if not (slots and slots:room_for_item("track", rail)) then return end
+			core.remove_node(p)
+			slots:add_item("track", rail)
 			redalert.cart_slots_changed(e)
 		end
+		laid[#laid] = nil
 	end
 end
 
@@ -185,7 +196,6 @@ local function work(e, dtime)
 		if job.moving then -- rolling into the cell it just laid
 			if hash(rail) == job.moving then
 				stop_at(e, rail); job.moving = nil; job.wait = SETTLE
-				e._redalert_trip = (e._redalert_trip or 0) + 1
 			elseif job.wait < -3 then job.moving = nil end -- never arrived: look again
 			return true
 		end
@@ -199,20 +209,30 @@ local function work(e, dtime)
 			return true
 		end
 		local step = plan(e, rail, job.dir)
-		if step.home then go_home(e, job.dir, step.home); return false end
+		if step.home then finish(e, job.dir, step.home); return false end
 		if step.dig then job.dig, job.wait, job.at = step.dig, step.dig.time, step.dig.pos; return true end
 		-- lay the rail ahead and roll into it
 		local slots = core.get_inventory({ type = "detached", name = "redalert_slots_" .. e._inv_id })
 		slots:remove_item("track", ItemStack("mcl_minecarts:rail"))
 		core.set_node(step.lay, { name = "mcl_minecarts:rail" })
-		e._redalert_laid = e._redalert_laid or {}
-		table.insert(e._redalert_laid, step.lay)
+		local m = mission(e)
+		table.insert(m.laid, step.lay); m.front = step.lay
 		job.moving, job.wait, job.at = hash(step.lay), 0, nil
 		mcl_minecarts:set_velocity(e, job.dir, 3)
 		return true
 	end
-	if e._redalert_home and (e._redalert_opts or {}).pickup then pick_up_track(e) end
-	if e._redalert_charge <= 0 or e._redalert_home or not e._redalert_found then return false end
+	local m = mission(e)
+	if m and m.state == "returning" then
+		if (e._redalert_opts or {}).pickup then pick_up_track(e, m) end
+		local s = m.start
+		if rail.x == s.x and rail.z == s.z and math.abs(pos.x - rail.x) + math.abs(pos.z - rail.z) <= 0.45 then
+			stop_at(e, rail); m.state = "idle"
+			if (e._redalert_opts or {}).pickup then pick_up_track(e, m, true) end
+		end
+		return false
+	end
+	if m and m.state == "idle" then return false end
+	if e._redalert_charge <= 0 or not e._redalert_found then return false end
 	e._redalert_look = (e._redalert_look or 0) + dtime
 	if e._redalert_look < 0.3 then return false end
 	e._redalert_look = 0
@@ -232,6 +252,13 @@ local function work(e, dtime)
 	if not redalert.cart_tool(e, "tool") then return false end
 	local slots = core.get_inventory({ type = "detached", name = "redalert_slots_" .. e._inv_id })
 	if not slots or not slots:contains_item("track", ItemStack("mcl_minecarts:rail")) then return false end
+	local inv = mcl_entity_invs.load_inv(e, e._inv_size)
+	if not inv:room_for_item("main", ItemStack("mcl_core:cobble")) then return false end -- a full bot does not start
+	if m and not (m.front.x == rail.x and m.front.z == rail.z) then return false end -- a run in progress goes on at its own front
+	if not m then
+		m = { start = vector.copy(rail), front = vector.copy(rail), state = "digging", laid = {} }
+		e._ra_mine = m
+	end
 	stop_at(e, rail)
 	e._redalert_job = { dir = dir, wait = 0 }
 	return true
@@ -246,4 +273,18 @@ B.add_job({
 	swings = true,
 	check = { key = "pickup", label = B.S("Pick up track on way back") },
 	track = true,
+	suspend = function(e) e._redalert_job = nil end, -- out of power: the mission stays, the job is taken up again at the front
+	interrupt = function(e) e._redalert_job = nil; e._ra_mine = nil end, -- punched or the tool was swapped: forget the run
+	restart = function(e) -- a slot or the tick box changed: a waiting bot digs on from the end of its track
+		local m = mission(e)
+		if m and m.state == "idle" then
+			m.state = "digging"
+			m.front = m.laid[#m.laid] or m.start
+		end
+	end,
+	status = function(e)
+		local m = mission(e)
+		if m and m.state == "idle" then return B.S("Waiting for new job") end
+		if m and m.state == "returning" then return B.S("Returning to the start") end
+	end,
 })

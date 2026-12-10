@@ -154,6 +154,13 @@ local function break_log(e, tree, show)
 					minvel = vector.new(-1, 0, -1), maxvel = vector.new(1, 2, 1), minacc = vector.new(0, -9, 0), maxacc = vector.new(0, -9, 0),
 					minexptime = 0.3, maxexptime = 0.8, minsize = 0.7, maxsize = 1.4, node = node, collisiondetection = true })
 			end
+			for _, d in ipairs(touching) do -- cocoa pods on the trunk are picked first, as a player would
+				local q = vector.add(p, d)
+				if core.get_item_group(core.get_node(q).name, "cocoa") > 0 and not core.is_protected(q, "") then
+					for _, item in ipairs(core.get_node_drops(core.get_node(q).name)) do store(e, ItemStack(item), tree.at) end
+					core.remove_node(q)
+				end
+			end
 			core.remove_node(p)
 			core.check_for_falling(p) -- vines and other things that hung on this log let go, as when a player digs it
 			store(e, ItemStack(tree.log), tree.at)
