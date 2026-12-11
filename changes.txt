@@ -180,3 +180,4 @@ CHANGES
 - 2026-12-10: self-fuel chain tested: logs > hopper > redstone furnace > hopper > Redstone Generator keeps a network charged by itself; play-test forest station uses it.
 - 2026-12-10: forester bot picks cocoa pods off jungle trunks while felling; test redalert_cocoa.
 - 2026-12-10: mining bot looks at the cell, lays the rail, pauses, then rolls onto it slowly instead of snapping; test redalert_minerlay.
+- 2026-12-10: wiki pictures refreshed (Wave Matrix, HQ, capes screen), new picture of the bot window; wiki build no longer prints a copy error.

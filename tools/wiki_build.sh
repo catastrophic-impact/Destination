@@ -23,6 +23,7 @@ bad=0
 mkdir -p "$W/img/items"
 if [ -f "$W/data/generated.js" ]; then
   grep -o '"texture" *: *"[^"]*"' "$W/data/generated.js" | sed 's/.*: *"\(.*\)"/\1/' | sort -u | while read -r t; do
+    [ -n "$t" ] || continue
     f=$(ls "$ROOT"/mods/*/textures/"$t" 2>/dev/null | head -1); [ -n "$f" ] && cp "$f" "$W/img/items/"
   done
 fi

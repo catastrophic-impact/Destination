@@ -18,7 +18,7 @@ WIKI.mod({
           "**Village finder**: go to the nearest village of each kind. Needs the teleport privilege.",
           "**Mini buttons shown**: how many mini buttons appear (0 to 10, default 4). Each mini button can show a picture; the picture button cycles through the mod's own picture, its short name and nine standard pictures."
         ] },
-        { shots: [ { img: "img/shots/hq/screen.jpg", cap: "The HQ screen" } ] }
+        { shots: [ { img: "img/shots/hq/screen.jpg", cap: "The Your shortcuts tab next to the quick buttons" } ] }
       ] },
       { id: "inventory", title: "In your inventory", blocks: [
         { p: "An HQ button and your mini buttons appear above the survival inventory and beside the creative inventory." },
