@@ -43,8 +43,8 @@ core.register_on_joinplayer(function(player)
 					redalert.cart_set_charge(eb, 100)
 					redalert.carts[ENT].on_slots(ea, nil) -- A: a slot changed
 					local resumed
-					for t = 1, 7 do core.after(t, function() local m2 = ea._ra_mine; if m2 and m2.state ~= "idle" and #m2.laid > 0 then resumed = true end end) end
-					core.after(9, function()
+					for t = 1, 24 do core.after(t, function() local m2 = ea._ra_mine; if m2 and m2.state ~= "idle" and #m2.laid > 0 then resumed = true end end) end
+					core.after(28, function()
 						check("A: restarted by a slot change, it laid rails again and, out of rail, came back and waits", resumed and ea._ra_mine.state == "idle" and slot_rails(ea) == 5, tostring(resumed) .. " " .. ea._ra_mine.state)
 												check("B: charged again it digs on from its front", #eb._ra_mine.laid > laid_before, laid_before .. " -> " .. #eb._ra_mine.laid)
 						log("SCENARIO_DONE"); core.request_shutdown()

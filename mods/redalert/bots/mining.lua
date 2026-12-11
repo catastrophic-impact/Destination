@@ -11,6 +11,9 @@ local B = ...
 redalert.MINE_SLOW = 4 -- the bot works at 1/4 of a player's speed (tests lower it)
 local hash = core.hash_node_position
 local SETTLE = 0.4
+local LOOK_PAUSE = 0.5 -- it looks at the empty cell before the rail goes down
+local LAY_PAUSE = 0.7 -- the rail is down and the bot looks at it before it rolls on
+local ROLL_SPEED = 1.2 -- blocks per second into the new cell
 local sides = { vector.new(1, 0, 0), vector.new(-1, 0, 0), vector.new(0, 0, 1), vector.new(0, 0, -1) }
 local UP = vector.new(0, 1, 0)
 
@@ -194,8 +197,11 @@ local function work(e, dtime)
 		if e._punched then e._redalert_job = nil; return false end
 		job.wait = (job.wait or 0) - dtime
 		if job.moving then -- rolling into the cell it just laid
-			if hash(rail) == job.moving then
-				stop_at(e, rail); job.moving = nil; job.wait = SETTLE
+			if job.go then
+				job.go = job.go - dtime
+				if job.go <= 0 then job.go, job.wait = nil, 0; mcl_minecarts:set_velocity(e, job.dir, ROLL_SPEED) end
+			elseif hash(rail) == job.moving and math.abs(pos.x - rail.x) + math.abs(pos.z - rail.z) <= 0.08 then -- at the middle of the cell, not just inside it (no snap)
+				stop_at(e, rail); job.moving, job.at = nil, nil; job.wait = SETTLE
 			elseif job.wait < -3 then job.moving = nil end -- never arrived: look again
 			return true
 		end
@@ -211,14 +217,15 @@ local function work(e, dtime)
 		local step = plan(e, rail, job.dir)
 		if step.home then finish(e, job.dir, step.home); return false end
 		if step.dig then job.dig, job.wait, job.at = step.dig, step.dig.time, step.dig.pos; return true end
-		-- lay the rail ahead and roll into it
+		-- lay the rail ahead (first it looks at the cell, then the rail goes down, then it pauses, then rolls into the cell)
+		if not job.placing then job.placing, job.at, job.wait = step.lay, step.lay, LOOK_PAUSE; return true end
+		job.placing = nil
 		local slots = core.get_inventory({ type = "detached", name = "redalert_slots_" .. e._inv_id })
 		slots:remove_item("track", ItemStack("mcl_minecarts:rail"))
 		core.set_node(step.lay, { name = "mcl_minecarts:rail" })
 		local m = mission(e)
 		table.insert(m.laid, step.lay); m.front = step.lay
-		job.moving, job.wait, job.at = hash(step.lay), 0, nil
-		mcl_minecarts:set_velocity(e, job.dir, 3)
+		job.moving, job.wait, job.go = hash(step.lay), 0, LAY_PAUSE
 		return true
 	end
 	local m = mission(e)
