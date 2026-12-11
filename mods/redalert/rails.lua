@@ -135,8 +135,33 @@ function redalert.station_holds(e)
 	return false
 end
 
+-- the two stops: the Station Rail holds every cart (hoppers, unloading); the Charging Rail holds only a red cart that is missing at least
+-- MISSING of its battery, charges it at twice the speed and lets it go when it is full (or when the rail loses power)
+local KINDS = { ["redalert:station_rail"] = {}, ["redalert:charge_rail"] = { only_charge = true, rate = 2 } }
+local MISSING = 0.05
+function redalert.is_stop(name) return KINDS[name] ~= nil end
+
+-- would the stop at pos hold this cart (a bot looks ahead with it, so it can slow down before the rail sees it)
+function redalert.stop_wants(pos, e)
+	local kind = KINDS[core.get_node(pos).name]
+	if not kind then return false end
+	if not kind.only_charge then return true end
+	local cap = e._redalert_cap or 0
+	return redalert.carts[e.name] ~= nil and cap > 0 and (redalert.cart_missing(e) >= cap * MISSING or not e._redalert_found)
+end
+
+-- push the held cart on its way
+local function release(h, s, e, pos)
+	local dir = e and heading(pos, e._redalert_dir)
+	if not dir then return end
+	e._redalert_dir = nil
+	mcl_minecarts:set_velocity(e, dir, PUSH)
+	state[h] = { leaving = s.cart }
+end
+
 local function station_tick(pos)
 	local h, now = hash(pos), core.get_us_time() / 1e6
+	local kind = KINDS[core.get_node(pos).name]
 	local s = state[h]
 	local carts = carts_in_cell(pos)
 	if s and s.leaving then
@@ -153,34 +178,37 @@ local function station_tick(pos)
 		local full = not (e and redalert.carts[e.name]) or redalert.cart_missing(e) == 0
 		local powered = redalert.request(pos)
 		local spec = e and redalert.carts[e.name]
-		if powered and spec and spec.at_station then spec.at_station(pos, e) end
-		if powered and now - s.since >= DWELL and full and hoppers_idle(pos) then
-			local dir = e and heading(pos, e._redalert_dir)
-			if dir then
-				e._redalert_dir = nil
-				mcl_minecarts:set_velocity(e, dir, PUSH)
-				state[h] = { leaving = s.cart }
-			end
+		if kind.only_charge then
+			if full or not powered then release(h, s, e, pos) end -- nothing to wait for: a dead rail lets it go
+			return
 		end
+		if powered and spec and spec.at_station then spec.at_station(pos, e) end
+		if powered and now - s.since >= DWELL and full and hoppers_idle(pos) then release(h, s, e, pos) end
 		return
 	end
 	if #carts == 0 or not redalert.request(pos) then return end
 	for _, o in ipairs(carts) do
 		local e = o:get_luaentity()
-		local v = o:get_velocity()
-		local dir
-		if v and math.sqrt(v.x * v.x + v.z * v.z) > 0.3 then
-			local l = math.sqrt(v.x * v.x + v.z * v.z)
-			dir = vector.new(v.x / l, 0, v.z / l)
-			if math.abs(dir.x) >= math.abs(dir.z) then dir = vector.new(dir.x > 0 and 1 or -1, 0, 0) else dir = vector.new(0, 0, dir.z > 0 and 1 or -1) end
-			e._redalert_dir = dir -- a standing cart keeps the heading it already has
+		if redalert.stop_wants(pos, e) then
+			local v = o:get_velocity()
+			local dir
+			if v and math.sqrt(v.x * v.x + v.z * v.z) > 0.3 then
+				local l = math.sqrt(v.x * v.x + v.z * v.z)
+				dir = vector.new(v.x / l, 0, v.z / l)
+				if math.abs(dir.x) >= math.abs(dir.z) then dir = vector.new(dir.x > 0 and 1 or -1, 0, 0) else dir = vector.new(0, 0, dir.z > 0 and 1 or -1) end
+				e._redalert_dir = dir -- a standing cart keeps the heading it already has
+				local bots = redalert.bots
+				if bots and e.name == bots.ENTITY then -- a bot rolls to the middle of the cell first, no snap
+					if not bots.arrived(e, pos, dir) then bots.roll(e, dir); return end
+				end
+			end
+			e._velocity = vector.zero(); e._old_pos = nil
+			o:set_velocity(vector.zero()); o:set_acceleration(vector.zero())
+			local p = o:get_pos(); o:set_pos(vector.new(pos.x, p.y, pos.z))
+			state[h] = { cart = o, since = now }
+			if e then redalert.cart_at_station(e) end
+			return
 		end
-		e._velocity = vector.zero(); e._old_pos = nil
-		o:set_velocity(vector.zero()); o:set_acceleration(vector.zero())
-		local p = o:get_pos(); o:set_pos(vector.new(pos.x, p.y, pos.z))
-		state[h] = { cart = o, since = now }
-		if e then redalert.cart_at_station(e) end
-		return
 	end
 end
 
@@ -218,14 +246,28 @@ if base then
 	d.on_timer = function(pos) station_tick(pos); core.get_node_timer(pos):start(0.1); return false end
 	d.after_destruct = function(pos) local h = hash(pos); state[h] = nil end
 	core.register_node("redalert:station_rail", d)
-	core.register_lbm({ label = "Restart Station Rail timers", name = "redalert:station_rail_timers", nodenames = { "redalert:station_rail" }, run_at_every_load = true, action = function(pos) core.get_node_timer(pos):start(0.1) end })
+	local c = table.copy(d) -- the Charging Rail: the same stop, only charges (see KINDS)
+	c.description = S("Charging Rail")
+	c._tt_help = S("Charges a red cart or bot that needs it, twice as fast as a Station Rail")
+	c._doc_items_longdesc = S("A powered rail that stops a bot or red cart that is missing at least 5% of its battery, charges it at up to 40 power per second and lets it roll on when it is full. Full ones and plain minecarts roll over it. It needs power: touch it to a power wire or a battery. Without power it is an ordinary rail, and a cart waiting on it is let go. It does not unload and does not wait for hoppers. Costs power only while it charges.")
+	c.tiles = { "redalert_woodrail.png^redalert_chargebolt.png", "redalert_woodrail_curved.png", "redalert_woodrail_t_junction.png", "redalert_woodrail_crossing.png" }
+	c.inventory_image = "redalert_woodrail.png^redalert_chargebolt.png"
+	c.wield_image = c.inventory_image
+	c._redalert_charge = function(pos) local e = held(pos); return e and math.min(redalert.CART_CHARGE_RATE * KINDS["redalert:charge_rail"].rate, redalert.cart_missing(e)) or 0 end
+	c._redalert_step = function(pos, powered, wants, show)
+		local e = held(pos)
+		local state_line = e and S("Charging: @1 / @2", e._redalert_charge, e._redalert_cap or 0) or S("Waiting for a cart")
+		show(S("Charging Rail"), (not wants and S("Waiting for a cart")) or (powered and state_line) or S("Waiting for power"))
+	end
+	core.register_node("redalert:charge_rail", c)
+	core.register_lbm({ label = "Restart Station Rail timers", name = "redalert:station_rail_timers", nodenames = { "redalert:station_rail", "redalert:charge_rail" }, run_at_every_load = true, action = function(pos) core.get_node_timer(pos):start(0.1) end })
 	-- remember where the placer of a cart on a Station Rail was facing
 	local place = mcl_minecarts.place_minecart
 	function mcl_minecarts.place_minecart(itemstack, pointed_thing, placer)
 		local pos
 		if placer and placer:is_player() and pointed_thing.type == "node" then
-			if core.get_node(pointed_thing.under).name == "redalert:station_rail" then pos = pointed_thing.under
-			elseif not mcl_minecarts:is_rail(pointed_thing.under) and core.get_node(pointed_thing.above).name == "redalert:station_rail" then pos = pointed_thing.above end
+			if redalert.is_stop(core.get_node(pointed_thing.under).name) then pos = pointed_thing.under
+			elseif not mcl_minecarts:is_rail(pointed_thing.under) and redalert.is_stop(core.get_node(pointed_thing.above).name) then pos = pointed_thing.above end
 		end
 		if not pos then return place(itemstack, pointed_thing, placer) end
 		local before = {}
@@ -278,5 +320,6 @@ if base then
 			end
 		end
 	end)
+	core.register_craft({ output = "redalert:charge_rail", recipe = { { "redalert:wire" }, { "mcl_minecarts:rail" }, { "mcl_core:gold_ingot" } } })
 	core.register_craft({ output = "redalert:station_rail", recipe = { { "redalert:wire" }, { "mcl_minecarts:rail" }, { "mcl_redstone:redstone" } } })
 end

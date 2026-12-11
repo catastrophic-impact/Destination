@@ -174,6 +174,12 @@ ORG, ORG_D = (255, 140, 10, A), (92, 44, 12, A)
 plug = blank()
 rect(plug, 5, 5, 10, 10, ORG_D); rect(plug, 6, 6, 9, 9, ORG); rect(plug, 7, 7, 8, 8, (255, 220, 120, A))
 pnglib.write(os.path.join(OUT, 'redalert_plug.png'), 16, 16, plug)
+# Charging Rail overlay: a lightning bolt between the rails
+bolt = blank()
+YEL, YEL_D = (255, 226, 60, A), (120, 80, 0, A)
+for (x0, y0, x1, y1) in ((8, 2, 10, 3), (7, 4, 9, 5), (6, 6, 10, 7), (7, 8, 9, 9), (6, 10, 8, 11), (5, 12, 7, 13)): rect(bolt, x0, y0, x1, y1, YEL)
+for (x0, y0, x1, y1) in ((7, 2, 7, 3), (6, 4, 6, 5), (5, 6, 5, 7), (6, 8, 6, 9), (5, 10, 5, 11), (4, 12, 4, 13)): rect(bolt, x0, y0, x1, y1, YEL_D)
+pnglib.write(os.path.join(OUT, 'redalert_chargebolt.png'), 16, 16, bolt)
 for on in (0, 1):
     sig = blank()
     c = BRIGHT if on else RED

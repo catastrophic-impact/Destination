@@ -137,16 +137,25 @@ local function work(e, dtime)
 	local rail = vector.round(pos)
 	local job = e._redalert_job
 	if job then
-		if e._punched or vector.length(e.object:get_velocity()) > 0.1 then e._redalert_job = nil; return false end -- pushed away
 		job.wait = (job.wait or 0) - dtime
+		if job.arriving then -- rolling to the middle of the cell
+			if B.arrived(e, job.cell, job.dir) then B.stop_at(e, job.cell); job.arriving = nil; job.wait = 0
+			elseif job.wait < -3 then e._redalert_job = nil; return false end
+			return true
+		end
+		if e._punched or vector.length(e.object:get_velocity()) > 0.1 then e._redalert_job = nil; return false end -- pushed away
 		if job.wait > 0 then return true end
 		local hoe = redalert.cart_tool(e, "tool")
 		if not hoe then return true end -- without its hoe the cart waits
-		job.tasks = job.tasks or build(e, rail, job.dir, hoe)
-		while job.tasks[1] do
-			local t = table.remove(job.tasks, 1)
-			if perform(e, t, hoe) then job.at = t.pos; job.wait = delay_of(hoe); return true end
+		local t = job.tasks[1]
+		while t and not check(e, t, hoe) do table.remove(job.tasks, 1); t = job.tasks[1] end -- gone meanwhile
+		if t then
+			if not (job.at and vector.equals(job.at, t.pos)) then job.at, job.wait = t.pos, B.TURN; return true end -- first it turns to it
+			table.remove(job.tasks, 1)
+			if perform(e, t, hoe) then job.wait = delay_of(hoe) end
+			return true
 		end
+		if job.at then job.at, job.wait = nil, B.TURN; return true end -- all done: it turns forward again
 		e._redalert_job = nil
 		redalert.cart_drive_on(e, job.dir)
 		return true
@@ -158,16 +167,14 @@ local function work(e, dtime)
 	if math.sqrt(v.x * v.x + v.z * v.z) <= 0.3 then return false end
 	e._redalert_cell = cell
 	local name = core.get_node(rail).name
-	if core.get_item_group(name, "rail") == 0 or name == "redalert:station_rail" then return false end
+	if core.get_item_group(name, "rail") == 0 or redalert.is_stop(name) then return false end
 	local hoe = redalert.cart_tool(e, "tool")
 	if not hoe then return false end
 	local dir = math.abs(v.x) >= math.abs(v.z) and vector.new(v.x > 0 and 1 or -1, 0, 0) or vector.new(0, 0, v.z > 0 and 1 or -1)
 	local tasks = build(e, rail, dir, hoe)
 	if #tasks == 0 then return false end
-	e._velocity = vector.zero(); e._old_pos = nil; e._punched = false
-	e.object:set_velocity(vector.zero()); e.object:set_acceleration(vector.zero())
-	e.object:set_pos(vector.new(rail.x, pos.y, rail.z))
-	e._redalert_job = { dir = dir, tasks = tasks, wait = 0 }
+	e._redalert_job = { dir = dir, tasks = tasks, wait = 0, cell = rail, arriving = true }
+	B.roll(e, dir)
 	return true
 end
 

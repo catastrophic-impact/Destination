@@ -2,8 +2,8 @@
 --  1. One bot per rail path (bots/path.lua refuses a second at placement), so bots never wait for each other. Should two ever meet
 --     (a mended line, a tunnel that joins another track) they roll through each other: traffic.lua ignores bots.
 --  2. A bot at rest with a battery looks for a charger (state.lua scan) and rolls towards it; at a dead end the same rule sends it back.
---  3. A plain rail cell beside a live Charging Pad is a charger too: a bot missing at least 5% of its battery (or not yet checked in) stops in the
---     middle of that cell until it is full, then rolls on the way it came (pad.lua). A full bot rolls past.
+--  3. A powered Charging Rail (rails.lua) is a charger: a bot missing at least 5% of its battery (or not yet checked in) rolls to the middle,
+--     charges until full and rolls on; a full bot rolls over it. A Station Rail holds every bot.
 --  4. Out of power: no work, half speed, it keeps rolling until it reaches a charger.
 --  5. A bot that was heading for a charger and finds none any more stops: "Route broken", until the rails are mended.
 local B = ...
@@ -12,38 +12,21 @@ local CRUISE, CRAWL, LOOK = 3, 1.5, 1
 local function flat(v) return math.sqrt(v.x * v.x + v.z * v.z) end
 local function axis(v) return math.abs(v.x) >= math.abs(v.z) and vector.new(v.x > 0 and 1 or -1, 0, 0) or vector.new(0, 0, v.z > 0 and 1 or -1) end
 
--- stop in the middle of the cell next to the pad
-local function dock(e, cell, pad, dir)
-	local p = e.object:get_pos()
-	e.object:set_pos(vector.new(cell.x, p.y, cell.z))
-	e.object:set_velocity(vector.zero()); e._velocity = vector.zero(); e._old_pos = nil
-	B.dock(e, pad)
-	e._ra_dir = dir
-	redalert.cart_at_station(e) -- checked in (it also resets the way-home count)
-end
-
 function B.drive(e, dtime)
 	local v = e.object:get_velocity()
 	local speed = flat(v)
 	if (e._redalert_cap or 0) <= 0 then return end -- no battery: it is only a cart
 	local cell = B.rail_cell(e)
-	if not cell or redalert.station_holds(e) then e._ra_broken = nil; B.undock(e); return end
+	if not cell or redalert.station_holds(e) then e._ra_broken = nil; return end
 	local empty = (e._redalert_charge or 0) <= 0
-	if e._ra_dock then -- standing at a pad
-		if B.pad_beside(cell) and redalert.cart_missing(e) > 0 then return end
-		B.undock(e)
-		e._ra_skip = core.hash_node_position(cell)
-		mcl_minecarts:set_velocity(e, e._ra_dir or vector.new(1, 0, 0), empty and CRAWL or CRUISE)
-		return
-	end
 	if speed > 0.3 then
 		local dir = axis(v)
-		e._ra_dir = dir
-		if e._ra_skip and e._ra_skip ~= core.hash_node_position(cell) then e._ra_skip = nil end
-		local pad = not e._ra_skip and B.pad_beside(cell)
-		if pad and not B.pad_holder(pad) and (redalert.cart_missing(e) >= (e._redalert_cap or 0) * 0.05 or not e._redalert_found) then
-			local p = e.object:get_pos()
-			if math.abs(p.x - cell.x) * math.abs(dir.x) + math.abs(p.z - cell.z) * math.abs(dir.z) <= 0.4 then dock(e, cell, pad, dir); return end
+		if speed > B.ROLL + 0.3 then -- a stop rail that wants it is close ahead: slow down now, it rolls in whole
+			local ahead = vector.round(vector.add(e.object:get_pos(), vector.multiply(dir, 0.75)))
+			for _, dy in ipairs({ 0, -1, 1 }) do
+				local c = vector.offset(ahead, 0, dy, 0)
+				if B.charger_at(c) and redalert.stop_wants(c, e) then B.roll(e, dir); return true end
+			end
 		end
 		if empty and speed > CRAWL + 0.3 then mcl_minecarts:set_velocity(e, dir, CRAWL) end
 		local target = not empty and B.mission_target(e)

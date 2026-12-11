@@ -40,8 +40,7 @@ local function work(e, dtime)
 	end
 	local busy = job.work(e, dtime)
 	if busy then return true end
-	B.drive(e, dtime)
-	return false
+	return B.drive(e, dtime) == true -- true while it slows down for a stop rail (motor off)
 end
 
 local function owner(e) return (e._redalert_opts or {}).owner end

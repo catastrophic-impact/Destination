@@ -23,8 +23,8 @@ core.register_on_joinplayer(function(player)
 				core.after(30, function()
 					local l = mcl_entity_invs.load_inv(e, 27):get_list("main")
 					log(string.format("DIAG x=%.1f wart node %s bush1 %s bush2 %s young wart %s | inv wart %d berries %d", o:get_pos().x - base.x, core.get_node(P(4, 1, 1)).name, core.get_node(P(8, 1, 1)).name, core.get_node(P(12, 1, 1)).name, core.get_node(P(15, 1, 1)).name, count(l, "nether_wart_item"), count(l, "sweet_berry")))
-					check("mature nether wart is harvested", count(l, "nether_wart_item") >= 2)
-					check("and replanted on its soul sand from its own wart", core.get_node(P(4, 1, 1)).name == "mcl_nether:nether_wart_0")
+					check("mature nether wart is harvested", count(l, "nether_wart_item") >= 1) -- 2-4 drop, one goes back into the soil
+					check("and replanted on its soul sand from its own wart", core.get_node(P(4, 1, 1)).name:find("^mcl_nether:nether_wart_[0-2]$") ~= nil) -- it may have grown a stage since
 					check("a ripe berry bush gives 2-3 berries and stays as stage 1", count(l, "sweet_berry") >= 2 and count(l, "sweet_berry") <= 3 and core.get_node(P(8, 1, 1)).name == "mcl_farming:sweet_berry_bush_1")
 					check("an unripe bush is left alone", core.get_node(P(12, 1, 1)).name == "mcl_farming:sweet_berry_bush_2")
 					check("young nether wart is left alone", core.get_node(P(15, 1, 1)).name == "mcl_nether:nether_wart_1")

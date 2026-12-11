@@ -2,10 +2,7 @@ local function log(s) core.log("action", "[REDALERT_TEST] " .. s) end
 local function check(name, cond, extra) log((cond and "PASS " or "FAIL ") .. name .. (extra and (" (" .. extra .. ")") or "")) end
 local B = redalert.bots
 redalert.MINE_SLOW = 0.01
-local STATION = true -- false = a Charging Pad instead of a Station Rail
-local docks = 0
-local dk = B.dock
-B.dock = function(e, pad) docks = docks + 1; return dk(e, pad) end
+local STOP = "redalert:charge_rail" -- or "redalert:station_rail"
 core.register_on_joinplayer(function(player)
 	if player:get_player_name() ~= "tester" then return end
 	core.after(15, function()
@@ -16,13 +13,8 @@ core.register_on_joinplayer(function(player)
 			for x = -4, 60 do for z = -6, 6 do for y = -1, 5 do core.set_node(P(x, y, z), { name = "mcl_core:stone" }) end end end
 			for x = -2, 5 do for z = -1, 1 do for y = 1, 2 do core.set_node(P(x, y, z), { name = "air" }) end end end
 			for x = 0, 5 do core.set_node(P(x, 1, 0), { name = "mcl_minecarts:rail" }) end
-			if STATION then
-				core.set_node(P(2, 1, 0), { name = "redalert:station_rail" })
-				core.set_node(P(2, 1, -1), { name = "redalert:battery_0" }); redalert.set_battery(P(2, 1, -1), 1000, false)
-			else
-				core.set_node(P(2, 1, -1), { name = "redalert:charge_pad" })
-				core.set_node(P(3, 1, -1), { name = "redalert:battery_0" }); redalert.set_battery(P(3, 1, -1), 1000, false)
-			end
+			core.set_node(P(2, 1, 0), { name = STOP })
+			core.set_node(P(2, 1, -1), { name = "redalert:battery_0" }); redalert.set_battery(P(2, 1, -1), 1000, false)
 			core.after(2, function()
 				local o = core.add_entity(P(3, 1, 0), "mcl_minecarts:redalert_bot_minecart"); local e = o:get_luaentity()
 				e._railtype = core.get_item_group("mcl_minecarts:rail", "connect_to_raillike")
@@ -37,8 +29,8 @@ core.register_on_joinplayer(function(player)
 					local x = o:get_pos().x - base.x
 					max_x = math.max(max_x, x)
 					if e._redalert_charge == 0 and not zero_laid and m then zero_laid = #m.laid end
-					if zero_laid and (e._ra_dock or redalert.station_holds(e)) then docked_after_zero = true end
-					if i % 5 == 0 then log(string.format("DIAG t=%d x=%.1f charge %d state %s laid %d dock %s job %s status %s", i, x, e._redalert_charge, m and m.state or "-", m and #m.laid or -1, tostring(e._ra_dock ~= nil), tostring(e._redalert_job ~= nil), (B.status(e):gsub("\27.-\27E", "")))) end
+					if zero_laid and redalert.station_holds(e) then docked_after_zero = true end
+					if i % 5 == 0 then log(string.format("DIAG t=%d x=%.1f charge %d state %s laid %d dock %s job %s status %s", i, x, e._redalert_charge, m and m.state or "-", m and #m.laid or -1, "-", tostring(e._redalert_job ~= nil), (B.status(e):gsub("\27.-\27E", "")))) end
 				end) end
 				core.after(71, function()
 					local m = e._ra_mine

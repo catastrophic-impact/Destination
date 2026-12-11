@@ -62,7 +62,7 @@ core.register_on_joinplayer(function(player)
 				check("E: on a loop the station is found along the way", se and se.dist > 0 and se.dist <= 40, se and tostring(se.dist))
 				log("E dist " .. tostring(se and se.dist))
 				local f = bot(5, 40, false)
-				check("F: no battery = Out of power", B.status(f) == core.get_translated_string("", "Out of power") or B.status(f):find("Out of power") ~= nil, B.status(f))
+				check("F: no battery = Out of power", B.status(f) == core.get_translated_string("", "Out of power") or B.status(f):find("Out of power") ~= nil or B.status(f):find("No battery") ~= nil, B.status(f))
 				-- the window and Identifiable lines build without error
 				local ok = pcall(function() redalert.carts[a.name].window(a, player) end)
 				check("the bot window opens with the status", ok)

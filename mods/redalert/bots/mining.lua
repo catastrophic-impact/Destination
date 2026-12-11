@@ -139,12 +139,7 @@ end
 function B.mission_waits(e) local m = mission(e); return m ~= nil and m.state == "idle" end -- parked until a new job
 function B.mission_lost(e) e._ra_mine = nil end -- no way to its target any more: it is an ordinary bot again
 
-local function stop_at(e, rail)
-	local pos = e.object:get_pos()
-	e._velocity = vector.zero(); e._old_pos = nil; e._punched = false
-	e.object:set_velocity(vector.zero()); e.object:set_acceleration(vector.zero())
-	e.object:set_pos(vector.new(rail.x, pos.y, rail.z))
-end
+local stop_at = B.stop_at
 
 local function dig(e, d)
 	local node = core.get_node(d.pos)
@@ -244,7 +239,7 @@ local function work(e, dtime)
 	if e._redalert_look < 0.3 then return false end
 	e._redalert_look = 0
 	local name = core.get_node(rail).name
-	if core.get_item_group(name, "rail") == 0 or name == "redalert:station_rail" then return false end
+	if core.get_item_group(name, "rail") == 0 or redalert.is_stop(name) then return false end
 	local v = e.object:get_velocity()
 	local dir
 	if math.sqrt(v.x * v.x + v.z * v.z) > 0.1 then

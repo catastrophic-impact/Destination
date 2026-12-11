@@ -1,7 +1,8 @@
 -- The Red Alert bot and its station. The files share one table B (settings and the functions one file offers the others):
 --   look.lua        the robot's model, float, facing and arm
+--   motion.lua      how it moves: whole moves into a cell, turn, work, turn, set off
 --   state.lua       the charger scan and the status line
---   pad.lua         the Charging Pad
+--   pad.lua         the Charging Pad (kept for drones)
 --   path.lua        one bot per rail path
 --   bot.lua         the bot itself: tool slot decides the job, window, loot job, unloading at stations
 --   forestry.lua    axe job          farming.lua  hoe job          mining.lua  pickaxe job
@@ -18,6 +19,6 @@ local B = {
 redalert.bots = B
 
 local path = core.get_modpath("redalert") .. "/bots/"
-for _, name in ipairs({ "look", "state", "drive", "path", "pad", "bot", "forestry", "farming", "mining", "sentry", "sentrymenu", "station" }) do
+for _, name in ipairs({ "look", "motion", "state", "drive", "path", "pad", "bot", "forestry", "farming", "mining", "sentry", "sentrymenu", "station" }) do
 	assert(loadfile(path .. name .. ".lua"))(B)
 end

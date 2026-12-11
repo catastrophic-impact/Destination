@@ -19,14 +19,11 @@ function B.rail_cell(e)
 	end
 end
 
--- a charger is a Station Rail on a live power network, or a plain rail with a live Charging Pad beside it
+-- a charger is a Station Rail or a Charging Rail on a live power network
 function B.charger_at(pos)
-	if core.get_node(pos).name == "redalert:station_rail" then
-		if not redalert.in_network(pos) then return false end
-		local _, alive = redalert.charge_at(pos)
-		return alive == true
-	end
-	return B.pad_beside(pos) ~= nil
+	if not redalert.is_stop(core.get_node(pos).name) or not redalert.in_network(pos) then return false end
+	local _, alive = redalert.charge_at(pos)
+	return alive == true
 end
 
 -- distance in rail blocks to the first charger when leaving cell in direction dir (0 = it stands on one); nil = none within REACH
@@ -88,7 +85,6 @@ function B.status(e)
 	if (e._redalert_cap or 0) <= 0 then return S("No battery") end
 	if e._ra_broken then return S("Route broken") end
 	if (e._redalert_charge or 0) <= 0 then return S("Out of power") end
-	if e._ra_dock then return S("Charging") end
 	local job = B.job and B.job(e)
 	local own = job and job.status and job.status(e)
 	if own then return own end

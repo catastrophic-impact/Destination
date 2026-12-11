@@ -192,12 +192,24 @@ local function chop(e, dtime)
 	local rail = vector.round(pos)
 	local job = e._redalert_job
 	if job then
+		job.wait = (job.wait or 0) - dtime
+		if job.arriving then -- rolling to the middle of the cell
+			if B.arrived(e, job.cell, job.dir) then B.stop_at(e, job.cell); job.arriving = nil; job.wait = 0
+			elseif job.wait < -3 then e._redalert_job = nil; return false end
+			return true
+		end
 		if e._punched or vector.length(e.object:get_velocity()) > 0.1 then interrupt(e); return false end -- pushed away
+		if job.wait > 0 then return true end
 		if not job.tree then
 			local tree = next_tree(e, rail)
-			if not tree then e._redalert_job = nil; redalert.cart_drive_on(e, job.dir); return true end
+			if not tree then
+				if not job.leaving then job.leaving, job.wait = true, B.TURN; return true end -- it turns forward again
+				e._redalert_job = nil; redalert.cart_drive_on(e, job.dir); return true
+			end
 			job.tree, job.time = begin(tree), log_time(e, tree.log) or 1
 			job.tree.cost = log_cost(e, tree.log)
+			job.wait = B.TURN -- first it turns to the tree
+			return true
 		end
 		job.time = job.time - dtime
 		local per = log_time(e, job.tree.log)
@@ -214,14 +226,12 @@ local function chop(e, dtime)
 	if math.sqrt(v.x * v.x + v.z * v.z) <= 0.3 then return false end
 	e._redalert_cell = cell
 	local name = core.get_node(rail).name
-	if core.get_item_group(name, "rail") == 0 or name == "redalert:station_rail" then return false end
+	if core.get_item_group(name, "rail") == 0 or redalert.is_stop(name) then return false end
 	local tree = next_tree(e, rail)
 	if not tree or not log_time(e, tree.log) then return false end
 	local dir = math.abs(v.x) >= math.abs(v.z) and vector.new(v.x > 0 and 1 or -1, 0, 0) or vector.new(0, 0, v.z > 0 and 1 or -1)
-	e._velocity = vector.zero(); e._old_pos = nil; e._punched = false
-	e.object:set_velocity(vector.zero()); e.object:set_acceleration(vector.zero())
-	e.object:set_pos(vector.new(rail.x, pos.y, rail.z))
-	e._redalert_job = { dir = dir }
+	e._redalert_job = { dir = dir, cell = rail, arriving = true, wait = 0 }
+	B.roll(e, dir)
 	return true
 end
 

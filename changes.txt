@@ -181,3 +181,5 @@ CHANGES
 - 2026-12-10: forester bot picks cocoa pods off jungle trunks while felling; test redalert_cocoa.
 - 2026-12-10: mining bot looks at the cell, lays the rail, pauses, then rolls onto it slowly instead of snapping; test redalert_minerlay.
 - 2026-12-10: wiki pictures refreshed (Wave Matrix, HQ, capes screen), new picture of the bot window; wiki build no longer prints a copy error.
+- 2026-12-11: bots move in whole steps: they roll to the middle of the cell, turn to the crop or tree, work, turn forward and set off; no more snapping at work, Charging Pads and Station Rails; test redalert_botmove.
+- 2026-12-11: new Charging Rail: a stop in the track that only charges bots and red carts (40 power per second), lets full ones roll over it and slows bots to roll in; the Charging Pad no longer docks bots (kept for drones); new recipe in the wiki.

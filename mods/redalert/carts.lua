@@ -204,7 +204,8 @@ local function motor(e, dtime)
 	local v = e.object:get_velocity()
 	local speed = math.sqrt(v.x * v.x + v.z * v.z)
 	if speed <= 0.3 then return end
-	if core.get_node(vector.round(e.object:get_pos())).name == "mcl_minecarts:golden_rail" then return end -- an unpowered golden rail still brakes
+	local under = core.get_node(vector.round(e.object:get_pos())).name
+	if under == "mcl_minecarts:golden_rail" or redalert.is_stop(under) then return end -- an unpowered golden rail still brakes; a stop rail slows a bot to roll in
 	if speed < CRUISE - 0.5 and not e._punched then
 		mcl_minecarts:set_velocity(e, vector.new(v.x / speed, 0, v.z / speed), CRUISE - speed)
 	end
@@ -331,7 +332,7 @@ local function place(spec, itemstack, placer, pointed_thing)
 	e._redalert_opts = opts ~= "" and core.deserialize(opts) or {}
 	slots_inv(e)
 	if spec.on_placed then spec.on_placed(e, placer) end
-	if node == "redalert:station_rail" and name ~= "" then e._redalert_dir = redalert.station_faced(pos, placer:get_look_horizontal()) end
+	if redalert.is_stop(node) and name ~= "" then e._redalert_dir = redalert.station_faced(pos, placer:get_look_horizontal()) end
 	obj:set_yaw(core.dir_to_yaw(mcl_minecarts:get_rail_direction(pos, vector.new(1, 0, 0), nil, nil, e._railtype)))
 	if node == "mcl_minecarts:detector_rail" then mcl_redstone.swap_node(pos, { name = "mcl_minecarts:detector_rail_on", param2 = core.get_node(pos).param2 }) end
 	if node == "mcl_minecarts:golden_rail_on" then

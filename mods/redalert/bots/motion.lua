@@ -1,0 +1,26 @@
+-- How a bot moves (shared by every job and the stop rails): a move is always whole, never a snap or a jump.
+--   it slows to ROLL and rolls to the middle of the cell it entered (B.roll, then B.arrived says when), and stops there (B.stop_at)
+--   at the cell it turns to what it works on (the job sets job.at, look.lua turns the body), waits TURN, works,
+--   turns forward again (job.at cleared), waits TURN, and sets off (redalert.cart_drive_on)
+local B = ...
+B.TURN = 0.5 -- seconds it takes to turn to the work or back to the way it rides
+B.ROLL = 1.2 -- blocks per second into the middle of a cell
+local EDGE = 0.1 -- how close to the middle counts as arrived (the last bit is closed by stop_at, too small to see)
+
+function B.roll(e, dir)
+	local v = e.object:get_velocity()
+	if math.sqrt(v.x * v.x + v.z * v.z) > B.ROLL + 0.3 then mcl_minecarts:set_velocity(e, dir, B.ROLL) end
+end
+
+-- at (or past) the middle of the cell, along the way it rolls
+function B.arrived(e, cell, dir)
+	local p = e.object:get_pos()
+	return (cell.x - p.x) * dir.x + (cell.z - p.z) * dir.z <= EDGE
+end
+
+function B.stop_at(e, cell)
+	local pos = e.object:get_pos()
+	e._velocity = vector.zero(); e._old_pos = nil; e._punched = false
+	e.object:set_velocity(vector.zero()); e.object:set_acceleration(vector.zero())
+	e.object:set_pos(vector.new(cell.x, pos.y, cell.z))
+end
