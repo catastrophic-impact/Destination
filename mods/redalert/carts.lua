@@ -421,7 +421,7 @@ function redalert.register_cart(spec)
 		self._redalert_laid = type(data) == "table" and data._redalert_laid or nil
 		self._ra_mine = type(data) == "table" and data._ra_mine or nil
 		local d = type(data) == "table" and data._redalert_working
-		if d then self._redalert_job = { dir = vector.new(d.x, d.y, d.z), tree = data._redalert_tree, time = 0 } end -- was working: go on
+		if d and data._redalert_tree then self._redalert_job = { dir = vector.new(d.x, d.y, d.z), tree = data._redalert_tree, time = 0 } end -- was working: go on
 	end
 	def.get_staticdata = function(self)
 		local data = core.deserialize(save(self)) or {}

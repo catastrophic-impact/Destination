@@ -90,6 +90,6 @@ function B.status(e)
 	if own then return own end
 	local found = B.scan(e)
 	if not found then return S("No charging locations found within @1 rail blocks", B.REACH) end
-	if found.dist == 0 then return redalert.station_holds and redalert.station_holds(e) and S("Charging") or S("At a charger") end
+	if found.dist == 0 then return redalert.station_holds and redalert.station_holds(e) and (redalert.station_settled(e) and S("Charging") or S("Stopping")) or S("At a charger") end
 	return S("Charger found @1 rail blocks away", found.dist)
 end

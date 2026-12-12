@@ -7,9 +7,16 @@ B.TURN = 0.5 -- seconds it takes to turn to the work or back to the way it rides
 B.ROLL = 1.2 -- blocks per second into the middle of a cell
 local EDGE = 0.1 -- how close to the middle counts as arrived (the last bit is closed by stop_at, too small to see)
 
+-- the stock cart step ADDS _velocity to the current velocity, so to slow a moving bot the speed is set on the object itself and the
+-- stock step is told (_punched) to add nothing. The object velocity is never zero in between (a stop rail would take it for a standing cart).
+function B.set_speed(e, dir, speed)
+	e.object:set_velocity(vector.multiply(dir, speed))
+	e._velocity = vector.zero(); e._old_pos = nil; e._punched = true
+end
+
 function B.roll(e, dir)
 	local v = e.object:get_velocity()
-	if math.sqrt(v.x * v.x + v.z * v.z) > B.ROLL + 0.3 then mcl_minecarts:set_velocity(e, dir, B.ROLL) end
+	if math.sqrt(v.x * v.x + v.z * v.z) > B.ROLL + 0.3 then B.set_speed(e, dir, B.ROLL) end
 end
 
 -- at (or past) the middle of the cell, along the way it rolls

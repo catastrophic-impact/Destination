@@ -33,6 +33,7 @@ end
 -- and a cart it already holds waits until power returns.
 -- Costs 1 power per second while it holds a cart.
 local DWELL, HOPPER_IDLE, PUSH = 3, 1.5, 4
+local SETTLE = 0.5 -- a Charging Rail starts to charge this long after the cart stands still on it
 local state = {}   -- hash -> { cart = object, since, leaving }
 local hash = core.hash_node_position
 local nbr = { vector.new(1, 0, 0), vector.new(-1, 0, 0), vector.new(0, 1, 0), vector.new(0, -1, 0), vector.new(0, 0, 1), vector.new(0, 0, -1) }
@@ -123,6 +124,18 @@ local function turn(pos, cart, user)
 	return false
 end
 
+-- has the cart stood still on its stop for SETTLE seconds (the Charging Rail charges only then)
+function redalert.station_settled(e)
+	local p = e.object:get_pos()
+	if not p then return false end
+	p = vector.round(p)
+	for _, dy in ipairs({ 0, -1, 1 }) do
+		local s = state[hash(vector.offset(p, 0, dy, 0))]
+		if s and s.cart == e.object then return core.get_us_time() / 1e6 - s.since >= SETTLE end
+	end
+	return false
+end
+
 -- is this cart the one a Station Rail holds right now
 function redalert.station_holds(e)
 	local p = e.object:get_pos()
@@ -155,7 +168,8 @@ local function release(h, s, e, pos)
 	local dir = e and heading(pos, e._redalert_dir)
 	if not dir then return end
 	e._redalert_dir = nil
-	mcl_minecarts:set_velocity(e, dir, PUSH)
+	local bots = redalert.bots
+	mcl_minecarts:set_velocity(e, dir, bots and e.name == bots.ENTITY and 3 or PUSH) -- a bot leaves at its cruise speed
 	state[h] = { leaving = s.cart }
 end
 
@@ -253,11 +267,12 @@ if base then
 	c.tiles = { "redalert_woodrail.png^redalert_chargebolt.png", "redalert_woodrail_curved.png", "redalert_woodrail_t_junction.png", "redalert_woodrail_crossing.png" }
 	c.inventory_image = "redalert_woodrail.png^redalert_chargebolt.png"
 	c.wield_image = c.inventory_image
-	c._redalert_charge = function(pos) local e = held(pos); return e and math.min(redalert.CART_CHARGE_RATE * KINDS["redalert:charge_rail"].rate, redalert.cart_missing(e)) or 0 end
+	c._redalert_wants = function(pos) local e = held(pos); return e ~= nil and redalert.station_settled(e) end -- no power drawn and no green light until it stands still
+	c._redalert_charge = function(pos) local e = held(pos); return e and redalert.station_settled(e) and math.min(redalert.CART_CHARGE_RATE * KINDS["redalert:charge_rail"].rate, redalert.cart_missing(e)) or 0 end
 	c._redalert_step = function(pos, powered, wants, show)
 		local e = held(pos)
-		local state_line = e and S("Charging: @1 / @2", e._redalert_charge, e._redalert_cap or 0) or S("Waiting for a cart")
-		show(S("Charging Rail"), (not wants and S("Waiting for a cart")) or (powered and state_line) or S("Waiting for power"))
+		local state_line = e and (redalert.station_settled(e) and S("Charging: @1 / @2", e._redalert_charge, e._redalert_cap or 0) or S("Stopping")) or S("Waiting for a cart")
+		show(S("Charging Rail"), (not wants and (e and S("Stopping") or S("Waiting for a cart"))) or (powered and state_line) or S("Waiting for power"))
 	end
 	core.register_node("redalert:charge_rail", c)
 	core.register_lbm({ label = "Restart Station Rail timers", name = "redalert:station_rail_timers", nodenames = { "redalert:station_rail", "redalert:charge_rail" }, run_at_every_load = true, action = function(pos) core.get_node_timer(pos):start(0.1) end })

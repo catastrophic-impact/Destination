@@ -136,6 +136,7 @@ local function work(e, dtime)
 	local pos = e.object:get_pos()
 	local rail = vector.round(pos)
 	local job = e._redalert_job
+	if job and not job.tasks and not job.arriving then e._redalert_job = nil; job = nil end -- a job restored from a save has no task list: look again
 	if job then
 		job.wait = (job.wait or 0) - dtime
 		if job.arriving then -- rolling to the middle of the cell

@@ -6,10 +6,8 @@ local CART = "mcl_minecarts:redalert_bot_minecart"
 local function P(x, y, z) return vector.new(x, G + y, z) end
 local function N(p, name, p2) core.set_node(p, { name = name, param2 = p2 or 0 }) end
 local guide = {
-	"PLAYTEST 1.0.3: a Creative world (you can fly), always daytime, damage on. /tests = the numbered checklist, /guide = this text, /hub = start.",
-	"Go to a station: /sentry (bow + crossbow bots, grip row) /gear /grind /sort /farm /bots /mine /wires /dark (flashlights) /bows /capes /menus (HQ, Wave Matrix) /village /cameras /show.",
-	"Gear and bots only use power for real in Survival (HQ > Game mode). Supply chest: next to where you start.",
-	"NORTH of start: the forest loop (axe bot). SOUTH: back-and-forth line. WEST: practice station.",
+	"PLAYTEST: a Creative world (you can fly), always daytime, damage on. Signs say TEST 1 to TEST 13. /t 1 ... /t 13 takes you to a test, /tests lists what to look for, /hub = start.",
+	"Gear and bots only use power for real in Survival (HQ > Game mode). Supply chest: next to where you start. /husk gives a target.",
 }
 
 local function line(x1, x2, z) for x = x1, x2 do N(P(x, 1, z), "mcl_minecarts:rail") end end
@@ -22,7 +20,13 @@ local function station(x, z, tube, selffuel) -- station rail; with tube: a Power
 		local f = vector.add(P(x, 0, z), tube)
 		N(f, "redalert:rsfurnace"); N(vector.offset(f, 0, -1, 0), "mcl_hoppers:hopper"); N(vector.offset(f, 0, -2, 0), "redalert:generator")
 		for dy = 0, -2, -1 do N(vector.offset(f, 1, dy, 0), "redalert:battery_0") end
-		redalert.set_battery(vector.offset(f, 1, -1, 0), 100, false)
+		redalert.set_battery(vector.offset(f, 1, -1, 0), 400, false)
+		local hinv = core.get_meta(P(x, 0, z)):get_inventory() -- the hopper takes only logs from the bot: spare saplings and leaf drops would jam the furnace
+		hinv:set_stack("filter", 1, ItemStack("mcl_trees:tree_oak")); hinv:set_stack("filter", 2, ItemStack("mcl_trees:tree_birch"))
+		if selffuel == "net" then -- two more batteries tie the rail itself to the chain's network (the only power here)
+			local r = P(x, 1, z)
+			N(vector.offset(r, 0, 0, 1), "redalert:battery_0"); N(vector.offset(r, 0, -1, 1), "redalert:battery_0")
+		end
 	elseif tube then
 		N(P(x, 0, z), "redalert:power_hopper_side", core.dir_to_facedir(tube))
 		N(vector.add(P(x, 0, z), tube), "mcl_barrels:barrel_closed", 1)
@@ -238,6 +242,11 @@ local function farm_station()
 	end
 	sign(-55, 2.4, z - 2, "this row is 2 from the track: must stay")
 	N(P(-47, 0, z + 1), "mcl_core:sand"); N(P(-47, 1, z + 1), "mcl_core:cactus"); sign(-47, 2.6, z + 1, "bot must drive past")
+	-- nether wart on soul sand (one ripe, one young) and sweet berry bushes (one ripe, one not), both touching the track
+	N(P(-49, 0, z + 1), "mcl_nether:soul_sand"); N(P(-49, 1, z + 1), "mcl_nether:nether_wart", 3)
+	N(P(-48, 0, z + 1), "mcl_nether:soul_sand"); N(P(-48, 1, z + 1), "mcl_nether:nether_wart_1", 3)
+	N(P(-49, 1, z - 1), "mcl_farming:sweet_berry_bush_3", 3); N(P(-48, 1, z - 1), "mcl_farming:sweet_berry_bush_2", 3)
+	sign(-48.5, 2.6, z - 1, "wart + berries: ripe ones taken, young ones left")
 	carts.farm = yard_cart("bot", P(-44, 1, z), vector.new(-1, 0, 0), { tool = "mcl_farming:hoe_iron" })
 end
 
@@ -390,14 +399,50 @@ local function village_pen()
 	end
 end
 
+local function tsign(n, x, z, y) sign(x, y or 5.6, z, "TEST " .. n) end
+
+local function charge_station() -- TEST 1: Charging Rail
+	local z = 72
+	line(-58, -34, z)
+	N(P(-46, 1, z), "redalert:charge_rail"); power(-46, z + 1)
+	local function low(c, frac) redalert.cart_set_charge(c.e, c.e._redalert_cap * frac); return c end
+	low(yard_cart("bot", P(-54, 1, z), vector.new(1, 0, 0), {}), 0.12)
+	low(yard_cart("chest", P(-42, 1, z), vector.new(1, 0, 0), {}), 0.12)
+	yard_cart("bot", P(-38, 1, z), vector.new(-1, 0, 0), {})
+	sign(-46, 3.4, z, "Charging Rail")
+	sign(-46, 2.6, z - 2, "low bot charges and rolls on; punch the red cart (low) toward the rail; the full bot rolls over")
+	chest(-50, 1, z - 2, { "redalert:charge_rail 4", "redalert:bot 2", "redalert:chest_cart", "redalert:cell_iron 4", "mcl_minecarts:rail 32", "redalert:battery_0 2", "redalert:generator", "redalert:wire 16", "mcl_core:coal_lump 32" })
+	tsign(1, -46, z)
+end
+
+local function chain_station() -- TEST 2: a forester whose wood powers its own rail (logs > furnace > charcoal > generator)
+	local z = 76
+	line(-14, 14, z); line(-14, 14, z + 12)
+	for dz = 1, 11 do N(P(-14, 1, z + dz), "mcl_minecarts:rail"); N(P(14, 1, z + dz), "mcl_minecarts:rail") end
+	station(0, z, vector.new(0, 0, -1), "net") -- the only power here is the chain: no coal, no solar
+	tree(-10, z + 13, "oak"); tree(-3, z + 13, "birch"); tree(4, z + 13, "oak"); tree(11, z + 13, "birch"); tree(-7, z + 11, "oak"); tree(7, z + 11, "oak")
+	local o, e = cart(P(0, 1, z), vector.new(1, 0, 0), 12)
+	carts.chain = { obj = o, e = e } -- only the verify run punches it
+	redalert.cart_give_battery(e, "iron"); redalert.cart_give_tool(e, "tool", "mcl_tools:axe_iron")
+	sign(0, 3.4, z, "Self-powered forester: punch the bot")
+	sign(0, 2.4, z - 3, "logs > furnace > charcoal > generator > this rail")
+	tsign(2, 0, z, 6.4)
+end
+
+local function tag_tests()
+	tsign(3, -45, 18, 6.2); tsign(4, 0, 8, 6.2); tsign(5, -60, 28, 6.2); tsign(6, -28, 44, 6.6); tsign(7, -5, 44, 4.6); tsign(8, 19, 38, 6.6)
+	tsign(9, 30, 44, 5.4); tsign(10, 28, 56, 4.6); tsign(11, 56, 39, 6.4); tsign(12, -30, 26, 5.2)
+	tsign(13, -46, -10, 4.4); tsign(13, -46, 4, 4.4); tsign(13, -58, 4, 5.4); tsign(13, -77, -12, 8); tsign(13, 40, 2, 4.2)
+end
+
 local function yard()
 	for x = -74, -36 do N(P(x, 0, -4), "mcl_core:stonebrick") end
 	gear_station(); grind_station(); sort_station(); farm_station(); bots_station(); mine_station(); wire_station(); camera_lamps()
-	sentry_station(); gear_rack(); dark_room(); capes_station(); menus_station(); village_pen()
+	sentry_station(); gear_rack(); dark_room(); capes_station(); menus_station(); village_pen(); charge_station(); chain_station(); tag_tests()
 end
 
 local function build()
-	for x = -94, 185 do for z = -22, 84 do
+	for x = -94, 185 do for z = -22, 120 do
 		if x <= 72 or (z >= -8 and z <= 8) then
 		for y = -4, -1 do N(P(x, y, z), "mcl_core:dirt") end
 		N(P(x, 0, z), "mcl_core:dirt_with_grass")
@@ -411,6 +456,10 @@ local function build()
 	battery(P(0, 1, 9)); generator(P(1, 1, 9)); N(P(-1, 1, 9), "redalert:solar")
 	tree(-8, 21, "oak"); tree(-8, 19, "oak"); tree(0, 21, "birch"); tree(8, 19, "birch"); tree(15, 14, "oak")
 	for z = 12, 16 do for y = 1, 3 do N(P(-15, y, z), "mcl_trees:tree_oak") end end
+	for y = 1, 6 do N(P(4, y, 21), "mcl_trees:tree_jungle") end -- a jungle trunk with cocoa pods: the forester picks them first
+	for _, d in ipairs({ { 1, 0, 3, 3 }, { -1, 0, 4, 2 }, { 0, 1, 5, 1 } }) do
+		N(P(4 + d[1], d[3], 21 + d[2]), "mcl_cocoas:cocoa_" .. d[4], core.dir_to_facedir(vector.new(-d[1], 0, -d[2])))
+	end
 	-- back-and-forth line
 	line(-13, 13, -10)
 	station(-14, -10); battery(P(-15, 1, -10)); generator(P(-15, 1, -11))
@@ -442,13 +491,13 @@ local function barrel_items(p) local t = {}; for _, s in ipairs(core.get_meta(p)
 
 if storage:get_int("built") == 0 then
 	core.after(1, function()
-		local lo, hi = vector.new(-96, G - 8, -32), vector.new(187, G + 32, 90)
+		local lo, hi = vector.new(-96, G - 8, -32), vector.new(187, G + 32, 125)
 		local started = false
 		core.emerge_area(lo, hi, function(_, _, left)
 			if left > 0 or started then return end
 			started = true
 			core.after(2, function()
-				for x = -96, 176, 16 do for z = -32, 90, 16 do for y = 0, 16, 16 do core.forceload_block(vector.new(x, y, z), true, -1) end end end
+				for x = -96, 176, 16 do for z = -32, 125, 16 do for y = 0, 16, 16 do core.forceload_block(vector.new(x, y, z), true, -1) end end end
 				core.after(2, function()
 					local obj, e = build()
 					storage:set_int("built", 1)
@@ -457,7 +506,7 @@ if storage:get_int("built") == 0 then
 					log("built; forest loop logs " .. count_logs(P(-14, 1, 9), P(15, 12, 24)))
 					if not core.settings:get_bool("testworld_verify") then
 						core.after(3, function()
-							for x = -96, 176, 16 do for z = -32, 90, 16 do for y = 0, 16, 16 do core.forceload_free_block(vector.new(x, y, z), true) end end end
+							for x = -96, 176, 16 do for z = -32, 125, 16 do for y = 0, 16, 16 do core.forceload_free_block(vector.new(x, y, z), true) end end end
 							local n = {}
 							for _, o in ipairs(core.get_objects_inside_radius(vector.new(20, G, 40), 120)) do local e = o:get_luaentity(); if e then n[e.name] = (n[e.name] or 0) + 1 end end
 							for k, v in pairs(n) do if not k:find("label") then log("entity " .. k .. " x" .. v) end end
@@ -480,7 +529,7 @@ if storage:get_int("built") == 0 then
 							c.e._redalert_dir = vector.new(-1, 0, 0); c.obj:set_velocity(vector.new(-3, 0, 0))
 						end
 					end)
-					for i = 1, 12 do core.after(i * 15, function()
+					for i = 1, 24 do core.after(i * 15, function()
 						for n, c in ipairs({ { obj, e }, { o2, e2 } }) do
 							local p = c[1]:get_pos()
 							log(string.format("t=%d cart%d %s charge %d speed %.1f job %s", i * 15, n, p and core.pos_to_string(vector.round(p)) or "gone", c[2]._redalert_charge,
@@ -488,13 +537,23 @@ if storage:get_int("built") == 0 then
 						end
 						local fi, gi = core.get_meta(P(0, 0, 7)):get_inventory(), core.get_meta(P(0, -2, 7)):get_inventory()
 						log("loop chain: furnace src " .. fi:get_stack("src", 1):to_string() .. " dst " .. fi:get_stack("dst", 1):to_string() .. " generator " .. gi:get_stack("src", 1):to_string() .. " | line barrel: " .. barrel_items(P(14, 0, -11)))
+						do
+							local rail = P(0, 1, 76)
+							local fi, gi = core.get_meta(P(0, 0, 75)):get_inventory(), core.get_meta(P(0, -2, 75)):get_inventory()
+							local ch, alive = redalert.charge_at(rail)
+							log("chain2: net " .. tostring(ch) .. " alive " .. tostring(alive) .. " furnace src " .. fi:get_stack("src", 1):to_string() .. " dst " .. fi:get_stack("dst", 1):to_string() .. " generator " .. gi:get_stack("src", 1):to_string())
+							local ob = core.get_objects_inside_radius(P(0, 1, 82), 20)
+							for _, o in ipairs(ob) do local l = o:get_luaentity(); if l and l.name == CART then log("chain2 bot at " .. core.pos_to_string(vector.round(o:get_pos())) .. " charge " .. tostring(l._redalert_charge) .. " logs " .. tostring(#core.find_nodes_in_area(P(-16, 1, 76), P(16, 12, 92), "group:tree"))) end end
+							local cp = P(-46, 1, 72)
+							for _, o in ipairs(core.get_objects_inside_radius(P(-46, 1, 72), 14)) do local l = o:get_luaentity(); if l and l._redalert_charge then log("charge2 " .. l.name:gsub("^.*redalert_", "") .. " x=" .. string.format("%.1f", o:get_pos().x) .. " charge " .. l._redalert_charge .. " held " .. tostring(redalert.station_holds(l))) end end
+						end
 						for id, c in pairs(carts) do local p = c.obj:get_pos(); log(id .. " at " .. (p and core.pos_to_string(vector.round(p)) or "gone") .. " charge " .. tostring(c.e._redalert_charge)) end
 						local function name(x, y, z) return core.get_node(P(x, y, z)).name:gsub("^[^:]+:", "") end
 						log("lamps: wires " .. name(-76, 4, -12) .. " screen " .. name(40, 3, 2) .. " large " .. name(56, 4, 2) .. " wire " .. name(-78, 4, -12) .. " p2 " .. core.get_node(P(-78, 4, -12)).param2)
 						log("farm wheat row near " .. #core.find_nodes_in_area(P(-60, 1, 17), P(-50, 1, 17), "mcl_farming:wheat") .. " far " .. #core.find_nodes_in_area(P(-60, 1, 16), P(-50, 1, 16), "mcl_farming:wheat") .. " cactus " .. name(-47, 1, 19))
 						log("station " .. name(-46, 1, -10) .. " hopper " .. name(-58, 1, 4) .. " gear cactus " .. name(-35, 1, -10) .. " mine front " .. name(-71, 1, 28) .. " " .. name(-72, 1, 28))
 						log("wall logs " .. count_logs(P(-15, 1, 12), P(-15, 3, 16)))
-						if i == 12 then log("DONE"); core.request_shutdown() end
+						if i == 24 then log("DONE"); core.request_shutdown() end
 					end) end
 				end)
 			end)
@@ -510,17 +569,27 @@ core.register_chatcommand("cameras", { description = "Test world: the camera scr
 core.register_chatcommand("guide", { description = "Test world guide", func = function(name) tell(name); return true end })
 core.register_chatcommand("hub", { description = "Back to the test world start", func = function(name) local p = core.get_player_by_name(name); if p then hub(p) end return true end })
 local TESTS = {
-	"1. /sentry: three bots ride the line: bow, crossbow, and one set Friendly to all players. Punch one to set its direction. They shoot the husks in the bar pens (/husk gives more targets). Bow 4 damage per 1.0 s, crossbow 6 per 1.8 s: does the crossbow feel stronger? Open one (right-click): attack list and the Friendly box.",
-	"2. /sentry, grip row: axe, hoe, pickaxe, bow, crossbow held by idle bots. Look from the side: axe and hoe blades the right way round, bow and crossbow upright?",
-	"3. /bows: all five Power Bows and Crossbows: draw time, look of the wielded item, charge cost (2 / 3), shoot the cactus.",
-	"4. /dark: flashlights (5 metals) and the spotlight. Aim level, down and up; do they light enough, do they drain in Survival only?",
-	"5. /capes: set a cape with /skindependence, press F7 for third person, run and stop on the track. Does it swing and settle without snapping? Wear a chestplate: does the cape clear it? Also check the armour stands.",
-	"6. /menus: /hq (cards left, tabs right, creative inventory buttons), /wm (play a song, Favorite works at once, the two cards).",
-	"7. /village: 16 villagers in a pen. Turn dynamic shadows ON (Settings), walk along the wall for a minute: any stutter? Then OFF: better?",
-	"8. /bots: axe, hoe, pickaxe and loot bots, Bot Station, a chest beside a powered Station Rail (unloads into it); /mine and /farm: bots start on your punch.",
-	"9. /gear, /grind, /sort, /wires, /cameras: older Red Alert items (see their signs).",
+	"1. Charging Rail: the low bot and low red cart stop on the rail, charge (light turns green) and roll on; the full bot rolls over without stopping. Status line in the bot window?",
+	"2. Self-powered forester: punch the bot. It chops, unloads logs at the rail, the furnace makes charcoal, the generator burns it, the rail charges the bot. Watch the battery fill.",
+	"3. Farm bot: punch it. Ripe nether wart (replanted) and ripe berries taken, young ones and far rows left, drives past the cactus.",
+	"4. Forest loop: the bot chops and replants; the jungle trunk's cocoa pods are picked before the log goes. Chop sound and particles?",
+	"5. Mining bot: punch it. It lays rail, looks, pauses, rolls on. Open it: 1-slot rail list, Pick up track. Does it come back and wait?",
+	"6. Sentry bots: bow, crossbow, one Friendly. Punch to set direction, they shoot the husks. Idle bots show the grip of axe, hoe, pickaxe, bow, crossbow.",
+	"7. Power Bows + Crossbows: draw time, look, cost 2 / 3, shoot the cactus.",
+	"8. Dark room: flashlights (5 metals) and spotlight, aim level / up / down.",
+	"9. Capes: /skindependence, F7, run and stop. Swing and settle without snapping? Wear a chestplate. Armour stands.",
+	"10. HQ and Wave Matrix: /hq (cards left, tabs right, inventory buttons), /wm (song, Favorite at once).",
+	"11. Villagers: dynamic shadows ON, walk the wall for a minute: stutter? Then OFF.",
+	"12. Bot Station: build bots, a chest beside a powered Station Rail (unloads), loot bot (no item).",
+	"13. Older items: gear (Power Station), grinder, sorter, wires, cameras and screens (/cameras, /gear ...).",
 }
 core.register_chatcommand("tests", { description = "Showcase: what to test", func = function(name) for _, l in ipairs(TESTS) do core.chat_send_player(name, l) end return true end })
+local TP = { { -46, 68 }, { 0, 72 }, { -43, 15 }, { 0, 4 }, { -62, 24 }, { -28, 56, 180 }, { -5, 47, 180 }, { 13, 38 }, { 30, 47, 270 }, { 30, 53 }, { 56, 37 }, { -30, 22 }, { -42, -14 } }
+core.register_chatcommand("t", { params = "<1-13>", description = "Go to test number N", func = function(name, param)
+	local t = TP[tonumber(param) or 0]
+	if not t then return false, "usage: /t 1 ... /t " .. #TP end
+	return go(name, P(t[1], 1.5, t[2]), t[3] or 0)
+end })
 for cmd, t in pairs({ gear = { -42, -14 }, grind = { -45, 0 }, sort = { -57, 0 }, farm = { -43, 15 }, bots = { -30, 22, 0 }, mine = { -62, 24 }, wires = { -73, -17, 45 }, sentry = { -28, 56, 180 }, bows = { -5, 47, 180 }, dark = { 13, 38, 0 }, capes = { 30, 47, 270 }, menus = { 30, 53, 0 }, village = { 56, 37, 0 } }) do
 	core.register_chatcommand(cmd, { description = "Showcase: go to the " .. cmd .. " test", func = function(name) return go(name, P(t[1], 1.5, t[2]), t[3] or 0) end })
 end

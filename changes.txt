@@ -183,3 +183,9 @@ CHANGES
 - 2026-12-10: wiki pictures refreshed (Wave Matrix, HQ, capes screen), new picture of the bot window; wiki build no longer prints a copy error.
 - 2026-12-11: bots move in whole steps: they roll to the middle of the cell, turn to the crop or tree, work, turn forward and set off; no more snapping at work, Charging Pads and Station Rails; test redalert_botmove.
 - 2026-12-11: new Charging Rail: a stop in the track that only charges bots and red carts (40 power per second), lets full ones roll over it and slows bots to roll in; the Charging Pad no longer docks bots (kept for drones); new recipe in the wiki.
+- 2026-12-12: play-test world builder: numbered TEST 1-13 signs, /t N, Charging Rail station, self-powered forester chain (log-only unload hopper), nether wart/berries/cocoa for the farm and forest bots.
+- 2026-12-12: fixed bots racing past a Charging Rail at about 8 blocks per second: slowing down now really sets the speed instead of adding to it; test redalert_chargespeed.
+- 2026-12-12: fixed a crash when a world with a working farm bot was loaded again.
+- 2026-12-12: play-test world: Test 2 start battery raised and rail batteries moved off the track so the self-powered forester chain runs.
+- 2026-12-12: bots keep apart and no longer roll through each other (they wait behind a charging bot, head-on one turns back); the Charging Rail starts charging half a second after the bot has stopped; tests redalert_botspacing, redalert_chargestop.
+- 2026-12-12: bots leave a Charging or Station Rail at their normal speed instead of a bit faster.
