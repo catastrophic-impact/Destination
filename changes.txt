@@ -196,3 +196,8 @@ CHANGES
 - 2026-12-20: removed the old Electron launcher and the old terminal launcher; the new launcher is the only one. install.sh no longer needs Node, and make_dist.sh takes the version as an argument.
 - 2026-12-21: README now describes the Rust launcher and install.sh (no Electron, AppImage or npm); wiki Red Alert page: bots keep a gap and no longer roll through each other.
 - 2026-12-21: version 1.1.0 (README and wiki).
+- 2026-12-21: fixed a Power Hopper above a furnace: saplings and other non-smeltable fuel go to the fuel slot, logs to the input, so the furnace no longer jams on saplings; test redalert_saplingjam.
+- 2026-12-21: bots now roll through each other and no longer wait behind or turn back for one another (this froze whole lines); a bot that is working, charging or unloading takes its cell, other bots never stop or start work there and just roll on; test redalert_botpass.
+- 2026-12-21: villagers standing still in the test pen explained (stock Mineclonia: no job site or bell means no walking during work and social hours); probe test pop_standstill.
+- 2026-12-21: power bows and crossbows: holding the right mouse button no longer makes the player's arms swing for ever (they now get the normal bow pose); test redalert_bowclick logs the pose.
+- 2026-12-21: probe test redalert_boltflight: power bolts fly exactly like normal arrows on the server; arrow lag not reproducible there.

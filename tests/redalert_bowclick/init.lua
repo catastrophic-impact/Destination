@@ -22,6 +22,15 @@ core.register_on_joinplayer(function(player)
 			core.after(0.1, watch)
 		end
 		watch()
+		local lastanim = ""
+		local function anim() -- the pose the server gave the player's body while the right button is held
+			local c = player:get_player_control()
+			local r, sp = player:get_animation()
+			local a = ("RMB=%s item=%s anim=%s-%s speed=%s"):format(tostring(c.place or c.RMB), player:get_wielded_item():get_name(), tostring(r and r.x), tostring(r and r.y), tostring(sp))
+			if a ~= lastanim then lastanim = a; log("ANIM " .. a) end
+			core.after(0.2, anim)
+		end
+		anim()
 		core.after(2, function() log("SHOT_READY bows") end)
 	end)
 end)

@@ -169,6 +169,7 @@ local function work(e, dtime)
 	e._redalert_cell = cell
 	local name = core.get_node(rail).name
 	if core.get_item_group(name, "rail") == 0 or redalert.is_stop(name) then return false end
+	if B.cell_busy(e, rail) then return false end -- another bot works here: this one rolls on
 	local hoe = redalert.cart_tool(e, "tool")
 	if not hoe then return false end
 	local dir = math.abs(v.x) >= math.abs(v.z) and vector.new(v.x > 0 and 1 or -1, 0, 0) or vector.new(0, 0, v.z > 0 and 1 or -1)

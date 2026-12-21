@@ -31,3 +31,16 @@ function B.stop_at(e, cell)
 	e.object:set_velocity(vector.zero()); e.object:set_acceleration(vector.zero())
 	e.object:set_pos(vector.new(cell.x, pos.y, cell.z))
 end
+
+-- is another bot standing busy in this cell (working, or held by a Station or Charging Rail)? Derived from the other bot's state, no stored flag.
+-- A bot then rolls on instead of stopping or starting work there.
+function B.cell_busy(e, cell)
+	for _, o in ipairs(core.get_objects_inside_radius(cell, 1.2)) do
+		local other = o ~= e.object and o:get_luaentity()
+		if other and other.name == B.ENTITY and (other._redalert_job or redalert.station_holds(other)) then
+			local p = vector.round(o:get_pos())
+			if p.x == cell.x and p.z == cell.z and math.abs(p.y - cell.y) <= 1 then return true end
+		end
+	end
+	return false
+end

@@ -158,6 +158,8 @@ function redalert.is_stop(name) return KINDS[name] ~= nil end
 function redalert.stop_wants(pos, e)
 	local kind = KINDS[core.get_node(pos).name]
 	if not kind then return false end
+	local s = state[hash(pos)]
+	if s and ((s.cart and s.cart ~= e.object) or (s.leaving and s.leaving ~= e.object)) then return false end -- taken: a bot rolls on, a cart does not wait
 	if not kind.only_charge then return true end
 	local cap = e._redalert_cap or 0
 	return redalert.carts[e.name] ~= nil and cap > 0 and (redalert.cart_missing(e) >= cap * MISSING or not e._redalert_found)

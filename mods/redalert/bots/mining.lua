@@ -240,6 +240,7 @@ local function work(e, dtime)
 	e._redalert_look = 0
 	local name = core.get_node(rail).name
 	if core.get_item_group(name, "rail") == 0 or redalert.is_stop(name) then return false end
+	if B.cell_busy(e, rail) then return false end -- another bot works here: this one rolls on
 	local v = e.object:get_velocity()
 	local dir
 	if math.sqrt(v.x * v.x + v.z * v.z) > 0.1 then

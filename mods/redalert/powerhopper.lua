@@ -39,8 +39,33 @@ local function pull(from_pos, pos)
 	return ok
 end
 
+-- A hopper ABOVE a furnace: Mineclonia's furnace only sorts fuel into its fuel slot for a hopper at its side, so the generic move put saplings
+-- into the one input slot, where they never burn and block the logs. Here smeltable items go to the input and fuel that cannot be smelted
+-- (saplings, coal, sticks) to the fuel slot; anything else stays in the hopper. Returns the hopper slot and the furnace list, or nil.
+local function furnace_below(pos, to_pos)
+	return to_pos.y < pos.y and (core.get_node(to_pos).name == "mcl_furnaces:furnace" or core.get_node(to_pos).name == "mcl_furnaces:furnace_active")
+end
+local function furnace_choice(pos, to_pos)
+	local hinv, finv = core.get_meta(pos):get_inventory(), core.get_meta(to_pos):get_inventory()
+	for i, stack in ipairs(hinv:get_list("main")) do
+		if not stack:is_empty() then
+			local one = stack:peek_item()
+			local smeltable = core.get_craft_result({ method = "cooking", width = 1, items = { one } }).time > 0
+			if smeltable then
+				if finv:room_for_item("src", one) then return i, "src" end
+			elseif mcl_util.is_fuel(one) and mcl_furnaces.is_transferrable_fuel(one, nil, nil, finv, "fuel") and finv:room_for_item("fuel", one) then
+				return i, "fuel"
+			end
+		end
+	end
+end
+
 -- push one item from the hopper into the container at to_pos
 local function push(pos, to_pos)
+	if furnace_below(pos, to_pos) then
+		local slot, list = furnace_choice(pos, to_pos)
+		return slot ~= nil and mcl_util.move_item_container(pos, to_pos, nil, slot, list) and true or false
+	end
 	local node = core.get_node(to_pos)
 	local def = core.registered_nodes[node.name]
 	if not def then return false end
@@ -134,6 +159,7 @@ local function can_push(pos, to_pos)
 	local node = core.get_node(to_pos)
 	local to_def = core.registered_nodes[node.name] or {}
 	if to_def._redalert_can_take then return to_def._redalert_can_take(pos, to_pos) end
+	if furnace_below(pos, to_pos) then return furnace_choice(pos, to_pos) ~= nil end
 	if to_def._redalert_sorts then
 		if sorting.filtering(to_pos) then return sorting.allow_hopper_in(pos, to_pos) end
 	elseif to_def._on_hopper_in then return true end

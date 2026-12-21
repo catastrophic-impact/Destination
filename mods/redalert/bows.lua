@@ -193,7 +193,9 @@ for _, tier in ipairs(TIERS) do
 				touch_interaction = "short_dig_long_place", _doc_items_create_entry = false,
 			}, def))
 		end
-		local groups = { weapon = 2, weapon_ranged = 1, disable_repair = 1, offhand_item = 1 }
+		-- the group "bow" / "crossbow" (as the stock ones: crossbow 1 idle, 2+level while loading, 5 loaded) makes mcl_player pose the arms
+		-- for drawing; without it a held right mouse button looked like digging and the arms swung for ever
+		local groups = { weapon = 2, weapon_ranged = 1, disable_repair = 1, offhand_item = 1, [kind] = 1 }
 		local hidden = table.merge(groups, { not_in_creative_inventory = 1, not_in_craft_guide = 1 })
 		register(g.full, { _tt_help = S("Shoots energy bolts (@1 power), never breaks", cap), inventory_image = image(k.image),
 			groups = groups, range = 4, on_place = use, on_secondary_use = use, _doc_items_create_entry = true })
@@ -202,7 +204,7 @@ for _, tier in ipairs(TIERS) do
 		for level = 0, 2 do
 			stage[full .. "_" .. level] = level
 			gear[full .. "_" .. level] = g
-			register(full .. "_" .. level, { inventory_image = image(k.image .. "_" .. level), groups = hidden, range = 0,
+			register(full .. "_" .. level, { inventory_image = image(k.image .. "_" .. level), groups = table.merge(hidden, { [kind] = kind == "crossbow" and 2 + level or 1 }), range = 0,
 				on_place = function(stack) return stack end,
 				on_drop = function(stack, dropper, pos)
 					stop(dropper)
@@ -212,7 +214,7 @@ for _, tier in ipairs(TIERS) do
 		end
 		if k.loaded then
 			gear[full .. "_loaded"] = g
-			register(full .. "_loaded", { _tt_help = S("Loaded: left click to shoot"), inventory_image = image(k.loaded), groups = hidden, range = 4,
+			register(full .. "_loaded", { _tt_help = S("Loaded: left click to shoot"), inventory_image = image(k.loaded), groups = table.merge(hidden, { crossbow = 5 }), range = 4,
 				on_place = open_only, on_secondary_use = open_only })
 		end
 	end
