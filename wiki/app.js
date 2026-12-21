@@ -35,7 +35,7 @@ M.forEach(function(m){var f=FEAT[m.id];m.tags=[f?(f.type=="locked"?"Locked":"Fre
 function find(id){return M.filter(function(m){return m.id==id})[0]}
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 document.title=S.project+" Wiki";
-W.pages.sort(function(a,b){var o=["start","reference","credits"];return o.indexOf(a.id)-o.indexOf(b.id)});
+W.pages.sort(function(a,b){var o=["start","launcher","reference","credits"];return o.indexOf(a.id)-o.indexOf(b.id)});
 $("brand").textContent=S.project;
 $("foot1").textContent=S.project+" "+S.version+" · "+S.base+" · "+S.engine;
 $("foot2").textContent="Built from the game and the mod data files.";

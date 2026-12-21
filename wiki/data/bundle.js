@@ -3,7 +3,7 @@ WIKI.site = {
   project: "Destination",
   tagline: "Tame pets, live among villagers, delve into dungeons and wield legendary gear: Mineclonia on Luanti, made bigger.",
   repo: "https://github.com/catastrophic-impact/Destination",
-  version: "1.1.0",
+  version: "1.1.1",
   engine: "Luanti 5.x (bundled)",
   base: "Mineclonia a7cfd9e"
 };
@@ -11642,7 +11642,7 @@ WIKI.mod({
       ] },
       { id: "mode", title: "Game modes", blocks: [
         { ul: [
-          "A world's mode (Creative, Survival or Hardcore) is chosen when it is created and never changes (`game_mode` in the world's world.mt). In Survival and Hardcore worlds nobody can switch to Creative: HQ, `/gamemode` and old saved player data are refused. A world without the setting counts as Creative if its creative_mode setting is on, otherwise as Survival.",
+          "A world's mode (Creative, Survival or Hardcore) is chosen when it is created and is fixed (`game_mode` in the world's world.mt). A Survival or Hardcore world can never become Creative: HQ, `/gamemode` and old saved player data are refused. A Creative world is different: every player can still switch between Creative and Survival inside the game (HQ screen or `/gamemode`). A world without the setting counts as Creative if its creative_mode setting is on, otherwise as Survival.",
           "In a Creative world every player has their own mode and can switch. Creative is Mineclonia's creative rules plus the privileges fly, fast, noclip, teleport, bring, give, maphack, settime, weather_manager and debug. Survival removes them.",
           "`/grant` and `/revoke` cannot change those ten privileges, so the mode always tells the truth.",
           "Gameplay commands such as `/xp`, `/effect` and `/kill` need Creative mode instead of the server privilege. Maintenance commands still need the server privilege.",
@@ -11986,7 +11986,7 @@ WIKI.mod({
           "**Flashlights** (copper, iron, golden, diamond, netherite): while you hold one, in your hand or off-hand, it lights what you look at up to 24 blocks away: a bright spot where the beam lands and dim light along the way. It uses 1 power every 2 seconds; empty it stays dark. Make it in the Power Station: a glass block over two pieces of the metal in a column, plus the cart battery of the same metal. Recharge it there.",
           "**Spotlight:** a block that throws the same beam. It aims the way you look when you place it, and again when you right-click it (a slight look down stays level; look down steeply to tilt it). It is lit while its network has power (1 power per second); a redstone signal switches it off.",
           "**Auto Crafter:** makes the same recipe over and over. Lay it out in the 3x3 grid by clicking items onto the squares (these samples are only marks, nothing is used up; move a sample into your inventory to clear it). Put ingredients into its 9 storage slots by hand or with a hopper; hoppers take the result out. It takes 2 seconds and 2 power per craft and runs whenever it has the ingredients and room for the result. Leftovers such as empty buckets go to the output. It uses only exactly the items you marked (oak planks do not stand in for birch planks) and leaves renamed or filled items alone. A hopper keeps a slot free for an ingredient that has run out.",
-          "**Power Hopper:** a hopper for a network, shaped and placed like a normal one. It takes in through the top (a container or minecart above it) and puts out through its tube: down when placed on a block, sideways when placed against a block's side. The **Horizontal Power Hopper** lies on its side: it takes in at its mouth (a container or minecart there) and puts out through the tube on the other end, so a cart can be unloaded on the same level. A screwdriver turns it any way, also mouth down to lift items. Rotate it with a screwdriver. It sends a short redstone pulse 2 seconds after its last move, which can drive a golden rail. Stock hoppers cost nothing unless a redstone signal switches them.",
+          "**Power Hopper:** a hopper for a network, shaped and placed like a normal one. It takes in through the top (a container or minecart above it) and puts out through its tube: down when placed on a block, sideways when placed against a block's side. The **Horizontal Power Hopper** lies on its side: it takes in at its mouth (a container or minecart there) and puts out through the tube on the other end, so a cart can be unloaded on the same level. A screwdriver turns it any way, also mouth down to lift items. Rotate it with a screwdriver. It sends a short redstone pulse 2 seconds after its last move, which can drive a golden rail. Above a furnace it sorts like a side hopper: things the furnace can smelt (logs) go to its input, fuel it cannot smelt (saplings, coal) goes to its fuel slot, and anything else stays in the hopper. Stock hoppers cost nothing unless a redstone signal switches them.",
           "**Sorting:** both Power Hoppers have five sample slots. Click an item onto one to mark it (nothing is used up). With samples the hopper takes in only those items, from containers, furnaces, carts and from other hoppers pushing into it; the rest stays where it is. No samples = everything. The item name counts, so a worn tool matches a new one. You can still put anything in by hand. Chiseled bookshelves are not taken from while sorting. Vanilla hoppers do not sort."
         ] },
         { shots: [ { img: "img/shots/redalert/station_window.jpg", cap: "The Power Station: a crafting grid, a battery slot, and a Charge here slot that fills a tool or armour piece from the network" }, { img: "img/shots/redalert/bolt.jpg", cap: "Power bow bolts: one held side on, one flying away" } ] },
@@ -12109,7 +12109,7 @@ WIKI.mod({
       ] },
       { id: "adding", title: "Adding skins and capes", blocks: [
         { ul: [
-          "In the launcher's **Folders** tab: the Skins and Capes cards. Add files, drag them in, or open the folder and drop them there (they are read when a world starts).",
+          "In the launcher's **Settings** tab: the Skins and Capes folders. Press Add files or Add folder (the launcher converts them for you), or open the folder and drop them there (they are read when a world starts).",
           "64x64 and old 64x32 skins work; bigger square skins (128x128 and up) are reduced to 64x64. Capes are 64x32 (bigger ones are reduced).",
           "Skins show their outer layers (jacket, sleeves, pants, hat) and a separate left arm and leg. An old 64x32 skin gets its left arm and leg from the right ones, mirrored.",
           "Images that don't fit are listed with the reason when you add them."
@@ -12364,7 +12364,7 @@ WIKI.mod({
         { h: "The music folder" },
         { ul: [
           "Your own songs live in a shared music folder (the wm_music mod, turned on for each world that uses Wave Matrix). On a server it is the server's folder, so only people with access to it can add songs.",
-          "The launcher's **Folders** tab manages the music folder. Its **Import from Minecraft...** button copies the music from a Minecraft you own on this computer (found automatically, or pick its folder) into the music folder, one group per area: Overworld, Nether, End, Menu and Discs. Nothing is uploaded, and nothing from Minecraft is included with the game."
+          "The launcher's **Settings** tab manages the music folder. Its **Import from Minecraft...** button copies the music from a Minecraft you own on this computer (found automatically, or pick its folder) into the music folder, one group per area: Overworld, Nether, End, Menu and Discs. Nothing is uploaded, and nothing from Minecraft is included with the game."
         ] }
       ] },
       { id: "commands", title: "Commands", blocks: [
@@ -12608,7 +12608,10 @@ WIKI.changes=[
   "2026-12-21: bots now roll through each other and no longer wait behind or turn back for one another (this froze whole lines); a bot that is working, charging or unloading takes its cell, other bots never stop or start work there and just roll on; test redalert_botpass.",
   "2026-12-21: villagers standing still in the test pen explained (stock Mineclonia: no job site or bell means no walking during work and social hours); probe test pop_standstill.",
   "2026-12-21: power bows and crossbows: holding the right mouse button no longer makes the player's arms swing for ever (they now get the normal bow pose); test redalert_bowclick logs the pose.",
-  "2026-12-21: probe test redalert_boltflight: power bolts fly exactly like normal arrows on the server; arrow lag not reproducible there."
+  "2026-12-21: probe test redalert_boltflight: power bolts fly exactly like normal arrows on the server; arrow lag not reproducible there.",
+  "2026-12-21: the wiki can be published with GitHub Pages: a root index.html sends visitors to wiki/index.html.",
+  "2026-12-21: README starts with a large link to the online wiki (GitHub Pages).",
+  "2026-12-21: new worlds start with mouse sensitivity 0.05 and double-tap-to-fly on (a player's own settings still win); New world dialog, README and wiki now say clearly that Creative worlds can switch to Survival in game while Survival and Hardcore worlds never become Creative; new wiki page about the launcher and ContentDB; wiki mentions how a Power Hopper feeds furnaces."
 ]
 ;
 WIKI.credits="# Credits and licenses\n\n## This project\nUnless a file or folder says otherwise, the code and original assets in this repository are licensed\nunder the GNU General Public License, version 3 or (at your option) any later version. See `LICENSE`.\n\n## Exceptions\n- **Wave Matrix music** (`mods/wavematrix/music/`): all rights reserved. Bundled only for use with this\n  project's Wave Matrix mod. See `mods/wavematrix/music/LICENSE`.\n- **Bee model, textures and sounds** (`mods/bees/models/`, `mods/bees/textures/`, `mods/bees/sounds/`): from the X Farming mod by SaKeL (https://content.luanti.org/packages/SaKeL/x_farming/), CC BY-SA 4.0, renamed only, see `LICENSE.txt` there. `bees_bee_features_angry.png` is our recolour of the eyes (`tools/make_bee_angry_eyes.py`), same license.\n- **Villager skins** (`mods/populations/textures/`): generated from Mineclonia's mcl_skins layers (MrRar; \"Pixel Perfection\" by XSSheep), CC BY-SA 4.0, attribution in `LICENSE.txt` there.\n- **Skindependence player models** (`mods/skindependence/models/skindependence_character*.b3d`, `skindependence_preview*.b3d`): generated by `tools/make_skin_model.py` from Mineclonia's player models (mcl_armor; Mineclonia credits its 3D models to 22i, tobyplowy, epCode and pixelzone), with a 64x64 skin layout and extra outer-layer geometry (the preview ones also carry a cape on the back). They keep the license of the Mineclonia models they come from.\n\n- **Medieval weapon textures** (`mods/medieval_weapons/textures/`): from the Medival Combat mod by jawmer (https://github.com/JustJawmer/Medival-Combat), CC BY 4.0, copied and recoloured (`tools/make_medieval_textures.py`); the weapon types follow that mod's ideas, the code is ours. See `LICENSE.txt` there.\n\n- **REFI Textures** (`vendor/textures/refi_textures/`): texture pack by MysticTempest (https://github.com/MysticTempest/REFI_Textures, https://content.luanti.org/packages/MysticTempest/refi_textures/), CC BY-SA 4.0, unchanged except that scripts, menu images, skin templates, non-Mineclonia folders and 11 inventory screen images (which Destination's own interface replaces) were left out. License text in `License.txt` there. Offered by the launcher as an optional texture pack.\n\n- **Fonts** (`launcher_rs/assets/fonts/`, `wiki/fonts/`): Arimo and Cousine, SIL Open Font License 1.1, the copies that ship with Luanti. License texts beside the files.\n\n## Built on\n- **Luanti** (https://www.luanti.org), LGPL-2.1-or-later.\n- **Slint** (https://slint.dev), used under GPL-3.0, for the Rust launcher's windows (`launcher_rs/`), together with other open source Rust libraries (see `launcher_rs/Cargo.toml`).\n- **Mineclonia** (https://codeberg.org/mineclonia/mineclonia), GPL-3.0-or-later. These mods run on top of it\n  and are not part of it.\n\n## Not affiliated\nThis is a fan project, not made or endorsed by Mojang AB or Microsoft. It contains no Minecraft assets.\n"
@@ -12617,6 +12620,60 @@ WIKI.page({
   id: "credits", title: "Credits and licences",
   intro: "This page is taken from the project's own credits file, so it is always the current one.",
   sections: [ { id: "credits", title: "Credits", blocks: [ { markdown: "credits" } ] } ]
+});
+WIKI.page({
+  id: "launcher", title: "The launcher",
+  intro: "The launcher installs and starts {{site.project}} and keeps your worlds, skins and music. It is one small program, portable, and everything it saves stays in the folder next to it.",
+  sections: [
+    { id: "what", title: "What it is", blocks: [
+      { ul: [
+        "One file, `destination-launcher`, with nothing else to install. It does not use your graphics card, so it starts fast and works on any system.",
+        "It is portable: its settings live in a `launcher-data` folder next to it and are never written to your home folder. Move or delete the folder and everything goes with it.",
+        "It runs the Luanti engine that comes in the `luanti` folder beside it. Worlds, games, mods, texture packs and music live inside that folder.",
+        "It only goes online when you press a button (a search, an install, Check for updates), plus one small check at start so the Get more tab can tell you when it is offline."
+      ] }
+    ] },
+    { id: "tabs", title: "The tabs", blocks: [
+      { table: { head: ["Tab", "What it is for"], rows: [
+        ["Play", "Your worlds: create, delete and start them. New world asks for a name, a game mode, a texture pack and the game's features. World settings changes the texture pack and the free features before the next start."],
+        ["Mods", "Extra mods for games that need them. Group mods into your own categories and switch a whole category on with one button. Mods a game already contains are not listed."],
+        ["Get more", "Search, install, update and remove mods, games and texture packs from ContentDB (content.luanti.org)."],
+        ["Wiki", "Opens this wiki in your web browser. It works without internet."],
+        ["Settings", "Where the Luanti folder is, your installed games (install or update {{site.project}} here), and the skin, cape and music folders."]
+      ] } },
+      { p: "The **Game** box at the top right picks the current game, like Luanti's own main menu. The worlds and mods shown belong to that game." }
+    ] },
+    { id: "contentdb", title: "Other Luanti content works too", blocks: [
+      { p: "{{site.project}} is a normal Luanti game, so the launcher is not limited to it. The **Get more** tab searches ContentDB (content.luanti.org), the official Luanti content site, and installs what you pick." },
+      { ul: [
+        "**Mods** go into the Luanti folder and show up on the **Mods** tab, where you switch them on per world. A mod that needs other mods lists what is missing after the install, with a search button for each.",
+        "**Games** (for example other Luanti games) install next to {{site.project}}. Pick one in the **Game** box and its worlds and mods are shown.",
+        "**Texture packs** can be chosen for each world when you create it, and changed later in World settings.",
+        "**Check for updates** looks at everything you installed from ContentDB and updates it when you press the button. Downloads are checked against the site's hash before anything is written.",
+        "Content that is not a family friendly change is never listed. That filter is built in and always on."
+      ] },
+      { note: "ContentDB content is made by other people. Mods written for the Mineclonia game that {{site.project}} is built on work best; mods for other games may not." }
+    ] },
+    { id: "worlds", title: "Worlds and game modes", blocks: [
+      { ul: [
+        "**Survival:** survival only. A Survival world can never become Creative.",
+        "**Creative:** players can switch between Creative and Survival inside the game (the HQ screen or `/gamemode`).",
+        "**Hardcore:** survival with permanent death. A Hardcore world can never become Creative, and the launcher deletes it after you chose Delete world on the death screen.",
+        "The mode is chosen when the world is created and shown next to its name in the Play tab."
+      ] },
+      { p: "**Features** are whole mods you can switch on or off for a world. **Free** ones can be changed later in World settings while the game is not running. **Locked** ones are fixed when the world is created." }
+    ] },
+    { id: "yours", title: "Skins, capes and music", blocks: [
+      { ul: [
+        "The Settings tab has a folder each for skins, capes and music. **Add files** or **Add folder** copies them in, and the launcher converts skins and capes for you.",
+        "Pick your skin and cape in the game with `/skindependence`.",
+        "**Import from Minecraft...** copies the music of a Minecraft you own, from this computer, into your Wave Matrix folder. Nothing is uploaded or shared, and it is only for your own use."
+      ] }
+    ] },
+    { id: "update", title: "Updating", blocks: [
+      { p: "To update {{site.project}} itself, put a newer release folder beside the launcher. The Settings tab then offers to install or update the game. A copy you changed yourself is never overwritten without asking." }
+    ] }
+  ]
 });
 WIKI.page({
   id: "reference", title: "Reference",
@@ -12634,17 +12691,17 @@ WIKI.page({
     { id: "install", title: "Install and start", blocks: [
       { ul: [
         "Download or build the release folder and start the launcher (`destination-launcher`).",
-        "Open the **Games** tab and install **{{site.project}}**. It comes with the launcher in the `games` folder beside it, and the same tab updates it when you put a newer release folder there.",
+        "Open the **Settings** tab and install **{{site.project}}** under Games (the launcher may offer it on the Play tab first). It comes with the launcher in the `games` folder beside it, and the same place updates it when you put a newer release folder there.",
         "Go to the **Play** tab, press **New world**, and press **Play**."
       ] },
-      { note: "The launcher only goes online when you press a button (a search, an install), plus one small check at start that decides whether the ContentDB tab is shown." }
+      { note: "The launcher only goes online when you press a button (a search, an install), plus one small check at start so the Get more tab can say when it is offline." }
     ] },
     { id: "world", title: "Your first world", blocks: [
       { ul: [
         "**New world** asks for a name, a game mode and a type: Default or Flat. The world starts in the game you picked in the box at the top right.",
         "The **features list** in the dialog switches whole mods on and off for that world. **Free** features can be changed later in the Play tab's World settings, while the game is not running. **Locked** features are chosen when the world is created and are fixed afterwards. Everything else is always on. The mod pages say which kind each one is.",
         "**Red Alert** is on by default and Locked: redstone wire signals then need a charged battery. Switch it off when you create the world if you want plain redstone.",
-        "The **game mode** (Survival, Creative or Hardcore) is chosen when the world is created and can never be changed. The Play tab shows each world's mode next to its name."
+        "The **game mode** (Survival, Creative or Hardcore) is chosen when the world is created and is fixed: Survival and Hardcore worlds never become Creative, while a Creative world lets players switch to Survival in the game. The Play tab shows each world's mode next to its name."
       ] }
     ] },
     { id: "mode", title: "Game modes", blocks: [
@@ -12661,17 +12718,16 @@ WIKI.page({
     { id: "launcher", title: "The launcher tabs", blocks: [
       { table: { head: ["Tab", "What it is for"], rows: [
         ["Play", "Your worlds: create, delete and start them."],
-        ["Games", "The installed games. Install or update {{site.project}} here."],
         ["Mods", "Extra mods for games that need them, switched per world. Mods a game already contains are not listed."],
-        ["ContentDB", "Search, install and remove mods, games and texture packs from content.luanti.org. It only appears when ContentDB answers."],
-        ["Wiki", "This wiki, in its own window."],
-        ["Folders", "Your music, skins and capes."],
-        ["Settings", "Shows where the bundled Luanti folder is and opens the mods folder."]
-      ] } }
+        ["Get more", "Search, install and remove mods, games and texture packs from content.luanti.org (ContentDB)."],
+        ["Wiki", "This wiki, in your web browser."],
+        ["Settings", "The Luanti folder, your games (install or update {{site.project}} here) and your skins, capes and music."]
+      ] } },
+      { note: "More about the launcher, and how other Luanti content works with it, is on the Launcher page." }
     ] },
     { id: "yours", title: "Make it yours", blocks: [
       { ul: [
-        "**Skins and capes**: add your own PNG files in the launcher's Folders tab, then pick them in game with `/skindependence`. See Skindependence.",
+        "**Skins and capes**: add your own PNG files in the launcher's Settings tab, then pick them in game with `/skindependence`. See Skindependence.",
         "**Music**: put your own .ogg songs in the music folder, or use **Import from Minecraft...** to copy the music of a Minecraft you own. See Wave Matrix.",
         "**Screens**: every mod screen opens from one place, HQ (`/hq`), and the look of all of them is yours to change in `/uikit`."
       ] }

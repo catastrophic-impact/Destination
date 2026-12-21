@@ -30,4 +30,6 @@ for m in "$ROOT"/mods/*/; do cp -r "${m%/}" "$DEST/mods/DESTINATION/"; done
 sed -e 's/^title = .*/title = Destination/' \
     -e 's/^description = .*/description = Mineclonia with our mods built in: dimensions, dungeons, bees, tameful pets, villagers as people and more./' \
     "$MC/game.conf" > "$DEST/game.conf"
+# Destination's own defaults (the game's minetest.conf: a player's own settings still win)
+printf '\n# Destination defaults\nmouse_sensitivity = 0.05\ndoubletap_jump = true\n' >> "$DEST/minetest.conf"
 echo "built $DEST ($(ls "$DEST/mods/DESTINATION" | wc -l) of our mods on Mineclonia ${BASE%"${BASE#???????}"})"

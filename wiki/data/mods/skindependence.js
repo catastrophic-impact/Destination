@@ -34,7 +34,7 @@ WIKI.mod({
       ] },
       { id: "adding", title: "Adding skins and capes", blocks: [
         { ul: [
-          "In the launcher's **Folders** tab: the Skins and Capes cards. Add files, drag them in, or open the folder and drop them there (they are read when a world starts).",
+          "In the launcher's **Settings** tab: the Skins and Capes folders. Press Add files or Add folder (the launcher converts them for you), or open the folder and drop them there (they are read when a world starts).",
           "64x64 and old 64x32 skins work; bigger square skins (128x128 and up) are reduced to 64x64. Capes are 64x32 (bigger ones are reduced).",
           "Skins show their outer layers (jacket, sleeves, pants, hat) and a separate left arm and leg. An old 64x32 skin gets its left arm and leg from the right ones, mirrored.",
           "Images that don't fit are listed with the reason when you add them."

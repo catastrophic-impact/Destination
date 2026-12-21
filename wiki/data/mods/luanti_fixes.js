@@ -23,7 +23,7 @@ WIKI.mod({
       ] },
       { id: "mode", title: "Game modes", blocks: [
         { ul: [
-          "A world's mode (Creative, Survival or Hardcore) is chosen when it is created and never changes (`game_mode` in the world's world.mt). In Survival and Hardcore worlds nobody can switch to Creative: HQ, `/gamemode` and old saved player data are refused. A world without the setting counts as Creative if its creative_mode setting is on, otherwise as Survival.",
+          "A world's mode (Creative, Survival or Hardcore) is chosen when it is created and is fixed (`game_mode` in the world's world.mt). A Survival or Hardcore world can never become Creative: HQ, `/gamemode` and old saved player data are refused. A Creative world is different: every player can still switch between Creative and Survival inside the game (HQ screen or `/gamemode`). A world without the setting counts as Creative if its creative_mode setting is on, otherwise as Survival.",
           "In a Creative world every player has their own mode and can switch. Creative is Mineclonia's creative rules plus the privileges fly, fast, noclip, teleport, bring, give, maphack, settime, weather_manager and debug. Survival removes them.",
           "`/grant` and `/revoke` cannot change those ten privileges, so the mode always tells the truth.",
           "Gameplay commands such as `/xp`, `/effect` and `/kill` need Creative mode instead of the server privilege. Maintenance commands still need the server privilege.",

@@ -36,7 +36,7 @@ WIKI.mod({
         { h: "The music folder" },
         { ul: [
           "Your own songs live in a shared music folder (the wm_music mod, turned on for each world that uses Wave Matrix). On a server it is the server's folder, so only people with access to it can add songs.",
-          "The launcher's **Folders** tab manages the music folder. Its **Import from Minecraft...** button copies the music from a Minecraft you own on this computer (found automatically, or pick its folder) into the music folder, one group per area: Overworld, Nether, End, Menu and Discs. Nothing is uploaded, and nothing from Minecraft is included with the game."
+          "The launcher's **Settings** tab manages the music folder. Its **Import from Minecraft...** button copies the music from a Minecraft you own on this computer (found automatically, or pick its folder) into the music folder, one group per area: Overworld, Nether, End, Menu and Discs. Nothing is uploaded, and nothing from Minecraft is included with the game."
         ] }
       ] },
       { id: "commands", title: "Commands", blocks: [

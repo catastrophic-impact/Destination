@@ -322,12 +322,16 @@ export component App inherits Window {
     }
 
     // ---------------- dialogs ----------------
-    if root.dialog == 1 : Modal { dh: root.is-destination ? 640px : 430px; dw: 480px;
+    if root.dialog == 1 : Modal { dh: root.is-destination ? 690px : 430px; dw: 480px;
         Title { text: "New world"; }
         Label { text: "Name"; }
         LineEdit { text <=> root.new-name; placeholder-text: "My world"; accepted(t) => { root.create-world(root.new-name, root.new-mode, root.new-pack, root.new-flat); } }
-        if root.is-destination : Label { text: "Game mode (cannot be changed after the world is made)"; }
+        if root.is-destination : Label { text: "Game mode (chosen now, fixed for this world)"; }
         if root.is-destination : ComboBox { model: root.modes; current-index <=> root.new-mode; }
+        if root.is-destination : Label { wrap: word-wrap; font-size: 12px;
+            text: root.new-mode == 0 ? "Survival: survival only. It cannot be switched to Creative later."
+                : root.new-mode == 1 ? "Creative: players can switch between Creative and Survival in the game (HQ screen or /gamemode)."
+                : "Hardcore: survival with permanent death. It cannot be switched later."; }
         Label { text: "Textures (you can change this later in World settings)"; }
         ComboBox { model: root.packs; current-index <=> root.new-pack; }
         CheckBox { text: "Flat world (for testing and building)"; checked <=> root.new-flat; }

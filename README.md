@@ -1,6 +1,9 @@
 # Destination
 
-**Version 1.1.0** · Linux x86_64 (including Steam Deck)
+## [Read the Destination wiki](https://catastrophic-impact.github.io/Destination/wiki/)
+Every mod, item, recipe, command and setting explained, with pictures: Red Alert, dungeons, pets, bees, villagers and more. The same wiki is built into the launcher's **Wiki** tab and works offline.
+
+**Version 1.1.1** · Linux x86_64 (including Steam Deck)
 
 Destination is a Luanti game: [Mineclonia](https://codeberg.org/mineclonia/mineclonia) with our own mods built in, plus a portable launcher to install and run it.
 It starts from a Minecraft-like base and changes it over time with its own features: dungeons, dimensions, bees, pets, villagers as people, Creative, Survival and Hardcore worlds and more.
@@ -41,7 +44,7 @@ Destination = Mineclonia (unchanged, at the commit in `patches/BASE.txt`) + `pat
 The wiki (open it from the launcher's Wiki tab) is in `wiki/`.
 
 #### Game modes: Creative, Survival and Hardcore
-- A world is created as Creative, Survival or Hardcore and the mode never changes (`game_mode` in world.mt; worlds from before count as Creative if their creative_mode was on, else Survival). In Survival and Hardcore worlds Creative is never available. In a Creative world every player can switch between Creative and Survival in the HQ screen (Game mode button) or with `/gamemode`.
+- A world is created as Creative, Survival or Hardcore (`game_mode` in world.mt). The choice is fixed: a Survival or Hardcore world can never become Creative, while a Creative world lets every player switch to Survival and back in the game. Worlds from before count as Creative if their creative_mode was on, else Survival. In Survival and Hardcore worlds Creative is never available. In a Creative world the switch is in the HQ screen (Game mode button) or `/gamemode`.
 - **Hardcore** = Survival with permanent death: a dead player becomes a spectator for good (flies, invisible, no damage, no interaction, mobs ignore them). In single player the death screen also offers **Delete world**; the game writes a marker file and the launcher deletes the world after Luanti has closed it (and at every launcher start).
 - **Creative** = Mineclonia's creative rules (items, instant breaking, no hunger) plus these privileges: `fly`, `fast`, `noclip`, `teleport`, `bring`, `give`, `maphack`, `settime`, `weather_manager`, `debug`. **Survival** takes them away. `/grant` and `/revoke` cannot change those ten, so the mode always tells the truth.
 - Gameplay commands such as `/xp`, `/effect`, `/kill` and `/gamemode` need Creative mode, not the `server` privilege. Maintenance commands (`/shutdown`, `/set`, `/clearobjects`, ...) still need `server`.
@@ -51,7 +54,7 @@ The wiki (open it from the launcher's Wiki tab) is in `wiki/`.
 ### Launcher (`launcher_rs/`)
 The launcher is written in Rust (Slint, software rendering): one small file with its font inside, no GPU or video-driver dependence, nothing to install. It is portable: settings live in a `launcher-data` folder next to the program, never in your home folder.
 - **Game box** (top right): pick the current game, like Luanti's main menu; the worlds and mods shown are that game's.
-- **Play**: start Luanti or a world; create (Default or Flat, in Survival, Creative or Hardcore mode, with a texture pack and the game's features) and delete worlds. Worlds show when they were last played. The mode is chosen when the world is created, shown next to its name, and cannot be changed later. The launcher also deletes Hardcore worlds whose player chose Delete world, once Luanti has closed them. It offers to install or update Destination when a newer release sits beside the launcher (a copy you changed yourself is never overwritten without asking).
+- **Play**: start Luanti or a world; create (Default or Flat, in Survival, Creative or Hardcore mode, with a texture pack and the game's features) and delete worlds. Worlds show when they were last played. The mode is chosen when the world is created and shown next to its name. A Survival or Hardcore world can never become Creative; a Creative world lets players switch between Creative and Survival in the game. The launcher also deletes Hardcore worlds whose player chose Delete world, once Luanti has closed them. It offers to install or update Destination when a newer release sits beside the launcher (a copy you changed yourself is never overwritten without asking).
 - **Mods**: for games that need extra mods: what is switched on for the selected world, grouped into your own categories (everything else is in "Other") with Enable all / Disable all per category. Mods a game already contains are not listed. Switching a mod on also switches on what it needs.
 - **Get more**: search, install, update and remove mods, games and texture packs from content.luanti.org. When ContentDB cannot be reached the tab says so. Family friendly changes are built in and always on.
 - **Settings**: the Luanti folder, your games, and the skin, cape and Wave Matrix music folders (drag and drop).
@@ -71,7 +74,7 @@ The launcher only goes online when you press a button (Check for updates, Search
 1. Download the release and unzip it anywhere you can write to.
 2. Start `destination-launcher` (make it executable first if needed: `chmod +x destination-launcher`). It needs nothing else installed.
 3. The launcher installs Destination the first time it starts (or offers it on the **Play** tab).
-4. Create a world on the **Play** tab and press **Play** (choose Survival, Creative or Hardcore when you create it; the mode cannot be changed afterwards).
+4. Create a world on the **Play** tab and press **Play** (choose Survival, Creative or Hardcore when you create it; Creative worlds can switch to Survival in the game, Survival and Hardcore worlds can never become Creative).
 
 Luanti is included. Everything, including worlds and settings, stays inside the unzipped folder.
 

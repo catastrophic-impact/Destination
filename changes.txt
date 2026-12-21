@@ -202,3 +202,6 @@ CHANGES
 - 2026-12-21: power bows and crossbows: holding the right mouse button no longer makes the player's arms swing for ever (they now get the normal bow pose); test redalert_bowclick logs the pose.
 - 2026-12-21: probe test redalert_boltflight: power bolts fly exactly like normal arrows on the server; arrow lag not reproducible there.
 - 2026-12-21: the wiki can be published with GitHub Pages: a root index.html sends visitors to wiki/index.html.
+- 2026-12-21: README starts with a large link to the online wiki (GitHub Pages).
+- 2026-12-21: new worlds start with mouse sensitivity 0.05 and double-tap-to-fly on (a player's own settings still win); New world dialog, README and wiki now say clearly that Creative worlds can switch to Survival in game while Survival and Hardcore worlds never become Creative; new wiki page about the launcher and ContentDB; wiki mentions how a Power Hopper feeds furnaces.
+- 2026-12-21: version 1.1.1 (README, wiki, release build).
