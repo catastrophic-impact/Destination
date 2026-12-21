@@ -201,3 +201,4 @@ CHANGES
 - 2026-12-21: villagers standing still in the test pen explained (stock Mineclonia: no job site or bell means no walking during work and social hours); probe test pop_standstill.
 - 2026-12-21: power bows and crossbows: holding the right mouse button no longer makes the player's arms swing for ever (they now get the normal bow pose); test redalert_bowclick logs the pose.
 - 2026-12-21: probe test redalert_boltflight: power bolts fly exactly like normal arrows on the server; arrow lag not reproducible there.
+- 2026-12-21: the wiki can be published with GitHub Pages: a root index.html sends visitors to wiki/index.html.
