@@ -1,4 +1,4 @@
-mod archive; mod categories; mod config; mod contentdb; mod filter; mod folders; mod game; mod install; mod mcimport; mod mods; mod net; mod paths; mod records; mod skin; mod worldmt; mod worlds;
+mod archive; mod categories; mod config; mod contentdb; mod filter; mod folders; mod game; mod install; mod mcimport; mod mods; mod net; mod paths; mod records; mod wikiserve; mod skin; mod worldmt; mod worlds;
 
 use slint::{Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel};
 use std::cell::RefCell;
@@ -38,6 +38,7 @@ fn ago(t: u64) -> String {
     match d { 0..=59 => "just now".into(), 60..=3599 => format!("{} min ago", d / 60), 3600..=86399 => format!("{} h ago", d / 3600), _ => format!("{} days ago", d / 86400) }
 }
 fn open_path(p: &Path) { let _ = std::process::Command::new("xdg-open").arg(p).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn(); }
+fn open_url(u: &str) { let _ = std::process::Command::new("xdg-open").arg(u).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn(); }
 fn mb(b: u64) -> String { if b >= 10_000_000 { format!("{} MB", b / 1_000_000) } else { format!("{:.1} MB", b as f64 / 1e6) } }
 
 macro_rules! hook {
@@ -500,7 +501,10 @@ fn main() {
 
     // ---- Wiki + Settings
     hook!(ui, on_open_wiki, |ui| {
-        match wiki_dir(&cx().borrow().base) { Some(d) => open_path(&d.join("index.html")), None => say(&ui, "The wiki folder was not found next to the launcher.") }
+        match wiki_dir(&cx().borrow().base) {
+            // served on this computer only, by this launcher (a Flatpak browser cannot read the folder itself); the server ends with the launcher
+            Some(d) => match wikiserve::port(&d) { Some(p) => open_url(&format!("http://127.0.0.1:{p}/")), None => open_path(&d.join("index.html")) },
+            None => say(&ui, "The wiki folder was not found next to the launcher.") }
     });
     hook!(ui, on_game_action, |ui, _i| {
         let (act, base, data) = { let c = cx(); let c = c.borrow(); (c.game_action.clone(), c.base.clone(), c.inst.as_ref().map(|i| i.data_dir.clone())) };

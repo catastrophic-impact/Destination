@@ -205,3 +205,6 @@ CHANGES
 - 2026-12-21: README starts with a large link to the online wiki (GitHub Pages).
 - 2026-12-21: new worlds start with mouse sensitivity 0.05 and double-tap-to-fly on (a player's own settings still win); New world dialog, README and wiki now say clearly that Creative worlds can switch to Survival in game while Survival and Hardcore worlds never become Creative; new wiki page about the launcher and ContentDB; wiki mentions how a Power Hopper feeds furnaces.
 - 2026-12-21: version 1.1.1 (README, wiki, release build).
+- 2026-12-21: fixed the launcher's Wiki tab showing nothing with a Flatpak browser: the launcher now serves the wiki on this computer only (127.0.0.1) while it is open.
+- 2026-12-21: version 1.1.2 (README, wiki, release build).
+- 2026-12-21: wiki top menu links to the new Launcher page.

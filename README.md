@@ -3,7 +3,7 @@
 ## [Read the Destination wiki](https://catastrophic-impact.github.io/Destination/wiki/)
 Every mod, item, recipe, command and setting explained, with pictures: Red Alert, dungeons, pets, bees, villagers and more. The same wiki is built into the launcher's **Wiki** tab and works offline.
 
-**Version 1.1.1** · Linux x86_64 (including Steam Deck)
+**Version 1.1.2** · Linux x86_64 (including Steam Deck)
 
 Destination is a Luanti game: [Mineclonia](https://codeberg.org/mineclonia/mineclonia) with our own mods built in, plus a portable launcher to install and run it.
 It starts from a Minecraft-like base and changes it over time with its own features: dungeons, dimensions, bees, pets, villagers as people, Creative, Survival and Hardcore worlds and more.

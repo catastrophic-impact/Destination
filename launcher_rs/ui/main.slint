@@ -270,7 +270,7 @@ export component App inherits Window {
         // ---------------- Wiki ----------------
         if root.tab == 3 : VerticalLayout { padding: 16px; spacing: 10px; alignment: start;
             Title { text: "Wiki"; }
-            Label { text: "Every mod, item, setting and command with pictures. It opens in your web browser and works without internet."; wrap: word-wrap; }
+            Label { text: "Every mod, item, setting and command with pictures. It opens in your web browser and works without internet. The launcher shows it from this computer only, so keep the launcher open while you read."; wrap: word-wrap; }
             Button { text: "Open wiki"; primary: true; clicked => { root.open-wiki(); } }
             Label { text: root.wiki-info; wrap: word-wrap; } }
 
