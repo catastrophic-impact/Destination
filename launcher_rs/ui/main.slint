@@ -1,0 +1,394 @@
+import "../assets/fonts/Arimo-Regular.ttf";
+import "../assets/fonts/Arimo-Bold.ttf";
+import { Button, ScrollView, LineEdit, ComboBox, CheckBox } from "std-widgets.slint";
+
+export struct WorldRow { name: string, mode: string, pack: string, played: string, running: bool }
+export struct ModRow { header: bool, name: string, desc: string, tags: string, bad: bool, enabled: bool, cat: int, own: bool, hint: string }
+export struct FeatRow { name: string, desc: string, on: bool, locked: bool }
+export struct Card { title: string, by: string, desc: string, thumb: image, has_thumb: bool, state: int }
+export struct InstRow { name: string, by: string, tags: string, update: bool }
+export struct GameRow { title: string, desc: string, tags: string, button: string, danger: bool }
+
+component Modal inherits Rectangle {
+    in property <length> dw: 440px;
+    in property <length> dh: 300px;
+    background: #000000b0;
+    TouchArea { }
+    Rectangle { width: root.dw; height: min(root.dh, root.height - 24px); background: #2a2a2a; border-radius: 6px; clip: true;
+        VerticalLayout { padding: 18px; spacing: 10px; @children } }
+}
+component Label inherits Text { color: #bbb; font-size: 13px; }
+component Title inherits Text { color: white; font-size: 20px; font-weight: 600; }
+component Row inherits Rectangle { background: #2c2c2c; border-radius: 4px; }
+
+export component App inherits Window {
+    title: "Destination Launcher";
+    default-font-family: "Arimo";
+    preferred-width: 1040px; preferred-height: 700px; min-width: 780px; min-height: 540px;
+    background: #1b1b1b;
+    in-out property <int> tab: 0;
+    in property <[string]> tabs: ["Play", "Mods", "Get more", "Wiki", "Settings"];
+    in-out property <string> status;
+    in property <string> engine-info;
+    in-out property <int> dialog: 0;   // 0 none, 1 new world, 2 world settings, 3 confirm, 4 prompt, 5 music import
+
+    // header game picker
+    in property <[string]> games;
+    in-out property <int> game-index;
+    callback game-changed(int);
+
+    // Play
+    in property <[WorldRow]> worlds;
+    in property <bool> other-saves;
+    in property <string> banner-text;
+    in property <string> banner-button;
+    callback banner-click();
+    callback play(int);
+    callback delete-world(int);
+    callback world-settings(int);
+    callback open-menu();
+    callback new-world-open();
+    callback create-world(string, int, int, bool);
+    in property <[string]> modes: ["Survival", "Creative", "Hardcore"];
+    in property <[string]> packs;
+    in property <string> dialog-title;
+    in property <[FeatRow]> feats;
+    in-out property <int> ws-pack;
+    callback feat-toggled(int, bool);
+    callback ws-save(int);
+
+    // confirm / prompt
+    in property <string> confirm-text;
+    in property <string> confirm-ok: "OK";
+    in property <bool> confirm-danger: true;
+    callback confirm-accept();
+    in-out property <string> prompt-value;
+    callback prompt-accept(string);
+
+    // Mods
+    in property <[string]> mods-worlds;
+    in-out property <int> mods-world: 0;
+    in-out property <string> mods-filter;
+    in property <[ModRow]> mod-rows;
+    in property <[string]> cat-names;
+    in property <string> mods-count;
+    callback mods-reload();
+    callback mod-toggled(int);
+    callback cat-move(int, int);
+    callback cat-all(int, bool);
+    callback cat-rename(int);
+    callback cat-delete(int);
+    callback cat-new();
+    callback open-mods-folder();
+
+    // Get more
+    in-out property <int> cdb-type: 0;
+    in-out property <string> cdb-query;
+    in property <bool> cdb-online: true;
+    in property <string> cdb-status;
+    in property <[Card]> cards;
+    in property <[InstRow]> inst-rows;
+    in property <string> missing-text;
+    in property <[string]> missing-deps;
+    callback search();
+    callback install(int);
+    callback check-updates();
+    callback inst-update(int);
+    callback inst-remove(int);
+    callback search-dep(int);
+    callback retry-online();
+
+    // Wiki / Settings
+    callback open-wiki();
+    in property <string> wiki-info;
+    in property <string> luanti-path;
+    in property <string> launcher-path;
+    in property <[GameRow]> game-rows;
+    callback game-action(int);
+    callback open-games-folder();
+    callback find-games();
+    in property <[string]> music-files;
+    in property <[string]> skin-files;
+    in property <[string]> cape-files;
+    callback add-files(int);
+    callback add-folder(int);
+    callback tab-changed(int);
+    callback open-folder(int);
+    callback remove-file(int, int);
+    callback import-music();
+    // music import dialog
+    in property <[string]> mc-found;
+    in-out property <int> mc-found-index: -1;
+    in-out property <string> mc-path;
+    in property <[FeatRow]> mc-groups;
+    callback mc-pick(int);
+    callback mc-scan(string);
+    callback mc-browse();
+    callback mc-toggled(int, bool);
+    callback mc-go();
+
+    in-out property <string> new-name;
+    in-out property <int> new-mode: 0;
+    in-out property <int> new-pack: 0;
+    in-out property <bool> new-flat: true;
+    // games other than Destination work like Luanti's own menu: Creative Mode + Enable Damage checkboxes (a game.conf can hide them)
+    in property <bool> is-destination: true;
+    in property <bool> creative-hidden: false;
+    in property <bool> damage-hidden: false;
+    in-out property <bool> new-creative: false;
+    in-out property <bool> new-damage: true;
+    property <int> cols: max(1, floor((root.width - 24px) / 244px));
+
+    changed tab => { root.tab-changed(root.tab); }
+
+    VerticalLayout {
+        Rectangle { height: 48px; background: #262626;
+            HorizontalLayout { padding: 8px; spacing: 8px;
+                for name[i] in root.tabs : Button { text: name; primary: root.tab == i; clicked => { root.tab = i; } }
+                Rectangle { horizontal-stretch: 1; }
+                if root.games.length > 0 : ComboBox { width: 190px; model: root.games; current-index <=> root.game-index; selected(v) => { root.game-changed(self.current-index); } }
+            } }
+
+        // ---------------- Play ----------------
+        if root.tab == 0 : VerticalLayout { padding: 16px; spacing: 10px;
+            if root.banner-text != "" : Row { height: 52px;
+                HorizontalLayout { padding: 10px; spacing: 10px;
+                    Text { text: root.banner-text; color: white; vertical-alignment: center; horizontal-stretch: 1; }
+                    Button { text: root.banner-button; primary: true; clicked => { root.banner-click(); } } } }
+            HorizontalLayout { spacing: 8px;
+                Title { text: root.other-saves ? "Other saves" : "Your worlds"; vertical-alignment: center; horizontal-stretch: 1; }
+                Button { text: "New world"; primary: true; enabled: !root.other-saves; clicked => { root.new-world-open(); root.new-name = ""; } }
+                Button { text: "Luanti menu"; enabled: !root.other-saves; clicked => { root.open-menu(); } }
+            }
+            if root.other-saves : Label { text: "These worlds belong to a game that is not installed, so they cannot be played. You can only delete them."; wrap: word-wrap; }
+            if root.worlds.length == 0 : Label { text: "No worlds for this game yet. Press New world."; }
+            ScrollView {
+                VerticalLayout { spacing: 6px;
+                    for w[i] in root.worlds : Row { height: 62px;
+                        HorizontalLayout { padding: 10px; spacing: 8px;
+                            VerticalLayout { horizontal-stretch: 1; alignment: center;
+                                Text { text: w.name; color: white; font-size: 16px; font-weight: 700; overflow: elide; }
+                                Text { text: w.mode + (w.pack != "" ? "  -  " + w.pack : "") + "  -  " + w.played; color: #9ab; font-size: 12px; overflow: elide; }
+                            }
+                            if !root.other-saves : Button { text: w.running ? "Running" : "Play"; primary: !w.running; enabled: !w.running; clicked => { root.play(i); } }
+                            if !root.other-saves : Button { text: "Settings"; enabled: !w.running; clicked => { root.world-settings(i); } }
+                            Button { text: "Delete"; enabled: !w.running; clicked => { root.delete-world(i); } }
+                        } }
+                }
+            }
+        }
+
+        // ---------------- Mods ----------------
+        if root.tab == 1 : VerticalLayout { padding: 16px; spacing: 8px;
+            Title { text: "Mods in this world"; }
+            Label { text: "New worlds start with nothing on. Group mods into categories and switch a whole category on with one button. Changes are saved straight away. The parts of the game itself (Wave Matrix, Red Alert, ...) are switched in World settings on the Play tab."; wrap: word-wrap; }
+            if root.mods-worlds.length == 0 : Label { text: "No worlds for this game yet (Play tab, New world)."; }
+            if root.mods-worlds.length > 0 : HorizontalLayout { spacing: 8px;
+                ComboBox { width: 220px; model: root.mods-worlds; current-index <=> root.mods-world; selected(v) => { root.mods-reload(); } }
+                LineEdit { placeholder-text: "Search mods..."; text <=> root.mods-filter; edited(t) => { root.mods-reload(); } }
+                Text { text: root.mods-count; color: #aaa; vertical-alignment: center; }
+                Button { text: "+ New category"; clicked => { root.cat-new(); } }
+                Button { text: "Open mods folder"; clicked => { root.open-mods-folder(); } }
+            }
+            if root.mods-worlds.length > 0 && root.mod-rows.length == 0 : Label { text: "No mods installed yet. The mods of Destination are part of the game itself. Open the mods folder to add your own, or find some in Get more."; wrap: word-wrap; }
+            ScrollView {
+                VerticalLayout { spacing: 4px;
+                    for m[i] in root.mod-rows : Rectangle {
+                        height: m.header ? 40px : 52px;
+                        background: m.header ? #333 : (m.enabled ? #2b3b2b : #2c2c2c); border-radius: 4px;
+                        if m.header : HorizontalLayout { padding: 6px; spacing: 6px;
+                            Text { text: m.name; color: white; font-size: 15px; font-weight: 700; vertical-alignment: center; }
+                            Text { text: m.hint; color: #999; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1; }
+                            if m.own : Button { text: "Rename"; clicked => { root.cat-rename(i); } }
+                            if m.own : Button { text: "Delete"; clicked => { root.cat-delete(i); } }
+                            Button { text: "Disable all"; clicked => { root.cat-all(i, false); } }
+                            Button { text: "Enable all"; primary: true; clicked => { root.cat-all(i, true); } }
+                        }
+                        if !m.header : HorizontalLayout { padding: 6px; spacing: 8px;
+                            CheckBox { checked: m.enabled; toggled => { root.mod-toggled(i); } }
+                            VerticalLayout { horizontal-stretch: 1; alignment: center;
+                                Text { text: m.name; color: white; font-weight: 700; overflow: elide; }
+                                Text { text: m.desc; color: #aaa; font-size: 11px; overflow: elide; }
+                                if m.tags != "" : Text { text: m.tags; color: m.bad ? #e07070 : #8ab; font-size: 11px; overflow: elide; }
+                            }
+                            ComboBox { width: 150px; model: root.cat-names; current-index: m.cat; selected(v) => { root.cat-move(i, self.current-index); } }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---------------- Get more ----------------
+        if root.tab == 2 : VerticalLayout { padding: 12px; spacing: 8px;
+            Title { text: "Get more"; }
+            Label { text: "Mods, games and texture packs from ContentDB (content.luanti.org). The launcher only goes online when you press a button here. A mod's needed mods are not installed automatically: after an install the launcher lists what is missing."; wrap: word-wrap; }
+            if !root.cdb-online : Row { height: 52px; background: #3a2a2a;
+                HorizontalLayout { padding: 10px; spacing: 10px;
+                    Text { text: "content.luanti.org cannot be reached. Check the internet connection. What you installed earlier still works."; color: white; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
+                    Button { text: "Try again"; clicked => { root.retry-online(); } } } }
+            HorizontalLayout { spacing: 6px;
+                for t[i] in ["Mods", "Games", "Texture packs"] : Button { text: t; primary: root.cdb-type == i; enabled: root.cdb-online; clicked => { root.cdb-type = i; root.search(); } }
+                LineEdit { placeholder-text: "Search ContentDB..."; text <=> root.cdb-query; accepted(t) => { root.search(); } }
+                Button { text: "Search"; primary: true; enabled: root.cdb-online; clicked => { root.search(); } }
+            }
+            Text { text: root.cdb-status; color: #aaa; font-size: 12px; }
+            if root.missing-deps.length > 0 : HorizontalLayout { spacing: 6px;
+                Text { text: root.missing-text; color: #e0b070; vertical-alignment: center; }
+                for d[i] in root.missing-deps : Button { text: d; clicked => { root.search-dep(i); } } }
+            ScrollView {
+                VerticalLayout { spacing: 6px; alignment: start;
+                    Rectangle { height: ceil(root.cards.length / root.cols) * 250px;
+                        for c[i] in root.cards : Rectangle {
+                            x: mod(i, root.cols) * 244px; y: floor(i / root.cols) * 250px; width: 236px; height: 242px;
+                            background: #2c2c2c; border-radius: 4px;
+                            VerticalLayout { padding: 6px; spacing: 3px;
+                                Rectangle { height: 100px; background: #111;
+                                    if c.has_thumb : Image { source: c.thumb; image-fit: contain; } }
+                                Text { text: c.title; color: white; font-weight: 700; overflow: elide; }
+                                Text { text: c.by; color: #8ab; font-size: 11px; overflow: elide; }
+                                Text { text: c.desc; color: #bbb; font-size: 11px; wrap: word-wrap; overflow: elide; height: 44px; }
+                                if c.state == 0 : Button { text: "Install"; primary: true; clicked => { root.install(i); } }
+                                if c.state == 1 : Text { text: "installed"; color: #7c7; font-size: 12px; }
+                                if c.state == 2 : Text { text: "comes with the launcher"; color: #7c7; font-size: 12px; }
+                            } }
+                    }
+                    HorizontalLayout { spacing: 8px; height: 34px;
+                        Text { text: "Installed from ContentDB (all kinds)"; color: white; font-size: 16px; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; }
+                        Button { text: "Check for updates"; enabled: root.inst-rows.length > 0 && root.cdb-online; clicked => { root.check-updates(); } } }
+                    if root.inst-rows.length == 0 : Label { text: "Nothing installed from ContentDB yet."; }
+                    for p[i] in root.inst-rows : Row { height: 52px;
+                        HorizontalLayout { padding: 8px; spacing: 8px;
+                            VerticalLayout { horizontal-stretch: 1; alignment: center;
+                                Text { text: p.name; color: white; font-weight: 700; overflow: elide; }
+                                Text { text: p.by + (p.tags != "" ? "  -  " + p.tags : ""); color: #9ab; font-size: 11px; overflow: elide; } }
+                            if p.update : Button { text: "Update"; primary: true; clicked => { root.inst-update(i); } }
+                            Button { text: "Remove"; clicked => { root.inst-remove(i); } } } }
+                }
+            }
+        }
+
+        // ---------------- Wiki ----------------
+        if root.tab == 3 : VerticalLayout { padding: 16px; spacing: 10px; alignment: start;
+            Title { text: "Wiki"; }
+            Label { text: "Every mod, item, setting and command with pictures. It opens in your web browser and works without internet."; wrap: word-wrap; }
+            Button { text: "Open wiki"; primary: true; clicked => { root.open-wiki(); } }
+            Label { text: root.wiki-info; wrap: word-wrap; } }
+
+        // ---------------- Settings ----------------
+        if root.tab == 4 : ScrollView {
+            VerticalLayout { padding: 16px; spacing: 8px;
+                Title { text: "Settings"; }
+                Label { text: "Luanti runs from its own folder next to the launcher. Worlds, games, mods, texture packs and music live there too."; wrap: word-wrap; }
+                Text { text: root.luanti-path; color: #9ab; font-size: 12px; wrap: word-wrap; }
+                Text { text: "The launcher keeps its own files in " + root.launcher-path + " (next to the launcher; nothing is written anywhere else)."; color: #888; font-size: 12px; wrap: word-wrap; }
+                HorizontalLayout { spacing: 8px; alignment: start;
+                    Button { text: "Open mods folder"; clicked => { root.open-mods-folder(); } }
+                    Button { text: "Open games folder"; clicked => { root.open-games-folder(); } }
+                    Button { text: "Find more games"; clicked => { root.find-games(); } } }
+
+                Text { text: "Games"; color: white; font-size: 17px; font-weight: 700; }
+                Label { text: "A game is the set of mods a world is built on. Destination comes with the launcher and is updated here when a newer release sits beside it. A copy you changed yourself is never overwritten without asking."; wrap: word-wrap; }
+                if root.game-rows.length == 0 : Label { text: "No games installed yet."; }
+                for g[i] in root.game-rows : Row { height: 60px;
+                    HorizontalLayout { padding: 8px; spacing: 8px;
+                        VerticalLayout { horizontal-stretch: 1; alignment: center;
+                            Text { text: g.title; color: white; font-weight: 700; overflow: elide; }
+                            Text { text: g.desc; color: #aaa; font-size: 11px; overflow: elide; }
+                            Text { text: g.tags; color: #8ab; font-size: 11px; overflow: elide; } }
+                        if g.button != "" : Button { text: g.button; primary: !g.danger; clicked => { root.game-action(i); } } } }
+
+                Text { text: "Skins, capes and music"; color: white; font-size: 17px; font-weight: 700; }
+                Label { text: "Skins and capes (pick them in the game with /skindependence) and the music for Wave Matrix: shared by all worlds. Use Add files or Add folder; the launcher converts skins and capes for you."; wrap: word-wrap; }
+                // three folder cards
+                for k[idx] in ["Wave Matrix music", "Skins", "Capes"] : Row { height: 190px;
+                    VerticalLayout { padding: 10px; spacing: 6px;
+                        HorizontalLayout { spacing: 6px;
+                            Text { text: k + " (" + (idx == 0 ? root.music-files.length : (idx == 1 ? root.skin-files.length : root.cape-files.length)) + ")"; color: white; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; }
+                            if idx == 0 : Button { text: "Import from Minecraft..."; clicked => { root.import-music(); } }
+                            Button { text: "Open folder"; clicked => { root.open-folder(idx); } }
+                            if idx == 0 : Button { text: "Add folder..."; clicked => { root.add-folder(idx); } }
+                            Button { text: "Add files..."; primary: true; clicked => { root.add-files(idx); } } }
+                        ScrollView {
+                            VerticalLayout { spacing: 2px;
+                                for f[j] in (idx == 0 ? root.music-files : (idx == 1 ? root.skin-files : root.cape-files)) : HorizontalLayout { spacing: 6px; height: 24px;
+                                    Text { text: f; color: #ccc; font-size: 12px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                                    Button { text: "x"; width: 28px; clicked => { root.remove-file(idx, j); } } } } }
+                    } }
+            }
+        }
+
+        Rectangle { height: 28px; background: #222;
+            Text { x: 12px; text: root.status != "" ? root.status : root.engine-info; color: #aaa; font-size: 12px; vertical-alignment: center; overflow: elide; } }
+    }
+
+    // ---------------- dialogs ----------------
+    if root.dialog == 1 : Modal { dh: root.is-destination ? 640px : 430px; dw: 480px;
+        Title { text: "New world"; }
+        Label { text: "Name"; }
+        LineEdit { text <=> root.new-name; placeholder-text: "My world"; accepted(t) => { root.create-world(root.new-name, root.new-mode, root.new-pack, root.new-flat); } }
+        if root.is-destination : Label { text: "Game mode (cannot be changed after the world is made)"; }
+        if root.is-destination : ComboBox { model: root.modes; current-index <=> root.new-mode; }
+        Label { text: "Textures (you can change this later in World settings)"; }
+        ComboBox { model: root.packs; current-index <=> root.new-pack; }
+        CheckBox { text: "Flat world (for testing and building)"; checked <=> root.new-flat; }
+        if !root.is-destination && !root.creative-hidden : CheckBox { text: "Creative Mode"; checked <=> root.new-creative; }
+        if !root.is-destination && !root.damage-hidden : CheckBox { text: "Enable Damage"; checked <=> root.new-damage; }
+        if root.is-destination && root.feats.length > 0 : Label { text: "Game features (on or off for this world)"; }
+        if root.is-destination : ScrollView { vertical-stretch: 1; min-height: 200px;
+            VerticalLayout { spacing: 4px; alignment: start;
+                for f[i] in root.feats : CheckBox { text: f.name + (f.locked ? "  (cannot be changed later)" : ""); checked: f.on; toggled => { root.feat-toggled(i, self.checked); } } } }
+        if !root.is-destination : Rectangle { vertical-stretch: 1; }
+        HorizontalLayout { spacing: 8px; alignment: end;
+            Button { text: "Cancel"; clicked => { root.dialog = 0; } }
+            Button { text: "Create"; primary: true; clicked => { root.create-world(root.new-name, root.new-mode, root.new-pack, root.new-flat); } } }
+    }
+    if root.dialog == 2 : Modal { dh: root.is-destination ? 560px : 400px; dw: 500px;
+        Title { text: root.dialog-title; }
+        Label { text: root.is-destination ? "Close Luanti before changing these. Greyed-out features were chosen when the world was created." : "Close Luanti before changing these."; wrap: word-wrap; }
+        Label { text: "Textures (applied the next time you press Play)"; }
+        ComboBox { model: root.packs; current-index <=> root.ws-pack; }
+        if !root.is-destination && !root.creative-hidden : CheckBox { text: "Creative Mode"; checked <=> root.new-creative; }
+        if !root.is-destination && !root.damage-hidden : CheckBox { text: "Enable Damage"; checked <=> root.new-damage; }
+        ScrollView { vertical-stretch: 1; min-height: 120px;
+            VerticalLayout { spacing: 6px; alignment: start;
+                for f[i] in root.feats : VerticalLayout {
+                    CheckBox { text: f.name + (f.locked ? "  (fixed)" : ""); checked: f.on; enabled: !f.locked; toggled => { root.feat-toggled(i, self.checked); } }
+                    Text { text: f.desc; color: #999; font-size: 11px; wrap: word-wrap; } } } }
+        HorizontalLayout { spacing: 8px; alignment: end;
+            Button { text: "Cancel"; clicked => { root.dialog = 0; } }
+            Button { text: "Save"; primary: true; clicked => { root.ws-save(root.ws-pack); } } }
+    }
+    if root.dialog == 3 : Modal { dh: 230px; dw: 460px;
+        Title { text: root.dialog-title; }
+        Text { text: root.confirm-text; color: #ccc; wrap: word-wrap; vertical-stretch: 1; }
+        HorizontalLayout { spacing: 8px; alignment: end;
+            Button { text: "Cancel"; clicked => { root.dialog = 0; } }
+            Button { text: root.confirm-ok; primary: !root.confirm-danger; clicked => { root.dialog = 0; root.confirm-accept(); } } }
+    }
+    if root.dialog == 4 : Modal { dh: 190px; dw: 400px;
+        Title { text: root.dialog-title; }
+        LineEdit { text <=> root.prompt-value; accepted(t) => { root.dialog = 0; root.prompt-accept(root.prompt-value); } }
+        Rectangle { vertical-stretch: 1; }
+        HorizontalLayout { spacing: 8px; alignment: end;
+            Button { text: "Cancel"; clicked => { root.dialog = 0; } }
+            Button { text: "OK"; primary: true; clicked => { root.dialog = 0; root.prompt-accept(root.prompt-value); } } }
+    }
+    if root.dialog == 5 : Modal { dh: 460px; dw: 520px;
+        Title { text: "Import music from Minecraft"; }
+        Label { text: "Copies the music from a Minecraft you own, from this computer, into your Wave Matrix folder. Nothing is uploaded or shared, and it is only for your own use."; wrap: word-wrap; }
+        if root.mc-found.length > 0 : ComboBox { model: root.mc-found; current-index <=> root.mc-found-index; selected(v) => { root.mc-pick(self.current-index); } }
+        if root.mc-found.length == 0 : Label { text: "No Minecraft found automatically. Pick its folder below."; }
+        HorizontalLayout { spacing: 6px;
+            LineEdit { text <=> root.mc-path; placeholder-text: "Minecraft or launcher assets folder"; accepted(t) => { root.mc-scan(root.mc-path); } }
+            Button { text: "Scan"; clicked => { root.mc-scan(root.mc-path); } }
+            Button { text: "Browse..."; clicked => { root.mc-browse(); } } }
+        ScrollView { vertical-stretch: 1;
+            VerticalLayout { spacing: 6px; alignment: start;
+                for g[i] in root.mc-groups : VerticalLayout {
+                    CheckBox { text: g.name; checked: g.on; toggled => { root.mc-toggled(i, self.checked); } }
+                    Text { text: g.desc; color: #999; font-size: 11px; } } } }
+        HorizontalLayout { spacing: 8px; alignment: end;
+            Button { text: "Cancel"; clicked => { root.dialog = 0; } }
+            Button { text: "Import"; primary: true; clicked => { root.mc-go(); } } }
+    }
+}

@@ -18,6 +18,7 @@ APP=$(ls "$REL"/LuantiLauncher-*-x86_64.AppImage 2>/dev/null | sort | tail -n 1)
 
 rm -rf "$ROOT/local/dist"; mkdir -p "$OUT/luanti" "$OUT/games"
 cp -p "$APP" "$OUT/"
+[ -x "$REL/destination-launcher" ] && cp -p "$REL/destination-launcher" "$OUT/" || echo "note: no local/release/destination-launcher (run ./install.sh rust); the zip has only the older launcher" >&2
 cp "$REL/LICENSE" "$REL/CREDITS.md" "$REL/README.txt" "$OUT/"
 cp -r "$REL/games/destination" "$OUT/games/"
 [ -d "$REL/textures" ] && cp -r "$REL/textures" "$OUT/textures"

@@ -15,10 +15,11 @@ under the GNU General Public License, version 3 or (at your option) any later ve
 
 - **REFI Textures** (`vendor/textures/refi_textures/`): texture pack by MysticTempest (https://github.com/MysticTempest/REFI_Textures, https://content.luanti.org/packages/MysticTempest/refi_textures/), CC BY-SA 4.0, unchanged except that scripts, menu images, skin templates, non-Mineclonia folders and 11 inventory screen images (which Destination's own interface replaces) were left out. License text in `License.txt` there. Offered by the launcher as an optional texture pack.
 
-- **Fonts** (`launcher/assets/fonts/`, `wiki/fonts/`): Arimo and Cousine, SIL Open Font License 1.1, the copies that ship with Luanti. License texts beside the files.
+- **Fonts** (`launcher/assets/fonts/`, `launcher_rs/assets/fonts/`, `wiki/fonts/`): Arimo and Cousine, SIL Open Font License 1.1, the copies that ship with Luanti. License texts beside the files.
 
 ## Built on
 - **Luanti** (https://www.luanti.org), LGPL-2.1-or-later.
+- **Slint** (https://slint.dev), used under GPL-3.0, for the Rust launcher's windows (`launcher_rs/`), together with other open source Rust libraries (see `launcher_rs/Cargo.toml`).
 - **Mineclonia** (https://codeberg.org/mineclonia/mineclonia), GPL-3.0-or-later. These mods run on top of it
   and are not part of it.
 - The launcher is an Electron app (MIT) and bundles Electron/Chromium and their dependencies under their own licenses.

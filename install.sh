@@ -3,14 +3,16 @@
 #
 #   ./install.sh               everything: box, tools, npm install, tests, AppImage, Luanti engine, local/release/ folder
 #   ./install.sh setup         only the distrobox + Node + npm install
-#   ./install.sh build         only tests + AppImage (box must exist)
+#   ./install.sh build         only tests + AppImage + the Rust launcher (box must exist)
+#   ./install.sh rust          only the Rust launcher (launcher_rs/) -> local/release/destination-launcher
 #   ./install.sh engine        only our Luanti engine -> local/release/luanti (box must exist; first build takes a while)
 #   ./install.sh release       only assemble local/release/ from the last build
 #
 # What it does:
 #   1. creates the distrobox "luanti-box" (Ubuntu 22.04) with its OWN home folder ~/boxes/luanti-box (nothing is written to your real home)
 #   2. installs the build tools in the box (apt packages, Node 20.18.1 into the box home) and runs `npm install` in launcher/
-#   3. runs the launcher tests and `npm run dist` (-> local/release/LuantiLauncher-<version>-x86_64.AppImage)
+#   3. runs the launcher tests and `npm run dist` (-> local/release/LuantiLauncher-<version>-x86_64.AppImage), then installs Rust (rustup, in the box home)
+#      and builds the Rust launcher launcher_rs/ (one static-ish binary, font inside, no GPU) -> local/release/destination-launcher
 #   4. builds OUR Luanti (tools/build_luanti.sh: pinned upstream + patches/luanti, run-in-place, libraries bundled) -> local/release/luanti
 #   5. collects local/release/: the AppImage, luanti/ (the engine), games/destination (the built game), LICENSE, CREDITS.md, README.txt
 # Safe to run again: an existing box is reused, finished steps are skipped or repeated harmlessly.
@@ -71,6 +73,16 @@ build() {
   inbox "export PATH=\$HOME/$NODE_DIR/bin:\$PATH; cd '$ROOT/launcher' && npm test"
   say "AppImage (npm run dist)"
   inbox "export PATH=\$HOME/$NODE_DIR/bin:\$PATH; cd '$ROOT/launcher' && npm run dist"
+  rust
+}
+
+rust() {
+  say "Rust launcher (launcher_rs): tests + release build -> local/release/destination-launcher"
+  inbox "if [ ! -x \$HOME/.cargo/bin/cargo ]; then curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal; fi
+    . \$HOME/.cargo/env; cd '$ROOT/launcher_rs' && cargo test --release && cargo build --release"
+  mkdir -p "$ROOT/local/release"
+  cp "$ROOT/launcher_rs/target/release/destination-launcher" "$ROOT/local/release/destination-launcher"
+  chmod +x "$ROOT/local/release/destination-launcher"
 }
 
 engine() {
@@ -80,7 +92,7 @@ engine() {
 
 release() {
   say "local/release/ folder (the AppImage is built straight into it; launcher-data/ there is kept)"
-  APP=$(ls "$ROOT"/release/LuantiLauncher-*-x86_64.AppImage 2>/dev/null | sort | tail -n 1 || true)
+  APP=$(ls "$ROOT"/local/release/LuantiLauncher-*-x86_64.AppImage 2>/dev/null | sort | tail -n 1 || true)
   [ -n "$APP" ] || die "no AppImage in local/release/ - run ./install.sh build first."
   mkdir -p "$ROOT/local/release/games"
   sh "$ROOT/tools/build_game.sh" "$ROOT/local/release/games/destination"
@@ -90,8 +102,9 @@ release() {
   cat > "$ROOT/local/release/README.txt" <<'TXT'
 Luanti Launcher (portable)
 
-1. Start the AppImage (it may need to be made executable: chmod +x LuantiLauncher-*.AppImage).
-   On systems that are not SteamOS it needs libfuse2.
+1. Start destination-launcher (the new launcher: one file, needs nothing installed, no graphics driver features). It may need to be made
+   executable: chmod +x destination-launcher.
+   The older launcher is still included: LuantiLauncher-*.AppImage (needs libfuse2 outside SteamOS).
 2. The launcher keeps its settings next to itself (launcher-data/). Nothing is written to your home folder.
 3. luanti/ is our own Luanti (the launcher uses only this one; its worlds, games, mods and music live inside it).
    games/destination is the game (Mineclonia with our mods built in); the launcher installs it into luanti/ (Play tab banner, Settings > Games).
@@ -109,6 +122,7 @@ case "$STEP" in
   engine) engine ;;
   setup) setup ;;
   build) build ;;
+  rust) rust ;;
   release) release ;;
   *) sed -n 2,13p "$0"; exit 2 ;;
 esac
