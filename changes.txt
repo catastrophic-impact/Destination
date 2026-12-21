@@ -194,3 +194,5 @@ CHANGES
 - 2026-12-20: new launcher: fixed the oversized "Check for updates" row on the Get more screen when nothing is installed; tests now cover skin/cape conversion, music import and game install/update.
 - 2026-12-20: install.sh fixed (the final release step looked in the wrong folder) and tested end to end on a brand-new build box; the packaged zip with the new launcher runs without touching the home folder.
 - 2026-12-20: removed the old Electron launcher and the old terminal launcher; the new launcher is the only one. install.sh no longer needs Node, and make_dist.sh takes the version as an argument.
+- 2026-12-21: README now describes the Rust launcher and install.sh (no Electron, AppImage or npm); wiki Red Alert page: bots keep a gap and no longer roll through each other.
+- 2026-12-21: version 1.1.0 (README and wiki).

@@ -1,6 +1,6 @@
 # Destination
 
-**Version 1.0.2** · Linux x86_64 (including Steam Deck)
+**Version 1.1.0** · Linux x86_64 (including Steam Deck)
 
 Destination is a Luanti game: [Mineclonia](https://codeberg.org/mineclonia/mineclonia) with our own mods built in, plus a portable launcher to install and run it.
 It starts from a Minecraft-like base and changes it over time with its own features: dungeons, dimensions, bees, pets, villagers as people, Creative, Survival and Hardcore worlds and more.
@@ -48,8 +48,8 @@ The wiki (open it from the launcher's Wiki tab) is in `wiki/`.
 - `/op <name>` and `/deop <name>` hand out or take back the moderator privileges (`server`, `kick`, `ban`, `password`, `rollback`); they need the `privs` privilege (the world owner).
 - In a Creative world in single player the world decides the mode every time you join. On a multiplayer server the stored mode is kept.
 
-### Launcher (`launcher/`)
-The Luanti Launcher (Electron), portable: settings live in a `launcher-data` folder next to the program, never in your home folder.
+### Launcher (`launcher_rs/`)
+The launcher is written in Rust (Slint, software rendering): one small file with its font inside, no GPU or video-driver dependence, nothing to install. It is portable: settings live in a `launcher-data` folder next to the program, never in your home folder.
 - **Game box** (top right): pick the current game, like Luanti's main menu; the worlds and mods shown are that game's.
 - **Play**: start Luanti or a world; create (Default or Flat, in Survival, Creative or Hardcore mode, with a texture pack and the game's features) and delete worlds. Worlds show when they were last played. The mode is chosen when the world is created, shown next to its name, and cannot be changed later. The launcher also deletes Hardcore worlds whose player chose Delete world, once Luanti has closed them. It offers to install or update Destination when a newer release sits beside the launcher (a copy you changed yourself is never overwritten without asking).
 - **Mods**: for games that need extra mods: what is switched on for the selected world, grouped into your own categories (everything else is in "Other") with Enable all / Disable all per category. Mods a game already contains are not listed. Switching a mod on also switches on what it needs.
@@ -58,7 +58,7 @@ The Luanti Launcher (Electron), portable: settings live in a `launcher-data` fol
 
 Texture packs: Destination comes with the REFI Textures pack. Each world remembers its pack (default textures or REFI, or one you installed from ContentDB) and you can change it in World settings before the next start.
 
-The launcher only goes online when you press a button (Check for updates, Search, Install), plus one small start-up check that lets the Get more tab say when it is offline. Updating Destination itself means putting a newer release folder beside the launcher.
+The launcher only goes online when you press a button (Check for updates, Search, Install), plus one small start-up check that lets the Get more tab say when it is offline. Updating Destination itself means putting a newer release folder beside the launcher. The **Wiki** tab opens the HTML wiki in your system browser.
 
 ### Developer tooling
 - `tools/build_game.sh <dest>`: builds the game (needs only `sh`, `git` and `tar`; fetches Mineclonia when `local/reference/mineclonia` is missing).
@@ -66,11 +66,10 @@ The launcher only goes online when you press a button (Check for updates, Search
 - `tools/make_villager_skins.py`: generates the villager skins (`generate`, or `preview OUT.png [boy|girl]`).
 - `tests/`: test and probe mods.
 - `patches/`: patch sets for upstream games (Mineclonia: none today; Luanti: the recent chat in the bottom left corner, freeing of replaced object pictures, and live camera screens) and **`patches/MINECLONIA_CHANGES.md`**, the list of every place our mods wrap, override or depend on Mineclonia internals, with a checklist for after each upstream update. Keep it current.
-- `tui_launcher/`: an older terminal launcher, not maintained.
 
 ## Playing
 1. Download the release and unzip it anywhere you can write to.
-2. Start `LuantiLauncher-1.0.2-x86_64.AppImage` (make it executable first if needed). Systems other than SteamOS need `libfuse2`.
+2. Start `destination-launcher` (make it executable first if needed: `chmod +x destination-launcher`). It needs nothing else installed.
 3. The launcher installs Destination the first time it starts (or offers it on the **Play** tab).
 4. Create a world on the **Play** tab and press **Play** (choose Survival, Creative or Hardcore when you create it; the mode cannot be changed afterwards).
 
@@ -81,24 +80,24 @@ Luanti is included. Everything, including worlds and settings, stays inside the 
 
 ```
 ./install.sh            # everything below
-./install.sh setup      # only the box, tools and npm install
-./install.sh build      # only tests + AppImage
+./install.sh setup      # only the box and the build libraries
+./install.sh rust       # only the launcher (tests + build)
 ./install.sh engine     # only our Luanti engine -> local/release/luanti (first build takes a while)
 ./install.sh release    # only collect local/release/ from the last build
 ```
 
 What it does:
 1. **Box**: creates a distrobox called `luanti-box` (Ubuntu 22.04) with its **own home folder** `~/boxes/luanti-box`, so nothing is written to your real home. An existing box is reused. Override with `LUANTI_BOX=<name>` and `LUANTI_BOX_HOME=<dir>`.
-2. **Tools**: installs the build libraries with apt inside the box and Node 20.18.1 into the box home (checked against the published sha256), then runs `npm install` in `launcher/`.
-3. **Build**: runs the launcher tests and `npm run dist`, producing `local/release/LuantiLauncher-<version>-x86_64.AppImage`.
+2. **Tools**: installs the build libraries with apt inside the box and Rust (via rustup) into the box home.
+3. **Launcher**: runs the launcher tests and builds `launcher_rs/`, producing `local/release/destination-launcher`.
 4. **Engine**: `tools/build_luanti.sh` builds our own Luanti (the pinned upstream version plus `patches/luanti/`) as a portable, run-in-place Linux build into `local/release/luanti`. The launcher runs only this engine.
-5. **Release**: builds the game and collects a portable `local/release/` folder with the AppImage, `luanti/`, `games/destination`, `LICENSE`, `CREDITS.md` and a short `README.txt`. `local/release/` is not committed.
+5. **Release**: builds the game and collects a portable `local/release/` folder with `destination-launcher`, `luanti/`, `games/destination`, `LICENSE`, `CREDITS.md` and a short `README.txt`. `local/release/` is not committed.
 
-Then `sh tools/make_dist.sh` collects the publishable folder `local/dist/Destination/` from `local/release/`, leaving out worlds, settings and other personal files.
+Then `sh tools/make_dist.sh <version>` collects the publishable folder `local/dist/Destination/` (and a zip) from `local/release/`, leaving out worlds, settings and other personal files. The version is an argument.
 
-It is safe to run again. The AppImage is x86_64 Linux and needs libfuse2 on systems other than SteamOS.
+It is safe to run again. The launcher is x86_64 Linux.
 
-Run the launcher from source instead: `cd launcher && npm install && npm start`. Build only the game: `tools/build_game.sh <folder>/games/destination`.
+Build the launcher by hand: `cd launcher_rs && cargo build --release`. Build only the game: `tools/build_game.sh <folder>/games/destination`.
 
 ## License
 GPL-3.0-or-later, with exceptions: the music (all rights reserved, project-only), the villager skins and one texture (CC BY-SA, derived from Mineclonia's skin layers and textures), the bee model, textures and sounds (CC BY-SA 4.0, see `CREDITS.md`) and MIT-licensed code in four mods (see the `LICENSE` file in each). Mineclonia is GPL-3.0. See `CREDITS.md` and `LICENSE`.
