@@ -47,6 +47,16 @@ WIKI.page({
         "**Import from Minecraft...** copies the music of a Minecraft you own, from this computer, into your Wave Matrix folder. Nothing is uploaded or shared, and it is only for your own use."
       ] }
     ] },
+    { id: "engine", title: "Our changes to Luanti", blocks: [
+      { p: "The Luanti that comes with {{site.project}} is stock Luanti plus a few small changes. They are kept as patch files in the repository (the `patches/luanti` folder), so anyone can read exactly what was changed." },
+      { ul: [
+        "**Recent chat in the bottom left corner** (`chat_bottom_left`, on by default, and `chat_width_percent`, 40 by default): the chat sits at the bottom left instead of across the top of the screen.",
+        "**Freed object pictures** (`transient_png_textures`, on by default): pictures drawn onto objects, such as skins and monitor screens, are freed when they are replaced. Stock Luanti keeps every one until you leave the world.",
+        "**Live camera screens** (`live_cameras`): Red Alert monitors show what a camera really sees, with real textures, creatures and daylight. The client tells the server that it can do this.",
+        "**Shadow distance for objects** (`shadow_object_distance`, 40 blocks by default): mobs, items and other objects cast dynamic shadows only within that distance, which stops the frame rate dropping in busy places. Stock Luanti draws every one of them at any distance.",
+        "**Skin and cape client mod:** the engine folder includes the small client part of Skindependence. A skin or cape you send is checked by the server (it must be a valid picture within the size limits), re-encoded by the server and shown to other players as temporary media, so another player's game never loads anything straight from your computer."
+      ] }
+    ] },
     { id: "update", title: "Updating", blocks: [
       { p: "To update {{site.project}} itself, put a newer release folder beside the launcher. The Settings tab then offers to install or update the game. A copy you changed yourself is never overwritten without asking." }
     ] }

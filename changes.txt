@@ -208,3 +208,4 @@ CHANGES
 - 2026-12-21: fixed the launcher's Wiki tab showing nothing with a Flatpak browser: the launcher now serves the wiki on this computer only (127.0.0.1) while it is open.
 - 2026-12-21: version 1.1.2 (README, wiki, release build).
 - 2026-12-21: wiki top menu links to the new Launcher page.
+- 2026-12-21: wiki Launcher page lists our changes to Luanti.
