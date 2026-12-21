@@ -1,24 +1,22 @@
 #!/bin/sh
-# make_dist.sh : builds the folder you can zip and publish: local/dist/Destination/ (+ local/dist/Destination-<version>-linux-x86_64.zip when `zip` exists; the version comes from launcher/package.json).
+# make_dist.sh : builds the folder you can zip and publish: local/dist/Destination/ (+ local/dist/Destination-<version>-linux-x86_64.zip when `zip` exists; the version is the first argument).
 # It copies from local/release/ (built by ./install.sh) ONLY what a new player needs, and leaves out everything that belongs to one person's setup:
 #   worlds, installed games/mods (wm_music), skins and capes, the skin data file the launcher writes from them, the cache, debug logs,
 #   the launcher's own settings (launcher-data/) and personal engine settings (window size, creative flag).
-# Run on the host (needs sh, cp, find; zip is optional):  sh tools/make_dist.sh
+# Run on the host (needs sh, cp, find; zip is optional):  sh tools/make_dist.sh <version>
 set -e
 ROOT=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 REL="$ROOT/local/release"
 OUT="$ROOT/local/dist/Destination"
-VERSION=$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$ROOT/launcher/package.json" | head -n 1)
-[ -n "$VERSION" ] || { echo "no version in launcher/package.json" >&2; exit 1; }
+VERSION=${1:-}
+[ -n "$VERSION" ] || { echo "usage: sh tools/make_dist.sh <version>" >&2; exit 1; }
 ZIP="Destination-$VERSION-linux-x86_64.zip"
-APP=$(ls "$REL"/LuantiLauncher-*-x86_64.AppImage 2>/dev/null | sort | tail -n 1)
-[ -n "$APP" ] || { echo "no AppImage in local/release/ - run ./install.sh first" >&2; exit 1; }
+[ -x "$REL/destination-launcher" ] || { echo "no launcher in local/release/ - run ./install.sh rust" >&2; exit 1; }
 [ -x "$REL/luanti/bin/luanti" ] || { echo "no engine in local/release/luanti - run ./install.sh engine" >&2; exit 1; }
 [ -d "$REL/games/destination" ] || { echo "no game in local/release/games/destination - run ./install.sh release" >&2; exit 1; }
 
 rm -rf "$ROOT/local/dist"; mkdir -p "$OUT/luanti" "$OUT/games"
-cp -p "$APP" "$OUT/"
-[ -x "$REL/destination-launcher" ] && cp -p "$REL/destination-launcher" "$OUT/" || echo "note: no local/release/destination-launcher (run ./install.sh rust); the zip has only the older launcher" >&2
+cp -p "$REL/destination-launcher" "$OUT/"
 cp "$REL/LICENSE" "$REL/CREDITS.md" "$REL/README.txt" "$OUT/"
 cp -r "$REL/games/destination" "$OUT/games/"
 [ -d "$REL/textures" ] && cp -r "$REL/textures" "$OUT/textures"

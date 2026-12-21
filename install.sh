@@ -1,20 +1,18 @@
 #!/bin/sh
 # install.sh - set up the build environment and build the Luanti Launcher + a portable release folder.
 #
-#   ./install.sh               everything: box, tools, npm install, tests, AppImage, Luanti engine, local/release/ folder
-#   ./install.sh setup         only the distrobox + Node + npm install
-#   ./install.sh build         only tests + AppImage + the Rust launcher (box must exist)
-#   ./install.sh rust          only the Rust launcher (launcher_rs/) -> local/release/destination-launcher
+#   ./install.sh               everything: box, tools, launcher tests + build, Luanti engine, local/release/ folder
+#   ./install.sh setup         only the distrobox + build tools
+#   ./install.sh rust          only the launcher (launcher_rs/, tests + build) -> local/release/destination-launcher (box must exist)
 #   ./install.sh engine        only our Luanti engine -> local/release/luanti (box must exist; first build takes a while)
 #   ./install.sh release       only assemble local/release/ from the last build
 #
 # What it does:
 #   1. creates the distrobox "luanti-box" (Ubuntu 22.04) with its OWN home folder ~/boxes/luanti-box (nothing is written to your real home)
-#   2. installs the build tools in the box (apt packages, Node 20.18.1 into the box home) and runs `npm install` in launcher/
-#   3. runs the launcher tests and `npm run dist` (-> local/release/LuantiLauncher-<version>-x86_64.AppImage), then installs Rust (rustup, in the box home)
-#      and builds the Rust launcher launcher_rs/ (one static-ish binary, font inside, no GPU) -> local/release/destination-launcher
+#   2. installs the build tools in the box (apt packages; Rust via rustup into the box home)
+#   3. runs the launcher tests and builds launcher_rs/ (one binary, font inside, no GPU) -> local/release/destination-launcher
 #   4. builds OUR Luanti (tools/build_luanti.sh: pinned upstream + patches/luanti, run-in-place, libraries bundled) -> local/release/luanti
-#   5. collects local/release/: the AppImage, luanti/ (the engine), games/destination (the built game), LICENSE, CREDITS.md, README.txt
+#   5. collects local/release/: destination-launcher, luanti/ (the engine), games/destination (the built game), LICENSE, CREDITS.md, README.txt
 # Safe to run again: an existing box is reused, finished steps are skipped or repeated harmlessly.
 # Needs on the host: distrobox + podman (or docker). Override with LUANTI_BOX=<name> and LUANTI_BOX_HOME=<dir>.
 set -eu
@@ -28,8 +26,6 @@ ROOT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 BOX=${LUANTI_BOX:-luanti-box}
 BOX_HOME=${LUANTI_BOX_HOME:-$HOME/boxes/$BOX}
 IMAGE=docker.io/library/ubuntu:22.04
-NODE_VER=20.18.1
-NODE_DIR=node-v$NODE_VER-linux-x64
 STEP=${1:-all}
 
 say() { printf '\n== %s\n' "$*"; }
@@ -52,28 +48,7 @@ setup() {
   inbox "sudo apt-get update -y && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     ca-certificates curl xz-utils unzip rsync git \
     g++ make cmake pkg-config patchelf gettext libc6-dev libpng-dev libjpeg-dev libgl1-mesa-dev libsqlite3-dev libogg-dev libvorbis-dev libopenal-dev \
-    libcurl4-gnutls-dev libfreetype6-dev zlib1g-dev libgmp-dev libjsoncpp-dev libzstd-dev libsdl2-dev libzip-dev libxi-dev libxkbcommon-dev \
-    libgtk-3-0 libnss3 libatk-bridge2.0-0 libcups2 libdrm2 libgbm1 libasound2 libxss1 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libxkbcommon0 libpango-1.0-0 libcairo2"
-
-  say "Node $NODE_VER (inside the box home)"
-  inbox "set -e; cd \"\$HOME\"
-    if [ -x $NODE_DIR/bin/node ]; then echo 'already installed'; else
-      curl -fsSLO https://nodejs.org/dist/v$NODE_VER/$NODE_DIR.tar.xz
-      curl -fsSLO https://nodejs.org/dist/v$NODE_VER/SHASUMS256.txt
-      grep \" $NODE_DIR.tar.xz\$\" SHASUMS256.txt | sha256sum -c -
-      tar xf $NODE_DIR.tar.xz && rm -f $NODE_DIR.tar.xz SHASUMS256.txt
-    fi"
-
-  say "npm install (launcher/)"
-  inbox "export PATH=\$HOME/$NODE_DIR/bin:\$PATH; cd '$ROOT/launcher' && npm install"
-}
-
-build() {
-  say "Launcher tests"
-  inbox "export PATH=\$HOME/$NODE_DIR/bin:\$PATH; cd '$ROOT/launcher' && npm test"
-  say "AppImage (npm run dist)"
-  inbox "export PATH=\$HOME/$NODE_DIR/bin:\$PATH; cd '$ROOT/launcher' && npm run dist"
-  rust
+    libcurl4-gnutls-dev libfreetype6-dev zlib1g-dev libgmp-dev libjsoncpp-dev libzstd-dev libsdl2-dev libzip-dev libxi-dev libxkbcommon-dev"
 }
 
 rust() {
@@ -91,9 +66,8 @@ engine() {
 }
 
 release() {
-  say "local/release/ folder (the AppImage is built straight into it; launcher-data/ there is kept)"
-  APP=$(ls "$ROOT"/local/release/LuantiLauncher-*-x86_64.AppImage 2>/dev/null | sort | tail -n 1 || true)
-  [ -n "$APP" ] || die "no AppImage in local/release/ - run ./install.sh build first."
+  say "local/release/ folder (launcher-data/ there is kept)"
+  [ -x "$ROOT/local/release/destination-launcher" ] || die "no launcher in local/release/ - run ./install.sh rust first."
   mkdir -p "$ROOT/local/release/games"
   sh "$ROOT/tools/build_game.sh" "$ROOT/local/release/games/destination"
   rm -rf "$ROOT/local/release/textures"; cp -r "$ROOT/vendor/textures" "$ROOT/local/release/textures" # texture packs the launcher offers (REFI)
@@ -102,9 +76,7 @@ release() {
   cat > "$ROOT/local/release/README.txt" <<'TXT'
 Luanti Launcher (portable)
 
-1. Start destination-launcher (the new launcher: one file, needs nothing installed, no graphics driver features). It may need to be made
-   executable: chmod +x destination-launcher.
-   The older launcher is still included: LuantiLauncher-*.AppImage (needs libfuse2 outside SteamOS).
+1. Start destination-launcher (one file, needs nothing installed). It may need to be made executable: chmod +x destination-launcher.
 2. The launcher keeps its settings next to itself (launcher-data/). Nothing is written to your home folder.
 3. luanti/ is our own Luanti (the launcher uses only this one; its worlds, games, mods and music live inside it).
    games/destination is the game (Mineclonia with our mods built in); the launcher installs it into luanti/ (Play tab banner, Settings > Games).
@@ -113,15 +85,13 @@ Luanti Launcher (portable)
 5. wiki/ is the wiki (the launcher's Wiki tab opens it; you can also open wiki/index.html in a browser).
 Licenses: LICENSE and CREDITS.md.
 TXT
-  chmod +x "$ROOT/local/release/$(basename "$APP")"
   echo "local/release/:"; ls -1 "$ROOT/local/release" | sed 's/^/  /'; echo "  games/destination: $(ls -1 "$ROOT/local/release/games/destination/mods/DESTINATION" | wc -l) of our mods"
 }
 
 case "$STEP" in
-  all) setup; build; engine; release ;;
+  all) setup; rust; engine; release ;;
   engine) engine ;;
   setup) setup ;;
-  build) build ;;
   rust) rust ;;
   release) release ;;
   *) sed -n 2,13p "$0"; exit 2 ;;

@@ -1,7 +1,4 @@
 local/
 __pycache__/
-node_modules/
-launcher/dist/
-tui_launcher/luanti-launcher-linux-*
 CLAUDE.md
 launcher_rs/target/

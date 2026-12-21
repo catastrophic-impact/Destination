@@ -4,7 +4,7 @@ WIKI.page({
   sections: [
     { id: "install", title: "Install and start", blocks: [
       { ul: [
-        "Download or build the release folder and start the launcher (the AppImage).",
+        "Download or build the release folder and start the launcher (`destination-launcher`).",
         "Open the **Games** tab and install **{{site.project}}**. It comes with the launcher in the `games` folder beside it, and the same tab updates it when you put a newer release folder there.",
         "Go to the **Play** tab, press **New world**, and press **Play**."
       ] },
